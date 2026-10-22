@@ -79,6 +79,8 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const removers = [];
 let scene = null;
 let scrollFrame = 0;
+let navigatingToStation = false;
+let navigationTimer = 0;
 let activeId = null;
 let cube = false;
 let motionPaused = false;
@@ -101,6 +103,8 @@ function selectStation(id, navigate = false) {
     else panel.removeAttribute('aria-current');
   }
   if (navigate) {
+    navigatingToStation = true;
+    waitForNavigationEnd();
     // Focus identifies the selected detail for keyboard and assistive-technology
     // users. Only an explicit station choice moves the document viewport.
     article.focus({ preventScroll: true });
@@ -123,6 +127,8 @@ function updateScroll() {
   const extent = document.documentElement.scrollHeight - window.innerHeight;
   const progress = extent > 0 ? window.scrollY / extent : 0;
   scene.setScrollProgress(Math.max(0, Math.min(1, progress)));
+  // Keep the explicit choice while smooth navigation passes other articles.
+  if (navigatingToStation) return;
   const panels = [...articles.entries()].map(([id, article]) => ({
     id,
     rect: article.getBoundingClientRect(),
@@ -138,11 +144,30 @@ function updateScroll() {
   }
 }
 
+function finishStationNavigation() {
+  if (!navigatingToStation) return;
+  navigatingToStation = false;
+  clearTimeout(navigationTimer);
+  navigationTimer = 0;
+  scheduleScroll();
+}
+
+function waitForNavigationEnd() {
+  clearTimeout(navigationTimer);
+  // Covers browsers without scrollend, instant navigation, and no-op choices.
+  // Every scroll event postpones this until the document has stopped moving.
+  navigationTimer = setTimeout(finishStationNavigation, 180);
+}
+
 function scheduleScroll() {
+  if (navigatingToStation) waitForNavigationEnd();
   if (scene && !scrollFrame) scrollFrame = requestAnimationFrame(updateScroll);
 }
 
 function dispose() {
+  clearTimeout(navigationTimer);
+  navigationTimer = 0;
+  navigatingToStation = false;
   cancelAnimationFrame(scrollFrame);
   scrollFrame = 0;
   while (removers.length) removers.pop()();
@@ -211,6 +236,7 @@ try {
   }
   listen(window, 'scroll', scheduleScroll, { passive: true });
   listen(window, 'resize', scheduleScroll);
+  listen(document, 'scrollend', finishStationNavigation);
   listen(window, 'hashchange', () => {
     const id = window.location.hash.slice(1);
     if (articles.has(id)) selectStation(id);
