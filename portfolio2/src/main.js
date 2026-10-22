@@ -123,13 +123,18 @@ function updateScroll() {
   const extent = document.documentElement.scrollHeight - window.innerHeight;
   const progress = extent > 0 ? window.scrollY / extent : 0;
   scene.setScrollProgress(Math.max(0, Math.min(1, progress)));
-  const panels = [...articles.entries()].map(([id, article]) => ({ id, rect: article.getBoundingClientRect() }));
-  const readingLine = window.innerHeight * 0.35;
-  // Keep the last explicit station outside the work region. Native scrolling
-  // through project entries changes only the highlight, never focus or position.
-  if (panels.length && panels[0].rect.top <= readingLine && panels.at(-1).rect.bottom > 0) {
-    const current = panels.find(panel => panel.rect.bottom > readingLine) ?? panels.at(-1);
-    if (current.id !== activeId) selectStation(current.id);
+  const panels = [...articles.entries()].map(([id, article]) => ({
+    id,
+    rect: article.getBoundingClientRect(),
+    anchorLine: (parseFloat(getComputedStyle(article).scrollMarginTop) || 0) + 1,
+  }));
+  // Use the same top alignment as scrollIntoView/fragment navigation, allowing
+  // one pixel for rounding. A short selected article stays active until the
+  // next article's heading reaches its own navigation alignment.
+  if (panels.length && panels.at(-1).rect.bottom > 0) {
+    const current = panels.filter(panel => panel.rect.top <= panel.anchorLine).at(-1);
+    // Native scrolling changes only the highlight, never focus or position.
+    if (current && current.id !== activeId) selectStation(current.id);
   }
 }
 
