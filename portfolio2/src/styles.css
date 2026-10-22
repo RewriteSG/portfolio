@@ -144,3 +144,9 @@ dd { margin: 0; }
   :root { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Leave the live mesh clear above the stacked phone station routes. */
+@media (max-width: 760px) {
+  .scene-stage { height: 430px; }
+  #scene-canvas { height: 240px; }
+}
