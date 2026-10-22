@@ -31,11 +31,11 @@
 - Implementation plan saved at `docs/superpowers/plans/2026-10-22-playable-systems-map.md`.
 - Plan targets a dependency-free HTML/CSS/JS/WebGL site; repository has no existing application scaffold. Serena and Context7 tools are unavailable, and no third-party library behavior is needed for the native API plan.
 - Verification is manual browser inspection only, following the instruction not to add/run tests unless asked.
-- Handoff: ask the user to review the plan and choose native in-session implementation or subagent-driven task/review workflow before changing application files.
+- Handoff: user selected subagent-driven implementation; Tasks 1–4 are complete and reviewed on the isolated branch.
 
 ## Open Questions
-- Confirm the updated v9 visual result on the user's device; browser preview currently shows the mesh in front of the pattern and sphere-to-cube morph.
-- Real name, bio, links, and project details are needed before final portfolio implementation.
+- Real name, bio, links, and project details are still placeholders until supplied.
+- The user's future mesh asset is not supplied yet; its file format and morph strategy remain intentionally undecided.
 
 ## Designer — Task 1 implementation guidance
 - Scope: semantic static shell only; approved Playable Systems Map design and existing plan govern this pass.
@@ -108,3 +108,11 @@
 - Changed `src/main.js`: when explicit navigation settles with its article still below its computed anchor, save the settled document scroll position and retain the explicit marker/pressed/current selection. Resume article tracking only after the document scroll position actually changes. Aligned articles resume tracking immediately.
 - Repeated explicit choices reset the saved position; disposal clears it with navigation timer/state. Both `scrollend` and the existing inactivity fallback use the same settlement logic, covering smooth, reduced-motion/instant, and no-op bottom-clamped navigation without blocking native scroll.
 - Verification: manual code/diff reasoning only. Graphics top=300px, anchor=29px at bottom saves scrollY; the settlement frame/resize at the same scrollY cannot select an earlier article. A later native scroll changes scrollY, clears the hold, and restores anchor tracking. An aligned top=28px saves no hold. No automated tests added/run and no new browser result claimed; controller retains manual verification.
+
+## Final controller verification
+- Branch `codex/playable-systems-map`; final implementation at `2e47bef`.
+- Browser preview confirmed the live WebGL mesh layers in front of the map grid and the sphere/cube morph visibly changes silhouette.
+- Manual interaction confirmed station selection updates the fragment, active station and focus; pause/resume updates its accessible label; Space activates the morph toggle.
+- Final whole-branch review's tall-viewport finding was fixed in `2e47bef` and scoped re-review passed. Task-level reviews for Tasks 1–4 passed.
+- Automated tests were not added or run per instruction. Full mobile/touch, reduced-motion preference-change, context-loss fallback, and extreme tall-viewport behavior were not exercised in-browser; code paths were reviewed.
+- Handoff: provide the real portfolio details and mesh asset when ready; edit the documented adapter/content seams.
