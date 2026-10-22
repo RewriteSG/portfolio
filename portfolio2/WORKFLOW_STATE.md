@@ -103,3 +103,8 @@
 - Verification: read `src/content.js`, `src/main.js`, `src/scene.js`, and `src/mesh-adapter.js` against the documentation. Documentation-only change; no automated tests added/run and no new browser outcome claimed.
 - Tooling: Serena and Context7 remain unavailable; no external library behavior is involved. Worked only in the isolated C worktree; per-command Git safe.directory handles its ownership mismatch without global changes.
 - Handoff: controller to review README accuracy and complete the final manual integration checks recorded under Task 3. No new open questions.
+
+### Task 3 final review fix — preserve bottom-clamped explicit selection
+- Changed `src/main.js`: when explicit navigation settles with its article still below its computed anchor, save the settled document scroll position and retain the explicit marker/pressed/current selection. Resume article tracking only after the document scroll position actually changes. Aligned articles resume tracking immediately.
+- Repeated explicit choices reset the saved position; disposal clears it with navigation timer/state. Both `scrollend` and the existing inactivity fallback use the same settlement logic, covering smooth, reduced-motion/instant, and no-op bottom-clamped navigation without blocking native scroll.
+- Verification: manual code/diff reasoning only. Graphics top=300px, anchor=29px at bottom saves scrollY; the settlement frame/resize at the same scrollY cannot select an earlier article. A later native scroll changes scrollY, clears the hold, and restores anchor tracking. An aligned top=28px saves no hold. No automated tests added/run and no new browser result claimed; controller retains manual verification.

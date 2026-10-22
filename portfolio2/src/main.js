@@ -81,6 +81,7 @@ let scene = null;
 let scrollFrame = 0;
 let navigatingToStation = false;
 let navigationTimer = 0;
+let settledStationScrollY = null;
 let activeId = null;
 let cube = false;
 let motionPaused = false;
@@ -103,6 +104,7 @@ function selectStation(id, navigate = false) {
     else panel.removeAttribute('aria-current');
   }
   if (navigate) {
+    settledStationScrollY = null;
     navigatingToStation = true;
     waitForNavigationEnd();
     // Focus identifies the selected detail for keyboard and assistive-technology
@@ -129,6 +131,12 @@ function updateScroll() {
   scene.setScrollProgress(Math.max(0, Math.min(1, progress)));
   // Keep the explicit choice while smooth navigation passes other articles.
   if (navigatingToStation) return;
+  // At the document bottom a selected article may never reach its anchor.
+  // Keep that explicit choice until the document actually moves again.
+  if (settledStationScrollY !== null) {
+    if (window.scrollY === settledStationScrollY) return;
+    settledStationScrollY = null;
+  }
   const panels = [...articles.entries()].map(([id, article]) => ({
     id,
     rect: article.getBoundingClientRect(),
@@ -147,6 +155,9 @@ function updateScroll() {
 function finishStationNavigation() {
   if (!navigatingToStation) return;
   navigatingToStation = false;
+  const article = articles.get(activeId);
+  const anchorLine = article ? (parseFloat(getComputedStyle(article).scrollMarginTop) || 0) + 1 : 0;
+  settledStationScrollY = article && article.getBoundingClientRect().top > anchorLine ? window.scrollY : null;
   clearTimeout(navigationTimer);
   navigationTimer = 0;
   scheduleScroll();
@@ -168,6 +179,7 @@ function dispose() {
   clearTimeout(navigationTimer);
   navigationTimer = 0;
   navigatingToStation = false;
+  settledStationScrollY = null;
   cancelAnimationFrame(scrollFrame);
   scrollFrame = 0;
   while (removers.length) removers.pop()();
