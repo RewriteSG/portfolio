@@ -96,3 +96,10 @@
 - Teardown clears the navigation timer/state and removes the `scrollend` listener with the existing event cleanup. Scroll events remain passive and no native input is blocked.
 - Static reasoning: a Game choice immediately updates marker/pressed/current; intermediate Systems scroll positions cannot overwrite it. Once scrolling stops, the anchor-aligned tracking from the prior fix resumes. Repeated station choices replace the pending timer; context loss clears it before restoring native forms.
 - Verification: manually reviewed the scoped diff and traced smooth, immediate, no-op, repeated-choice, unsupported-scrollend, and disposal paths in code. No automated tests added/run. No new browser outcome claimed because this subagent previously lacked working local-browser access; controller retains final manual verification.
+
+## Implementor — Task 4
+- Created `README.md`: local static serving command/URL and Windows launcher alternative; editable sample profile/project/capability/contact content; HTML fallback and ID alignment; scene controls/API; future mesh adapter contract and injection seam.
+- Documented limits: existing HTML articles must accompany content changes; bounds do not auto-frame the renderer; mesh loading, asset format, and morph strategy remain deferred until the supplied asset is inspected. No topology correspondence with the placeholder is assumed.
+- Verification: read `src/content.js`, `src/main.js`, `src/scene.js`, and `src/mesh-adapter.js` against the documentation. Documentation-only change; no automated tests added/run and no new browser outcome claimed.
+- Tooling: Serena and Context7 remain unavailable; no external library behavior is involved. Worked only in the isolated C worktree; per-command Git safe.directory handles its ownership mismatch without global changes.
+- Handoff: controller to review README accuracy and complete the final manual integration checks recorded under Task 3. No new open questions.
