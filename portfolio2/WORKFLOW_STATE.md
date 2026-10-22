@@ -1,0 +1,59 @@
+# Workflow State
+
+## Planner
+- Request: create a single-scroll portfolio for a backend/full-stack programmer, game developer, and graphics/shader enthusiast; explore five separate visual mockups.
+- Clarification: user chose separate mockups, not selectable themes in one site.
+- Acceptance: present five distinct visual directions for review before selecting one for implementation.
+- Assumption: use descriptive placeholder project names until the user supplies real portfolio content.
+- Blocker/tooling: workspace was empty; no Serena or Context7 MCP tools are available in this session. `.codex/agents/designer.md` was not present.
+
+## Designer
+- Applied `frontend-design` guidance. Planned five directions: Shader Lab, Engineering Notebook, Game-world Field Notes, Computational Art Studio, and Systems Atlas.
+- First comparison screen will show three directions, then a second screen will show the other two.
+- User selected `Game-world Field Notes` from the first three. Recorded from browser interaction events.
+- Second screen shows Computational Art Studio and Systems Atlas for comparison.
+- Browser events show the user also favorited Systems Atlas, then said they like the Game-world Field Notes feel and Systems Atlas.
+- Created a combined visual exploration: game-world landscape hero followed by connected project atlas.
+- User asked for a stronger blend. Added two variants: atlas as a game map, and a game world drawn as a systems topology.
+- User rejected static-looking environments and asked for more designs. Direction: immersive, responsive environment rather than an image backdrop.
+- Created three interactive sketches with live WebGL mesh/terrain, pointer rotation, morph controls and clickable project nodes.
+- Browser preview confirmed the 3D mesh/terrain renders in the scenes; the mockups are responsive and use no external graphics library.
+- User chose Playable Systems Map and reported mesh flicker. Version 4 removed the overlapping wire pass, but the user still saw flicker.
+- Found a second renderer bug: all vertices had constant clip-space depth, so the depth buffer could not resolve front and back faces.
+- Version 5's perspective depth pass still did not render reliably in the user's browser. Browser diagnostics showed valid WebGL draw calls but did not establish a stable visible mesh.
+- Version 7 replaces depth-buffer ordering with a painter-sorted triangle pass for this convex mockup mesh, while keeping the custom mesh slot planned for the final site. Reopened the preview and exercised its morph control; the mesh remained visually steady in this browser check. This is a prototype check, not yet confirmation from the user's device.
+- User observed that the mesh was visually behind the map pattern and the morph was not clear. Version 8 raised the canvas above the pattern and changed the form interpolation from normalized points (which kept a sphere-like silhouette) to sphere-to-cube radial morphing. Version 9 added front-facing wire edges with a small surface offset; browser preview confirms visible mesh lines above the pattern and a visible sphere-to-cube morph when activated.
+- User chose Playable Systems Map, asked to solve flicker and continue forward, and wants to supply the mesh asset later. Drafted `docs/superpowers/specs/2026-10-22-playable-systems-map-design.md`; mesh format intentionally deferred until asset is supplied.
+- Builder-check found the spec ready for approval and recommended keeping the displayed name explicitly provisional and deferring morph technique until the supplied mesh topology is known. Both are recorded in the design spec. User replied “alright” and gave targeted visual feedback; treating this as approval to continue with the selected design. Next: write an implementation plan, then build the single-page site while preserving the replaceable mesh seam.
+- Corrected the latest prototype: canvas now layers above the map pattern; sphere-to-cube interpolation has a clear silhouette change; front-facing wire lines make the mesh legible. Browser visual check confirms the result and morph state; waiting for user confirmation on their screen.
+
+## Planner
+- Implementation plan saved at `docs/superpowers/plans/2026-10-22-playable-systems-map.md`.
+- Plan targets a dependency-free HTML/CSS/JS/WebGL site; repository has no existing application scaffold. Serena and Context7 tools are unavailable, and no third-party library behavior is needed for the native API plan.
+- Verification is manual browser inspection only, following the instruction not to add/run tests unless asked.
+- Handoff: ask the user to review the plan and choose native in-session implementation or subagent-driven task/review workflow before changing application files.
+
+## Open Questions
+- Confirm the updated v9 visual result on the user's device; browser preview currently shows the mesh in front of the pattern and sphere-to-cube morph.
+- Real name, bio, links, and project details are needed before final portfolio implementation.
+
+## Designer — Task 1 implementation guidance
+- Scope: semantic static shell only; approved Playable Systems Map design and existing plan govern this pass.
+- Palette: ink `#10191b`, deep teal `#182629`, muted map `#355154`, parchment `#eee8d8`, warm beacon `#e7bb7b`, cool beacon `#9fc6c1`.
+- Type/layout: Georgia display headings with Segoe UI body; left-aligned opening beside the scene, three station routes, long horizontal project entries, single column below 760px.
+- States: clear keyboard focus; native station forms navigate to project articles before JavaScript exists; disabled mesh controls explain the pending renderer; reduced motion removes smooth scrolling/transitions.
+- Tooling: Serena and Context7 unavailable; no third-party dependencies. `.codex/agents/designer.md` absent at target repository and original workspace; applied `frontend-design` skill directly.
+- Ruling: use explicit “Your name / replace me” identity and project samples; no assumed biography. Scene positions are world coordinates within the planned placeholder scene.
+- Handoff: implement `index.html`, `src/styles.css`, and `src/content.js` only; renderer and bootstrap remain Tasks 2/3.
+
+## Implementor — Task 1
+- Created `index.html`, `src/styles.css`, `src/content.js`: semantic opening/work/field-notes/about regions, static text articles, station buttons, map styling, focus outlines, reduced-motion styles, and conspicuous editable identity/project/contact placeholders.
+- Data contract: exports `profile`, `projects`, `capabilities`; project IDs `systems-project`, `game-project`, `graphics-project`; world positions `[-2.4, 0.5, 0.6]`, `[2.2, 0.7, -0.5]`, `[0.7, -1.6, 1.2]`.
+- Native station GET forms navigate to matching article fragments and focus the article without JavaScript. Task 3 should intercept/prevent default only after successful scene initialization, preserving native fallback when JS/WebGL is unavailable.
+- Scene hooks: `#scene-canvas`, `#morph-toggle`, `#motion-toggle`, `.station[data-project-id]`, `#project-list`, `#capability-list`. Task 3 must enable controls and replace/hide `.scene-placeholder` and pending scene copy when the renderer is ready.
+- Manual check: `python -m http.server 5173` failed because Windows python alias is unavailable; `py -m http.server 5173` succeeded (server session 95043). Opened `http://localhost:5173/` in local browser.
+- Visual inspection at 1280×720 and 375×812: opening, project entries, capabilities, about/contact readable; no horizontal overflow (document widths 1265 and 360 respectively, excluding scrollbar). Phone scene station/placeholder collision corrected with stacked station routes.
+- Manual interactions: clicked desktop Systems station; Enter on phone Game station navigated to/focused matching article with visible outline. Field notes and About & contact navigation reached matching sections. Restored viewport after inspection.
+- Self-review: only Task 1 files and handoff changed; placeholder link URLs remain `#`; no imported dependencies, renderer, or bootstrap added. Automated tests not added or run per task instruction.
+- Awaiting Tasks 2/3: live mesh, morph, motion/pause, active markers, scroll scene synchronization, and runtime WebGL fallback. These behaviors are not claimed as verified.
+- Handoff: controller to review this shell, then implement the renderer/adapter and connect content. No new blocking questions.
