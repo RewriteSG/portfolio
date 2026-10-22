@@ -203,6 +203,7 @@ export function createSystemsMapScene(canvas, options = {}) {
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LESS);
     gl.enable(gl.CULL_FACE);
+    gl.frontFace(gl.CCW);
     gl.cullFace(gl.BACK);
     const transform = sceneMatrix(yaw + progress * 0.32, pitch - progress * 0.1, cssWidth / cssHeight, 7.5 + progress * 0.8, progress * 0.18);
     currentMatrix = transform.matrix;
@@ -292,7 +293,10 @@ export function createSystemsMapScene(canvas, options = {}) {
         const [a, b, c] = [0, 1, 2].map(corner => projectedVertices[mesh.indices[index + corner]]);
         if (a.w <= 0 || b.w <= 0 || c.w <= 0) continue;
         const denominator = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
-        if (Math.abs(denominator) < 0.0001) continue;
+        // WebGL keeps CCW faces in window coordinates. project() flips y for
+        // DOM coordinates, so those same front faces have a negative area here.
+        // Discard back faces as well as degenerate triangles before occlusion.
+        if (denominator >= -0.0001) continue;
         const u = ((b.y - c.y) * (point.x - c.x) + (c.x - b.x) * (point.y - c.y)) / denominator;
         const v = ((c.y - a.y) * (point.x - c.x) + (a.x - c.x) * (point.y - c.y)) / denominator;
         const w = 1 - u - v;
