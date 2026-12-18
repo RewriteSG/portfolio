@@ -1,10 +1,12 @@
-# Workflow State
+﻿# Workflow State
 
 ## Request
+
 - Convert the existing portfolio into one continuous scrolling page, retaining its current CRT terminal theme and content, with intro.sh-inspired animated reveals and shader effects plus a central morphing polygonal mesh.
 - Follow-up: clarify/add scroll-triggered per-section command typing, then reveal the section content as if the command ran.
 
 ## Clarified Scope
+
 - Consolidate all current site content (home, work listing, project details, about, contact) into one vertically scrolling page and remove page routes/navigation routing.
 - Retain the existing visual theme and content; use animated reveals and terminal-style effects inspired by intro.sh.
 - Add a slowly morphing and rotating polygonal mesh, centered in the background, and retain/use shader visuals without compromising text readability.
@@ -13,9 +15,11 @@
 - Follow-up accessibility/performance: preserve the full command/content as stable DOM text and animate an `aria-hidden` visual layer so screen readers do not receive per-character updates. Update via one passive scroll listener scheduled through `requestAnimationFrame`; cache geometry and refresh on resize/content changes. Avoid scroll-snap/fixed-height assumptions and support short/tall sections, direct anchor navigation, touch scrolling, and runtime reduced-motion changes.
 
 ## Open Questions
+
 - None; user clarified that scroll position should control animation time rather than replaying on entry.
 
 ## Constraints
+
 - Project directory: `D:\Github\GitHub\Github\portfolio`.
 - Preserve current theme and existing portfolio content while removing separate routes.
 - Keep animations subtle/readable and provide reduced-motion behavior.
@@ -23,6 +27,7 @@
 - Context7/Serena MCP resources are unavailable in this session; no external library/API dependency is proposed.
 
 ## Acceptance Criteria
+
 - One continuous document contains all existing home, work, project detail, about, and contact content; primary navigation scrolls to sections rather than changing routes.
 - Old client-side route handling is removed; legacy `project.html` handling is resolved so the experience remains a single page.
 - Existing CRT terminal visual style and project data remain intact.
@@ -34,6 +39,7 @@
 - Full text remains available without JavaScript and to assistive technologies; visual animation does not issue per-character announcements. Scroll work is frame-throttled with cached measurements; reduced-motion state applies immediately and if toggled at runtime.
 
 ## Plan
+
 - Inventory all existing page content, navigation targets, project links, and interactions; map each to a section or retained in-page interaction before restructuring.
 - Restructure `index.html` into one semantic scrolling document with anchor navigation. Keep full project details accessible in-page through an accessible inline panel or overlay, with project links mapped to that experience rather than separate routes.
 - Replace hash-route/page-switch logic in `assets/app.js` with section navigation, scroll-based reveal effects, and background mesh/shader animation; retain manifest-driven rendering, filtering, media/lightbox, contact, and intro where useful.
@@ -45,6 +51,7 @@
 - Follow-up: replace entry-triggered reveal behavior with per-section scroll-progress command typing/content reveals. Keep stable accessible text with a separate `aria-hidden` animated layer; use one passive scroll listener + `requestAnimationFrame`, cache geometry and refresh on resize/content changes, and avoid layout reads interleaved with frame writes. Handle short/tall sections, direct hash/focus navigation, mobile browser chrome/touch scrolling, and runtime reduced-motion changes without scroll snapping/fixed viewport assumptions. Preserve no-JS visibility and keyboard access; no new dependencies.
 
 ## Debate Notes
+
 - Follow-up plan review: revise before implementation. The requested scroll-scrub sequence is feasible with vanilla browser APIs, but “prevent rapidly changing visible text from disrupting screen readers” needs an explicit implementation rule. Keep the complete command and section content available as stable DOM text; mark only a visual typing/reveal duplicate `aria-hidden="true"`, and do not expose per-character updates through an `aria-live` region. Preserve visible full content as the no-JS/initial fallback; reduced motion should bypass scrub state and expose everything immediately.
 - Implement the scroll timeline with one passive scroll listener (or equivalent) that schedules at most one `requestAnimationFrame` update, rather than per-section listeners/timers. Cache section geometry and refresh it on resize/content changes; avoid layout reads interleaved with per-frame writes. Clamp progress, handle short/tall sections and direct hash/focus navigation, and keep the visual result deterministic when scrolling reverses. Avoid continuous work when the page is hidden; no animation should depend on scroll events firing while backgrounded.
 - Mobile edge cases: do not rely on scroll snapping or a fixed viewport height; account for variable browser chrome/viewport and touch-driven scroll, avoid horizontal overflow, and ensure partially visible short sections can reach completion without requiring awkward extra scrolling. Keep content accessible even if a section's animation timeline is never entered. Reduced-motion changes should take effect if the preference changes at runtime.
@@ -66,6 +73,7 @@
   - Verdict: revise before implementation.
 
 ## Files To Change
+
 - `index.html`
 - `assets/style.css`
 - `assets/app.js`
@@ -78,6 +86,7 @@
 - Security remediation changed only `assets/app.js` and `WORKFLOW_STATE.md`.
 
 ## Design Notes
+
 - Journey V2 implementation guidance (2026-10-24; supersedes the earlier CRT/scroll-scrub direction for this request):
   - Visual hierarchy: keep the fixed, quiet masthead (name/role left; About, Projects, Contact and More right) above the six-scene journey. The Hello scene is the signature moment: centered, very large Raleway “Hello.” with a small intro line and two grounded footer notes. About and Contact use large, left-aligned Georgia headlines; About copy sits over the Earth/boat scene, while Contact changes to the pale voxel-city palette. The Projects chapter pairs the orbital scene/navigation on the left with one selected-project preview and editorial summary on the right. Keep the scene decorative and text readable; use the source Journey’s panel/backdrop treatments when contrast needs help.
   - Dynamic project preview: derive title, subhead/description, status, tags/stack, and counter from the same ordered manifest item used for the current chapter/control. Render its first valid image from `media` (fall back to `thumbnail` if no valid image media exists); use the actual manifest URL and alt text from the project name/caption. For video-only media, show a real poster/frame if supplied, otherwise a restrained native video preview with controls. For projects without valid visual media, use a quiet space-colored preview frame with the project name and a clear “Preview unavailable” label; never reuse another project’s art or invent a project-specific mockup. Preserve caption/source context. The detailed overlay retains the complete gallery and metadata.
@@ -101,6 +110,7 @@
 - Honor `prefers-reduced-motion` immediately and on runtime changes: bypass scrub, render all visual text/content fully, and stop nonessential transitions. Respect contrast and avoid color-only progress cues. Likely files: `index.html`, `assets/style.css`, `assets/app.js`; no new visual language or dependency.
 
 ## Implementation Notes
+
 - Addressed scroll-scrub review findings in `assets/app.js` and `assets/style.css`: added stable visually-hidden command text alongside the `aria-hidden` animated duplicate; cache and skip unchanged command/reveal DOM writes; force content (including nested reveal targets) visibly rendered while its subtree contains keyboard focus. Preserves the existing scroll-driven reversible timeline. Context7 MCP remains unavailable and no external APIs are involved.
 - Static checks after fixes: `node --check assets/app.js` — passed; `git diff --check` — passed (Git emitted line-ending conversion warnings only).
 - Follow-up scroll scrub (`assets/app.js`, `assets/style.css`): added per-page terminal command layers marked `aria-hidden`, with command characters and section content progressing from cached section bounds on scroll; reverse scroll naturally reverses progress. Uses one passive scroll handler + RAF, resize/ResizeObserver geometry refresh, reduced-motion runtime listener, sticky command presentation and mobile sizing. Static content remains visible by default/no-JS; content itself remains semantic DOM. Context7 MCP remains unavailable; implementation uses standard DOM/MediaQuery/ResizeObserver APIs already appropriate to this vanilla app. Validation: `node --check assets/app.js` passed; `git diff --check` passed (only line-ending warnings).
@@ -118,6 +128,7 @@
 - Context7 MCP discovery again returned no resources; vanilla browser APIs only. Validation: `node --check assets/app.js` passed. `git diff --check` reports only trailing blank lines at EOF in `assets/app.js` and `index.html` (no whitespace within changes); line-ending warnings are environmental.
 
 ## Review Findings
+
 - Re-review of the scroll-scrub fixes: no remaining code-level blockers found. The complete command is now exposed as stable visually-hidden text outside the `aria-hidden` animated command; focus-within rules restore opacity/transform on both the focused content container and its descendants; `lastVisual`/`lastReveal` guards skip unchanged DOM writes. The reversible scroll timeline and reduced-motion bypass remain intact.
 - Context7 MCP discovery returned no resources; this vanilla DOM/CSS implementation introduces no external library/API behavior. Browser/screen-reader runtime validation is still outstanding and is handed to tester.
 - Scroll-scrub review: `setupSectionScrub()` in `assets/app.js` meets the core architecture: one passive scroll listener, RAF coalescing, cached section bounds, resize/ResizeObserver refresh, reversible clamped progress, and a runtime reduced-motion listener. The section height + viewport-relative range avoids fixed-height/snap assumptions and works with variable section lengths. Context7 MCP discovery returned no resources; no external library/API usage is involved.
@@ -133,12 +144,14 @@
 - Context7 remains unavailable in configured MCP resources. No external library/API behavior was introduced; reviewed use is of existing vanilla browser APIs.
 
 ### Journey V2 Task 5 Review (2026-10-24)
+
 - Reviewed `.superpowers/sdd/2026-10-24-journey-v2-root/review-a6ecd55..fda8344.diff` against `a6ecd55d8f840f961b0305b7393a064bb206570a` and `fda83444634b12f2dd0bed0323bb359ee98dd234`, plus the Task 5 brief/report. No Critical, Important, or Minor findings.
 - Evidence: `assets/journey-v2/app.js:335-371,389-410,473-498` keeps focused orbit/panel controls visible and operable, focuses hash targets, preserves modal-return focus, and handles runtime motion/visibility changes. `assets/journey-v2/scene.js:314-335,494-502` settles motion and gates the renderer loop on reduced motion, pause, visibility, and disposal. `assets/journey-v2/styles.css:118-150` and `assets/journey-v2/project-pages.css:103-107` preserve focus/readability, 44px targets, and condensed mobile controls. `index.html:14-65` retains static identity/About/Contact content and the no-JavaScript projects notice.
 - `tests/journey-v2/accessibility-fallback.browser.mjs:13-129` covers the five requested viewports, dialog and direct-hash focus, 64-control traversal, reduced-motion and visibility transitions, context loss, module/manifest failure, and no-JavaScript fallback. `task-5-report.md` records those browser scenarios passing and 33/33 static tests; its stated limit is no physical screen-reader/device session.
 - Reviewer checks: `node --check assets/journey-v2/app.js`, `node --check assets/journey-v2/scene.js`, `node --check tests/journey-v2/accessibility-fallback.browser.mjs`, and `git diff --check a6ecd55d8f840f961b0305b7393a064bb206570a fda83444634b12f2dd0bed0323bb359ee98dd234` — all exit 0. Serena and Context7 tools are unavailable in this session.
 
 ### Journey V2 Task 6 Review (2026-10-24)
+
 - Reviewed `.superpowers/sdd/2026-10-24-journey-v2-root/review-fda8344..c89a472.diff` against `fda83444634b12f2dd0bed0323bb359ee98dd234` and `c89a472`, plus the Task 6 brief. No Critical findings. Important documentation finding: `Docs.md:187-189` still says the production site has a CRT boot intro and an `./intro.sh` replay button, contradicting its Journey production description at `Docs.md:58-62`; `Docs.md:36-54` also retains legacy customization promises for nav/work prompts, timeline, labels, and other fields the V2 binder does not consume (`assets/journey-v2/app.js:47-110`). Update or label these legacy instructions so contributors are not directed to change ignored fields. The new documentation test checks required terms but not these stale claims, so it passes despite them.
 - Redirect review: `project.html:10-16` applies the same `/^[a-z0-9_-]+$/i` rule as `assets/journey-v2/project-data.js:2`, preserves mixed-case IDs, decodes query escapes through `URLSearchParams`, and sends missing/unsafe IDs to `./index.html#projects`. The VM test executes the actual inline script and checks mixed-case, encoded, malformed/unsafe, and missing IDs (`tests/journey-v2/versioning.test.mjs:137-145`). The documentation assertions at `tests/journey-v2/versioning.test.mjs:147-160` check required terms but not these stale claims. `node --test tests/journey-v2/versioning.test.mjs` passed 9/9 with `JOURNEY_REFERENCE_ROOT=D:\Github\GitHub\Github\portfolio`; `node --test tests/journey-v2/routes.test.mjs` passed 3/3; `git diff --check fda83444634b12f2dd0bed0323bb359ee98dd234 c89a472` passed. Without the reference-root override, the versioning suite's sole failure is the unavailable immutable Journey fixture in this worktree.
 - Serena and Context7 MCP tools are unavailable in this session; used direct source inspection. Next: resolve stale `Docs.md` production/customization claims, then rerun Task 6 static checks.
@@ -152,23 +165,27 @@
 - Final fix-round re-review (`39426a5..0ecc804`): clean; no Critical, Important, or Minor findings. `Docs.md:13-14` now restricts IDs to ASCII letters/digits, `_`, and `-`, matching the shared `PROJECT_ID` expression in `assets/journey-v2/project-data.js:2` (case-insensitive) and the compatibility redirect rule in `project.html:11`. The section-scoped regression assertion in `tests/journey-v2/versioning.test.mjs:171-173` pins that exact wording. Validation: `$env:JOURNEY_REFERENCE_ROOT='D:\Github\GitHub\Github\portfolio'; node --test tests/journey-v2/versioning.test.mjs` — 12 passed, 0 failed; `git -c safe.directory=C:/Users/Hazwan/.codex/worktrees/journey-v2/portfolio diff --check 39426a5 0ecc804` passed. This resolves the prior Minor wording finding.
 
 ### Journey V2 Media-Path Encoding Review (`cae7ade` against `2522b14`)
+
 - No Critical or Important findings. The fix recursively checks decoded percent layers for exact dot segments, `/`, `\\`, and C0/DEL controls while re-encoding only the once-decoded filename (`assets/journey-v2/project-data.js:151-169,184-193`). Double/triple-encoded traversal and nested NUL/newline/DEL paths are rejected; `literal%2520text.png`, `literal%25zz.png`, `%20`, and `%2B` remain supported.
 - Conditional Minor: Unicode C1 controls (U+0080–U+009F) are not included in the existing C0/DEL check; e.g. `nested/%25C2%2585name.png` resolves. The spec does not define C1 as forbidden and the pre-existing validator used the same C0/DEL range, so this is not a regression against the parent commit. If “control characters” is intended to cover all Unicode Cc code points, extend the recursive predicate accordingly.
 - `tests/journey-v2/project-data.test.mjs:98-116` covers preserved `literal%2520text.png` and `literal%25zz.png`, normal `%20`/`%2B`, nested/triple-encoded traversal, and nested-encoded NUL. Focused suite passed 7/7; full static suite passed 38/38; changed-file `node --check` and `git diff --check 2522b14 cae7ade` passed.
 - Context7/Serena unavailable; direct source/test inspection used.
 
 ### Journey V2 Decode-Cap Review (`8490b4a` against `cae7ade`)
+
 - No new Critical, Important, or Minor findings. `assets/journey-v2/project-data.js` checks for unsafe syntax before each cap check; it permits up to eight changing nested decode passes, returns safe when the value stabilizes, and rejects any value still changing at the limit. This bounds nested decoding while ensuring paths that remain encoded past the cap cannot pass.
 - Boundary probes: a safe literal-percent filename with 0–7 extra encoding wrappers resolves; 8+ is rejected. Traversal probes from 0–12 wrappers all return `null`. Literal `%2520`, real spaces, encoded spaces, and plus filenames still resolve to correctly encoded project paths (`%2520`, `%20`, `%2B`). C1 controls remain inherited/out of scope as previously classified.
 - Focused media tests passed 7/7; full static suite passed 38/38. `node --check` for the adapter and its test, and `git diff --check cae7ade 8490b4a`, passed. No implementation files changed during review.
 
 ### Final Journey V2 Branch Review (`52cfc3e..8490b4a`)
+
 - No Critical or Important findings. The production branch matches the approved spec and plan across manifest-driven project chapters/details, bounded chapter navigation, URL/media validation, history and focus handling, responsive behavior, reduced motion, and static/runtime fallbacks. Existing browser-test evidence covers responsive viewports, direct hash navigation and modal focus, reduced motion, visibility/context-loss/module/manifest failure, and no-JavaScript fallback; physical screen-reader/device verification is not claimed.
 - [P3] Deferred cosmetic issue: when a project has a non-empty `description` but no `subhead`, `assets/journey-v2/project-pages.js:174-175` uses the description as the premise and appends the same description again as the introduction. Current Driftwake data has a distinct subhead, so the current entry does not duplicate. This is the previously identified Task 3 Minor and is not a release blocker.
 - C1 Unicode controls (U+0080–U+009F) remain accepted by the inherited C0/DEL-only predicate; no new evidence changes the prior classification. This behavior is not explicitly disallowed by the approved spec and is out of scope for this branch review, not an actionable finding.
 - Final validation at `8490b4a`: `JOURNEY_REFERENCE_ROOT=D:/Github/GitHub/Github/portfolio; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed; syntax checks for 21 JS/MJS files passed; `git diff --check 52cfc3e 8490b4a` passed. Context7 and Serena tools are unavailable, so review used direct source/spec/test inspection.
 
 ## Test Results
+
 - Scroll-scrub runtime validation — not run: shell command execution was rejected by the environment (`Permission denied: shell`), so no browser, static-server, or automation commands could be launched. Forward/reverse scrubbing, command-before-content sequencing, keyboard focus visibility, stable accessible command text/no per-character announcements, direct anchors, mobile/touch behavior, and reduced-motion (including runtime toggles) remain unverified.
 - `bazel test //...` — requested, but not executable in this run because shell execution was rejected before the command could start; no targets ran. Prior recorded attempt (line 119) reports Bazel was not recognized. This is tooling/environmental, not evidence of an application regression.
 - Static checks — not rerun: shell execution was rejected. Prior recorded `node --check assets/app.js` passed; prior `git diff --check` attempt was also blocked by shell permissions (prior post-cleanup successful results remain in Implementation Notes).
@@ -184,36 +201,43 @@
 - Agent configuration check: verified all nine `.opencode/agents/*.md` model fields are `openai/gpt-6-luna`.
 
 ## Security Findings
+
 - Remediated in `assets/app.js`: dangerous/non-HTTP(S) schemes are rejected for outbound links and remote media; no host allowlist (would block valid arbitrary project hosts) is imposed. Project IDs are constrained and duplicate/invalid IDs rejected. Local media path segments are constrained to the project directory, rejecting absolute paths, traversal, backslashes, and encoded slash/backslash. Contact email is validated for both displayed mailto and configured recipient, and visitor email is validated before submission.
 
 ## Lint Results
+
 - Commands attempted for the scroll-scrub changes: `node --check assets/app.js` and `git diff --check` (PowerShell, repo root) — execution rejected by environment with `Permission denied: shell`; neither command started and no fresh result is available.
 - No package manifest or project lint script is present in the repository inventory, so applicable checks are JavaScript syntax and Git whitespace validation. Prior recorded final run in Implementation Notes: both commands passed with exit 0 after EOF whitespace cleanup; `git diff --check` only emitted line-ending conversion warnings.
 - No code changes made during this lint pass. Fresh verification is blocked by shell permissions; no lint issue was observed. Runtime/browser scenarios remain covered by tester's outstanding validation, not lint.
 
 ## Commit Message Draft
-- feat(portfolio): create animated single-page experience
 
+- feat(portfolio): create animated single-page experience
   - Consolidate portfolio sections with anchor navigation and in-page project details.
   - Add responsive mesh/reveal effects, reduced-motion support, and accessible interactions.
   - Validate manifest URLs, media paths, project IDs, and contact email inputs.
 
 ## Current Status
+
 - Journey V2 design pass complete and ready for implementation. Guidance is recorded in Design Notes; no product code changed. Context7 and Serena are unavailable. Earlier CRT/scroll-scrub tester and lint notes remain historical and do not describe the active Journey V2 direction.
 
 ## Next Agent
+
 - implementor: Journey V2 design guidance is ready; implement the approved plan under `assets/journey-v2/` and root `index.html`, preserving the Journey reference files and manifest pipeline.
 
 ## Planner Update — Journey Design Adoption (2026-10-24)
 
 ### Request
+
 - Replace the current root portfolio design with the completed design under `overwrite-design`, while preserving dynamic project loading and JSON-driven project content.
 
 ### Working Assumption
+
 - “The design under `overwrite-design`” means the completed six-scene implementation in `overwrite-design/dist/journey/`, not the earlier drafts under `overwrite-design/dist/drafts/`.
 - Awaiting user confirmation before product implementation; no product files changed during this planner pass.
 
 ### Clarified Scope
+
 - Use the Journey experience as the root site’s visual and interaction source of truth: space intro, Earth/About, solar-system projects, return through clouds, and city/Contact.
 - Preserve the current data pipeline unchanged: `.github/workflows/update-manifest.yml` reads `projects/*/index.json` and regenerates root `projects.json`.
 - Replace Journey’s hard-coded Northstar/Lumen/Field Notes content with manifest-driven project summaries and full project details.
@@ -222,6 +246,7 @@
 - Preserve keyboard navigation, responsive behavior, reduced motion, WebGL fallback, project deep links, and readable no-WebGL content.
 
 ### Proposed Architecture
+
 - Promote/adapt the Journey HTML, CSS, scene, Earth, city, local font, and local Three.js assets into the root deployment paths; do not load production code from the `overwrite-design` prototype folder.
 - Add a focused data adapter that fetches and validates `./projects.json`, sorts projects, resolves project-local media, and exposes normalized project objects to the interface.
 - Make Journey’s project chapter, orbit stops, scroll allocation, counters, and project-detail overlay derive from the normalized project list instead of a fixed count of three.
@@ -230,6 +255,7 @@
 - Keep `project.html?id=<id>` as a compatibility redirect to the corresponding root project deep link.
 
 ### Acceptance Criteria
+
 - Opening the root `index.html` shows the final Journey design, not the current CRT design.
 - Adding or editing `projects/<id>/index.json` and regenerating `projects.json` updates project summaries/details without editing HTML or JavaScript.
 - All valid manifest projects appear in deterministic order and expose their JSON-provided title, description, tags/stack, media, links, status, and long-form content where present.
@@ -240,18 +266,22 @@
 - Desktop, mobile, keyboard, reduced-motion, WebGL failure, missing-manifest, malformed-project, and reverse-scroll behavior are verified.
 
 ### Planned File Areas
+
 - Replace/adapt: `index.html`, `assets/style.css`, `assets/app.js`.
 - Add/adapt Journey modules under `assets/`: scene, Earth, city, project UI/data adapter, local Three.js, and Raleway font.
 - Preserve: `projects/*/index.json`, `projects.json`, `.github/workflows/update-manifest.yml`, and `assets/info.js` schema unless an explicit compatibility mapping is needed.
 - Update compatibility/documentation as needed: `project.html`, `README.md`, `Docs.md`, `WORKFLOW_STATE.md`.
 
 ### Tooling Notes
+
 - Context7 and Serena tools are not configured in this session. Read-only repository inspection was used; the implementation must stay on existing vanilla browser APIs and locally bundled Three.js.
 
 ### Next Handoff
+
 - User confirms that `overwrite-design/dist/journey/` is the intended source design and approves this scope. Then write the detailed implementation plan and proceed to debate/design review before implementation.
 
 ### Confirmation and Detailed Plan
+
 - User confirmed `overwrite-design/dist/journey/` as the intended source and requested a new version for production use.
 - Versioning decision: keep the original Journey immutable; create the production implementation under `assets/journey-v2/`; root `index.html` loads Journey V2 directly.
 - Approved design captured in `docs/superpowers/specs/2026-10-24-journey-v2-root-design.md`.
@@ -261,14 +291,17 @@
 - Next workflow role: debater reviews the detailed plan, then designer produces implementation-ready UI guidance before implementation.
 
 ## Handoff Note
+
 - Designer role, planner permission, README, and AGENTS.md guidance are aligned. Curated igma and playwright skills installed; rontend-design was already present.
 
 ## Builder Planning Check — Journey V2 (2026-10-24)
+
 - Reviewed `docs/superpowers/specs/2026-10-24-journey-v2-root-design.md` against the current manifest workflow, `assets/info.js`, project data, legacy redirect, and existing safety helpers.
 - No planning-critical unanswered questions remain; implementation details left open are reasonable builder decisions within the stated constraints.
 - Handoff: proceed to the detailed implementation plan and workflow debate/design review.
 
 ## Implementor Handoff — Journey V2 Task 1 (2026-10-24)
+
 - Added the immutable production copy under `assets/journey-v2/` and changed local Three.js/font URLs to resolve inside that boundary.
 - Replaced root `index.html` with the Journey Hello/About/Projects/Contact shell, empty project/orbit/detail mounts, and a no-JavaScript projects note. `assets/info.js` loads before the V2 module; legacy root `assets/app.js` and `assets/style.css` were untouched.
 - Removed the prototype project-pages import/initialization and sample planet labels from the V2 app/scene. No project-page renderer or project records are included yet; Task 3 owns that mount-point integration.
@@ -279,12 +312,14 @@
 - Next: reviewer / subsequent implementation tasks can consume `#project-mount`, `#orbit-stops`, and `#project-detail`; project content and detail behavior are intentionally pending.
 
 ## Implementor Fix Round 1 — Journey V2 Task 1 (2026-10-24)
+
 - Removed fixed three-marker/sample-identity behavior from `assets/journey-v2/scene.js`; project focus now takes a numeric marker index, with no markers until dynamic integration. Orbit count/announcement in `app.js` derives from mounted stops.
 - `tests/journey-v2/versioning.test.mjs` now defaults source-hash checks to the current repo, gives an actionable `JOURNEY_REFERENCE_ROOT` error when references are absent, validates containment, and rejects remote CSS dependencies.
 - Configured focused test: 6 passed, 0 failed. App and scene syntax checks passed. Default test reports the expected missing-reference instruction in this managed worktree.
 - Details and exact output: `.superpowers/sdd/2026-10-24-journey-v2-root/task-1-report.md`, Fix Round 1.
 
 ## Implementor Handoff — Journey V2 Task 2 (2026-10-24)
+
 - Added DOM-free `assets/journey-v2/project-data.js`: manifest normalization/sorting, immutable safe copies, HTTP(S)/email validation, project-scoped media paths, HTTPS-only embed host classification, and no-store manifest loading.
 - Added `tests/journey-v2/project-data.test.mjs` for malformed/duplicate/unsafe entries, default fields, deterministic ordering, Driftwake metadata, hostile media paths, embed allowlisting, and fetch behavior.
 - RED: `node --test tests/journey-v2/project-data.test.mjs` failed at initial module resolution with `ERR_MODULE_NOT_FOUND` for the absent adapter, as expected.
@@ -294,6 +329,7 @@
 - Next: Task 3 can consume the normalized manifest and helpers. Remote embed rendering must retain the spec-required sandbox, referrer policy, narrow permissions, and fallback link.
 
 ## Implementor Handoff — Journey V2 Task 3 (2026-10-24)
+
 - Recovered the prior implementer's uncommitted dynamic UI; reviewed against Task 3, the approved spec, and current Design Notes. Added no dependencies beyond the controller-approved immutable `three.core.js` repair.
 - `project-presentation.js` owns ordered chapters/controls/details/counters/jumps plus bounded per-chapter timing; `project-pages.js` renders text-only manifest data, validated media/links, and the modal/history/focus controller. `app.js` binds `SITE_INFO` and independent loading/empty/error/retry states.
 - Recovery RED/GREEN: live 64-project chapter opacity was `0.0719`/inert; descriptor timing fixes make first/middle/last chapters fully visible. Live close moved saved `y=9450` to `7425`; suppressing competing hash navigation preserves exact scroll/focus and Back/Forward behavior.
@@ -304,12 +340,14 @@
 - Next: reviewer, then Task 4 integrates scene markers/scroll allocation through `journey:projects-ready` / `window.__journeyProjects`. Task 5 retains ownership of broader scene/reduced-motion accessibility hardening. Workflow notes remain unstaged as requested.
 
 ### Task 3 Fix Round 1
+
 - Fixed hidden playback in `assets/journey-v2/project-pages.js`: shared `hide()` pauses native media and clears the dialog to unload iframes; reopening rebuilds its gallery. The duplicate-description Minor is unchanged as directed.
 - Added `tests/journey-v2/project-media-close.browser.mjs`. RED: Close produced `{open:false,paused:false,hasMedia:true,frameConnected:true}`. GREEN: Close/Escape/Back/sync/destroy all produce `{open:false,paused:true,hasMedia:false,frameConnected:false}`; reopening rebuilds media.
 - `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs'; node tests/journey-v2/project-media-close.browser.mjs` — five browser scenarios passed. `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 21 passed; changed JS/test syntax checks and `git diff --check` passed.
 - Handoff: review the narrow media teardown fix; full exact evidence is appended under Fix Round 1 in the Task 3 report. Workflow notes remain unstaged.
 
 ## Implementor Handoff — Journey V2 Task 4 (2026-10-24)
+
 - Added `assets/journey-v2/project-layout.js` as the pure shared authority for chapter intervals, stops, selection, deterministic orbit positions/colors, bounded markers, and reversible scroll mapping. `project-presentation.js` consumes its exact existing timings.
 - `app.js` expands only the solar chapter for readable per-project intervals, caches measurements, refreshes after manifest/resize/content/font/image changes, and schedules passive scroll through one RAF. Delayed-manifest chapter hashes resolve after generated anchors exist. Orbit controls are aligned with viewport-projected markers rather than the transformed counter label.
 - `scene.js` accepts project IDs at construction and after loading, supports ID/null focus, keeps 0/1 stable, and caps 64-project rendering at 32 passive markers plus one active marker. All HTML project controls remain present.
@@ -320,6 +358,7 @@
 - Next: review Task 4 commit; full exact evidence/self-review is in `.superpowers/sdd/2026-10-24-journey-v2-root/task-4-report.md`. Preserve these unstaged workflow notes.
 
 ### Task 4 Fix Round 1
+
 - Fixed stale content pacing in `assets/journey-v2/app.js`: observe intrinsic copy/preview children alongside fixed panel boxes, and capture `loadedmetadata` for media. Both reuse the existing RAF measurement scheduler with progress preservation.
 - Added `tests/journey-v2/project-content-resize.browser.mjs`. RED: non-image text grew content to 28,136px and real video metadata grew it to 30,496px while the track stayed 17,478px. GREEN: track updates to 236,086px/254,966px respectively, panel height stays 668px, no viewport resize fires, and progress changes by less than 0.000001.
 - `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs'; node tests/journey-v2/project-content-resize.browser.mjs` — both regression scenarios passed. Full Node suite — 32 passed; app/test syntax and diff whitespace checks passed.
@@ -327,6 +366,7 @@
 - Final validation: complete Task 4 browser smoke and Task 3 browser regression passed. Commit `a6ecd55` (`fix(portfolio): refresh pacing when project content grows`) contains only `app.js` and the new browser regression; staged whitespace check passed.
 
 ## Implementor Handoff — Journey V2 Task 5 (2026-10-24)
+
 - Finished `assets/journey-v2/app.js` / `scene.js` motion lifecycle: initial/runtime reduced motion exposes a readable page, disables scene RAF, preserves an explicit reading preference, and hidden documents stop/resume the animation loop. Module/context failure retains all semantic content and generated details.
 - Finished focus resilience: direct section/chapter hashes focus their target; focused panels/orbit controls cannot fade or become inert; modal close re-enables its invoking panel before focus restoration; menu closure restores its trigger; condensed controls scroll focused items into view immediately.
 - `index.html` now contains current `SITE_INFO` identity/About/Contact copy and the real configured email/GitHub as static fallbacks. Added deterministic no-JS content assertions to `tests/journey-v2/versioning.test.mjs`.
@@ -343,6 +383,7 @@
 - Final Task 5 commit: `fda83444634b12f2dd0bed0323bb359ee98dd234` (`fix(portfolio): harden journey accessibility and fallbacks`); seven implementation/test files only. Final Task 3/4/Task 5 browser reruns and staged whitespace check passed; only `WORKFLOW_STATE.md` remains unstaged.
 
 ## Implementor Handoff — Journey V2 Task 6 (2026-10-24)
+
 - Updated `project.html` to redirect safe IDs matching `/^[a-z0-9_-]+$/i` to `./index.html#project=<encoded-id>` and missing/unsafe IDs to `./index.html#projects`. Added VM coverage for valid, encoded, malformed, unsafe, and missing query values.
 - Updated `README.md` and `Docs.md` to identify `assets/journey-v2/` as production, preserve `projects/<id>/index.json` authoring and generated-manifest guidance, and label the original Journey and pre-V2 root assets as references. Task 6 commit: `c89a472` (`docs(portfolio): document journey v2 project workflow`).
 - Resolved the Task 6 review finding in `Docs.md`: documented only the `SITE_INFO` fields read by `assets/journey-v2/app.js`, clearly labeled unused CRT-era settings (`nav`, `stats`, `work`, prompts/CTAs, and `labels`) as legacy, and removed stale CRT boot intro, `./intro.sh`, and contact-form instructions. Added regression assertions for the supported and legacy field lists and absence of the stale claims. Review-fix commit: `8236385` (`docs(portfolio): clarify journey v2 site customization`).
@@ -362,6 +403,7 @@
 - Availability fix verification: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed; `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed. `node --check assets/journey-v2/project-data.js` and `node --check tests/journey-v2/project-data.test.mjs` — exit 0. `git -c safe.directory=C:/Users/Hazwan/.codex/worktrees/journey-v2/portfolio diff --check` and staged `git diff --cached --check` — exit 0; only LF-to-CRLF advisories appeared. `WORKFLOW_STATE.md` remains unstaged and uncommitted.
 
 ## Tester Handoff — Journey V2 Task 6 (2026-10-24)
+
 - Static suite: `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed.
 - Syntax: `rg --files assets/journey-v2 tests/journey-v2 .superpowers/sdd/2026-10-24-journey-v2-root -g '*.js' -g '*.mjs' | ForEach-Object { node --check $_; if ($LASTEXITCODE -ne 0) { throw "node --check failed: $_" } }` — passed for all 21 JS/MJS production, test, and browser modules.
 - Whitespace: `git -c safe.directory=C:/Users/Hazwan/.codex/worktrees/journey-v2/portfolio diff --check` and `git -c safe.directory=C:/Users/Hazwan/.codex/worktrees/journey-v2/portfolio diff --check 52cfc3e..HEAD` — exit 0; Git emitted only the existing LF-to-CRLF advisory for `WORKFLOW_STATE.md`.
@@ -377,6 +419,7 @@
 - Handoff: all requested automated browser and static checks pass. No implementation files were changed by Tester; `WORKFLOW_STATE.md` remains unstaged.
 
 ### Security hardening retest — commit `2522b14` (2026-10-24)
+
 - Full suite: `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed.
 - Focused data suite: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed. The media-path test confirms `nested/%252e%252e%252fsecret.png` and related double-encoded paths return `null`; safe `./screenshot 1.png` still resolves to `./projects/Driftwake/screenshot%201.png`, and encoded spaces/pluses remain accepted.
 - Syntax: `rg --files assets/journey-v2 tests/journey-v2 .superpowers/sdd/2026-10-24-journey-v2-root -g '*.js' -g '*.mjs' | ForEach-Object { node --check $_; if ($LASTEXITCODE -ne 0) { throw "node --check failed: $_" } }` — all 21 modules passed.
@@ -386,6 +429,7 @@
 - Handoff: `2522b14` is HEAD; no implementation files changed during retest. Existing full browser coverage and physical-device/screen-reader limitations above remain as recorded; workflow notes are unstaged.
 
 ### Security hardening retest — commit `cae7ade` (2026-10-24)
+
 - Full suite: `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed.
 - Focused media-path suite: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed. Explicit results: `./literal%2520text.png` resolves to `./projects/Driftwake/literal%2520text.png`; `./screenshot 1.png` resolves to `./projects/Driftwake/screenshot%201.png`; nested and triple-encoded traversal (`nested/%252e%252e%252fsecret.png`, `nested/%25252e%25252e%25252fsecret.png`) both return `null`.
 - Syntax: `rg --files assets/journey-v2 tests/journey-v2 .superpowers/sdd/2026-10-24-journey-v2-root -g '*.js' -g '*.mjs' | ForEach-Object { node --check $_; if ($LASTEXITCODE -ne 0) { throw "node --check failed: $_" } }` — all 21 JS/MJS modules passed.
@@ -395,6 +439,7 @@
 - Handoff: `cae7ade` is HEAD. No implementation files changed; the earlier headless-browser and physical-device/screen-reader limitations remain. `WORKFLOW_STATE.md` remains unstaged.
 
 ### Security hardening retest — commit `8490b4a` (2026-10-24)
+
 - Full suite: `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/*.test.mjs` — 38 passed, 0 failed.
 - Focused media tests: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed; this includes the deterministic 32-layer cap regression.
 - Explicit path probes: literal filename `./literal%2520text.png` resolves to `./projects/Driftwake/literal%2520text.png`; real-space path `./screenshot 1.png` resolves with `%20`; plus paths resolve with `%2B`. With 0–7 extra encoding wrappers around the literal-percent filename, resolution succeeds; 8–10 wrappers are rejected. Nested, triple-, and deeper-encoded traversal probes all return `null`.
@@ -404,6 +449,7 @@
 - Handoff: `8490b4a` is HEAD. No implementation files changed; prior device/screen-reader limitations remain, and `WORKFLOW_STATE.md` is unstaged.
 
 ## Security Reviewer Handoff — Journey V2 (2026-10-24)
+
 - Reviewed production changes from baseline `52cfc3e` against `docs/superpowers/specs/2026-10-24-journey-v2-root-design.md`, focusing on manifest-to-DOM/media sinks, URL and path validation, iframe policy, static fallback, legacy redirect, and route/hash parsing.
 - No Critical or Important findings. Manifest text is rendered with `textContent`/text nodes; no `innerHTML`, `insertAdjacentHTML`, `srcdoc`, or message-handler sink exists in Journey V2. Project URLs are HTTP(S)-validated; local media rejects literal/single-encoded traversal, separators, malformed escapes, backslashes, absolute paths, and unsafe schemes. External links use `target="_blank"` with `rel="noopener noreferrer"`.
 - Minor hardening finding: `resolveProjectMedia` decodes each segment once and re-encodes it, so a double-encoded traversal token such as `%252e%252e%252fsecret.png` reaches the media URL as `./projects/Driftwake/%252e%252e%252fsecret.png`. This remains inside the URL path under normal single decoding; no escape was demonstrated. A server/proxy that decodes twice could interpret it as traversal. Consider rejecting recursively encoded dot/separator sequences if the hosting path is not guaranteed to decode once.
@@ -413,12 +459,14 @@
 - Context7 and Serena tools are not configured in this session; source was traced directly. No implementation files changed. Workflow state remains unstaged.
 
 ### Security re-review — `2522b14` against `0ecc804` (2026-10-24)
+
 - Status: the literal-percent compatibility regression is resolved by `cae7ade`; see final re-review below.
 - The new residual `%HH` check closes the nested-encoding traversal cases: `%252e%252e%252fsecret.png`, `nested/%252e%252e/secret.png`, and `nested/%252e%252e%252fsecret.png` now return `null`. Normal first-level encodings such as `%20` and `%2B` still resolve and remain encoded in the resulting project path.
 - Minor compatibility regression: rejecting every residual `%HH` also rejects a legitimate filename containing a literal percent escape. For example, `literal%2520text.png` (the URL-encoded reference to a file named `literal%20text.png`) returns `null`; the new positive coverage does not exercise this case. Consider recursively checking a copy of the decoded segment for dot-segments/separators while preserving the once-decoded value for output.
 - No other findings in this focused diff. `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed; `node --check` passed for the changed module and test. Serena and Context7 are unavailable in this session. No implementation files changed; workflow state remains unstaged.
 
 ### Security re-review — `cae7ade` against `2522b14` (2026-10-24)
+
 - Status: the earlier compatibility regression and the Minor availability finding are resolved by `cae7ade` and `8490b4a`; see final re-review below.
 - The prior Minor compatibility regression is resolved. `literal%2520text.png` and `literal%25zz.png` now resolve as filenames containing literal percent sequences, while normal `%20`/`%2B` escapes remain supported.
 - Nested and triple-encoded traversal and C0/DEL controls are rejected. Focused probes at 0–4 encoding layers for dot traversal, encoded slash/backslash, NUL, LF, and DEL all returned `null`; the committed tests include double/triple traversal and nested NUL regressions.
@@ -427,6 +475,7 @@
 - Validation: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed; `node --check` for `project-data.js` and its test passed; `git diff --check 2522b14..cae7ade` passed. Context7 and Serena are unavailable. No implementation files changed; only this Security Reviewer handoff was updated.
 
 ### Final security re-review — `8490b4a` against `cae7ade` (2026-10-24)
+
 - Status: no Critical, Important, or Minor findings. The eight-layer bound closes the recursive-decoding availability issue while preserving harmless percent-encoded filenames within the supported depth.
 - `MAX_NESTED_PERCENT_DECODE_DEPTH = 8` bounds recursive inspection; if a segment still changes at the limit it is rejected. Double-, triple-, and deeper-encoded traversal, plus nested NUL/LF/DEL and backslash probes, return `null`. The 32-layer harmless-literal regression is also rejected conservatively.
 - Compatibility probes: `literal%2520text.png`, `literal%25zz.png`, regular `%20` and `%2B`, and 0–7 extra wrappers around the literal `%20` filename resolve; 8 or more wrappers are rejected. Output remains scoped under `./projects/<id>/`.
@@ -435,16 +484,19 @@
 - Validation: `node --test tests/journey-v2/project-data.test.mjs` — 7 passed, 0 failed; changed-file `node --check` and `git diff --check cae7ade..8490b4a` passed. Manual probes confirmed the cases above. Serena and Context7 are not configured. No implementation files changed; only this Security Reviewer handoff was updated and remains unstaged.
 
 ## Linter Handoff — Journey V2 (2026-10-24)
+
 - No project lint or format script/configuration is present: `rg --files -g 'package.json' -g '*eslint*' -g '*prettier*' -g '*stylelint*' -g 'biome.json*' -g 'Makefile' -g 'justfile' -g '.editorconfig'` returned no files.
 - `rg --files -g '*.js' -g '*.mjs' | ForEach-Object { node --check $_; if ($LASTEXITCODE -ne 0) { throw "node --check failed: $_" } }` — all repository JavaScript and MJS files passed syntax checks.
 - `git diff --check` and `git diff --check 52cfc3e..8490b4a` — both passed; only the existing LF-to-CRLF advisory for `WORKFLOW_STATE.md` appeared.
 - No implementation files changed. Handoff: linter gate complete; next workflow role may proceed with commit-message/final review.
 
 ## Commit-message Handoff — Journey V2 (2026-10-24)
+
 - Recommended message: `docs(portfolio): record Journey V2 workflow completion`
 - Rationale: the pending change scope is only `WORKFLOW_STATE.md`; the message describes recording the completed implementation, validation, and role handoffs without implying another product-code change.
 
 ## Designer Handoff — Journey scroll follow-up (2026-10-24)
+
 - Preserve the existing Journey identity: `#080e1e` space field, `#eff4ed` paper text, Raleway body/UI type, Georgia display type, fixed 3D world, and restrained crossfades. Keep the scene content as readable editorial copy with a comfortable ~60–70ch measure; media can use the wider canvas.
 - Current source: `.has-journey .scene-panel` is a fixed viewport box with `overflow-y:auto`; `.project-pages` is a fixed full-screen dialog with its own vertical scroll and locks body overflow. Make the root Journey scroll the only vertical reading surface. Long scenes/details need document-flow height or a root-scroll-driven content offset and a matching scroll budget; removing inner overflow alone would leave content below the viewport unreachable. Keep the 3D world pinned behind the moving/readable content.
 - Layout and pacing: let content determine each scene’s scroll length, with a short entry/settle beat and enough root-scroll distance to read the full copy/media before the next scene takes over. Recalculate from rendered content after manifest/media changes and viewport resize. Avoid wheel interception, scroll snapping, and fixed `100vh` content boxes. Keep heading, prose, metadata, gallery, and next/close navigation in one column on narrow screens; short landscape viewports should gain more root-scroll distance rather than compressing or clipping copy. Use viewport units only for background/control placement, and keep media bounded responsively.
@@ -453,6 +505,7 @@
 - Serena and Context7 tools are not configured in this session; markup/styles were traced directly in `index.html`, `assets/journey-v2/styles.css`, `assets/journey-v2/project-pages.css`, `assets/journey-v2/app.js`, `assets/journey-v2/project-pages.js`, and `assets/journey-v2/project-layout.js`. No implementation files changed. Handoff: implement and validate the single-root-scroll treatment across long project details, short viewports, and keyboard/hash navigation.
 
 ## Planner Update — Journey-native scene overflow (2026-10-24)
+
 - Request: remove the inner vertical scrollbar from long Journey scenes and have the main Journey scroll reveal all of their content.
 - Scope assumption: applies to `.scene-panel` content, generated project chapters, and the project jump list. Keep the full-screen JSON project-detail reader as a separate, intentionally scrollable reading surface; preserve the horizontal orbit list and native media controls.
 - Acceptance: no user-controlled vertical scrollbar in Journey scenes; wheel/touch/keyboard page movement advances the main timeline and reveals long scene content; the content is fully reachable before its scene fades away; navigation/hash links start at the top of long content; manifest/media/viewport remeasurement preserves normalized progress; reading fallback and project reader continue to work.
@@ -462,17 +515,20 @@
 - Tooling note: Serena and Context7 are not configured; `.codex/agents/designer.md` is absent. Source was inspected directly. Handoff: Implementor to update `assets/journey-v2/project-layout.js`, `assets/journey-v2/app.js`, `assets/journey-v2/styles.css`, and Journey tests.
 
 ## Implementor Handoff — Journey-native scene overflow (2026-10-24)
+
 - `assets/journey-v2/project-layout.js`: root-scroll metrics now allocate enough travel for each panel's overflow while preserving scene fades and reversible progress mapping.
 - `assets/journey-v2/app.js`: document scroll synchronizes hidden scene `scrollTop`; keyboard focus reveals offscreen controls; static/project anchors land in readable ranges; late manifest arrival reapplies a direct Projects hash only while the visitor remains at that original anchor; focus waits until the scene is no longer inert.
 - `assets/journey-v2/styles.css`: hides vertical scene scrolling and lets the project jump list wrap in scene flow. The full-screen JSON project reader remains an intentionally independent reader.
 - Coverage added/updated in `tests/journey-v2/project-layout.test.mjs`, `tests/journey-v2/journey-content-scroll.browser.mjs`, and `tests/journey-v2/accessibility-fallback.browser.mjs`. Browser checks exercise root wheel/touch scrolling, long desktop/mobile copy, focus, delayed project loading, resize/media remeasurement, fallback, and the existing project reader.
 
 ## Reviewer Handoff — Journey-native scene overflow (2026-10-24)
+
 - Standards axis: no documented-standard violations. One low-severity possible duplicated range-mapping smell in `app.js` is a judgment call; the callers perform different projections, so no extraction was made.
 - Spec axis: review caught a late-manifest direct `#projects` anchor race and missing touch coverage. The anchor race is fixed and regression-tested; the mobile browser test now dispatches a real touch swipe. Keyboard/fallback and resize preservation are covered by existing browser checks.
 - Security review: no security-specific findings. The added focus/scroll path uses fixed selectors, clamped offsets, and root `scrollTo`; manifest rendering, safe links, and sandboxed embeds are unchanged.
 
 ## Tester Handoff — Journey-native scene overflow (2026-10-24)
+
 - `$env:JOURNEY_REFERENCE_ROOT='D:/Github/GitHub/Github/portfolio'; node --test tests/journey-v2/versioning.test.mjs tests/journey-v2/routes.test.mjs tests/journey-v2/project-presentation.test.mjs tests/journey-v2/project-layout.test.mjs tests/journey-v2/project-data.test.mjs` — 39 passed, 0 failed.
 - Browser harness environment: `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs'; $env:JOURNEY_BASE_URL='http://127.0.0.1:4173/'`; the accessibility run also set `$env:JOURNEY_SCREENSHOT_DIR=(Join-Path $env:TEMP 'journey-v2-scroll-review')`.
 - `node tests/journey-v2/journey-content-scroll.browser.mjs` — passed delayed `#projects`, long-scene wheel scroll, project index flow, and short mobile touch swipe reaching the final Contact copy.
@@ -481,16 +537,41 @@
 - `node tests/journey-v2/project-media-close.browser.mjs` — passed media teardown/reopen for button, Escape, Back, sync, and destroy.
 
 ## Linter Handoff — Journey-native scene overflow (2026-10-24)
+
 - `node --check` passed for changed app/layout modules and the affected tests; `git diff --check` passed. No project lint/format configuration is present (see prior Linter Handoff).
 
 ## Commit-message Handoff — Journey-native scene overflow (2026-10-24)
+
 - Recommended message: `feat(journey): make long scenes follow page scroll`.
 - Rationale: describes the visible behavior change; no commit was created.
 
 ## Main Integration Handoff — Journey V2 (2026-10-24)
+
 - Scroll change committed as `3771b5e` (`feat(journey): make long scenes follow page scroll`).
 - Fetched `origin/main` at `b1eee07`; it had not advanced. Integration keeps the Journey V2 root (`index.html`, `project.html`) and current workflow history, while retaining the `overwrite-design/` source tree from main.
 - The main integration preflight found only `WORKFLOW_STATE.md`, `index.html`, and `project.html` conflicts. The resolved Journey files match the tested branch; workflow notes retain the superset of both branch histories.
 - `git diff --cached --check` reports one pre-existing whitespace issue in the vendored source `overwrite-design/dist/vendor/three.core.js:48480`, inherited from main; it was left unchanged.
 - Final checks: `node --test tests/journey-v2/project-layout.test.mjs` — 12 passed; syntax checks for the changed app, layout, and browser test passed; staged whitespace check passed when excluding that unchanged vendor file.
 - Complete: `origin/main` was fast-forwarded to `684110918bcba23dd815c127b41d852f03bc1a01` and verified with `git ls-remote`. The separate local main checkout remains behind with its unstaged `WORKFLOW_STATE.md` edit preserved; reconcile that checkout separately before further local work.
+
+## Debater Handoff — Journey V2 Controlled Panel Scroll (2026-10-24)
+
+- Verdict: viable if `window.scrollY` is the only timeline authority and panel `scrollTop` is only its visual projection. `overflow-y:hidden` permits programmatic scrolling, but focus movement and browser scroll anchoring can also change `scrollTop`; define focus behavior so keyboard focus into offscreen content advances the outer timeline to that content, and never leaves a focused control visually clipped or faded.
+- Make the per-panel timeline explicit: fade in, a fully visible content-travel interval, then fade out. Freeze `scrollTop` at 0/max during fades; allocate travel from `max(0, scrollHeight - clientHeight)` on the exact inner scrollport. Zero-overflow panels need a zero-length travel phase, and all offsets/progress must be clamped. This keeps navigation targets well-defined at the content-travel start and avoids division-by-zero or boundary jumps.
+- Intrinsic heights can change after responsive wrapping, font/media loading, manifest hydration, orientation changes, or mobile browser-chrome changes. Recompute measurements on relevant resize/load events; when document spacer lengths change mid-scroll, preserve the current panel and content offset deliberately. Account for scroll anchoring so the browser and timeline code do not both correct position.
+- Treat clipping as progressive enhancement: retain ordinary full-content scrolling until JS has measured and initialized the timeline, so no-JS or initialization failure does not hide content. Define reduced-motion behavior. Static semantic content inside a clipped panel remains reachable to screen readers, but keyboard focus can expose the competing scroll writer; test stable text access and visible focus explicitly.
+- Map nav anchors and project jumps to absolute outer-document offsets, including fade-in and sticky-header offsets; test direct hashes and Back/Forward after geometry is ready. Keep the horizontal orbit independently operable. When the detail dialog opens, pause/lock the background timeline; wheel/touch at dialog scroll edges must not move the page, and closing must restore the prior page position and focus.
+- Targeted validation: mapping cases for zero/tiny/multi-viewport overflow, fade boundaries, reverse scroll and resize; desktop/mobile anchor and history navigation; keyboard traversal into later content; no-JS and reduced-motion (including runtime changes); late font/media/manifest sizing changes; mobile toolbar/orientation/overscroll; horizontal orbit gestures; and dialog wheel/touch isolation plus close restoration. Serena/Context7 are unavailable; this critique uses the supplied approach and standard browser behavior only.
+
+## Commit-message Handoff — My Projects pagination (2026-10-24)
+
+- Recommended message:
+
+  > fix(journey): keep the Projects stage reachable
+  >
+  > Settle the Sun before the zero-orbit catalog and support the JSON reader
+  > when native dialog modal APIs are unavailable. Remove a redundant helper
+  > and cover quantized progress and fallback behavior in browser regressions.
+
+- Rationale: matches recent Conventional Commit style and leads with the user-visible pagination fix; the body records the transition, dialog fallback, cleanup, and regression coverage.
+- Handoff: no commit created.
