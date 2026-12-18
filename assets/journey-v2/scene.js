@@ -23,13 +23,34 @@ const path = [
   { p: .65, eye: [47, 9, 230], look: [47, 9, -8], earth: [38, 0, -8], scale: .18 },
   { p: .74, eye: [47, 9, 230], look: [47, 9, -8], earth: [38, 0, -8], scale: .18 },
   { p: .83, eye: [47, 9, 230], look: [47, 9, -8], earth: [38, 0, -8], scale: .18 },
-  { p: .89, eye: [1, 28, 71], look: [0, 3, 0], earth: [0, 0, 0], scale: 1 },
-  { p: .922, eye: [7, 20, 43], look: [1, 7, 0], earth: [0, 0, 0], scale: 1 },
-  { p: .939, eye: [11, 16, 30], look: [3, 9, 0], earth: [0, 0, 0], scale: 1 },
-  { p: .943, eye: [35, -82, 47], look: [-5, -118, 0], earth: [0, 0, 0], scale: 1 },
   { p: .973, eye: [30, -94, 37], look: [-5, -118, 0], earth: [0, 0, 0], scale: 1 },
   { p: 1, eye: [30, -94, 37], look: [-5, -118, 0], earth: [0, 0, 0], scale: 1 },
 ];
+
+function buildCameraPath(layout, width = 1440, height = 900, fov = 42) {
+  const catalog = {eye:[47, 9, 230], look:[47, 9, -8], earth:[38, 0, -8], scale:.18};
+  const radius = 20.72;
+  const fovTangent = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const viewportDiameter = Math.min(width, height);
+  const distanceForDiameter = diameter => Math.sqrt((radius * height / (diameter * fovTangent)) ** 2 + radius ** 2);
+  const arrivalDistance = distanceForDiameter(viewportDiameter * .78);
+  const zoomDistance = distanceForDiameter(viewportDiameter * .88);
+  const arrivalPitch = Math.min(18, arrivalDistance * .28);
+  const zoomPitch = Math.min(16, zoomDistance * .28);
+  const arrival = {eye:[0, arrivalPitch, Math.sqrt(arrivalDistance ** 2 - arrivalPitch ** 2)], look:[0, 0, 0], earth:[0, 0, 0], scale:1};
+  const zoom = {eye:[0, zoomPitch, Math.sqrt(zoomDistance ** 2 - zoomPitch ** 2)], look:[0, 0, 0], earth:[0, 0, 0], scale:1};
+  const contact = {eye:[35, -82, 47], look:[-5, -118, 0], earth:[0, 0, 0], scale:1};
+  return [
+    ...path.filter(point => point.p < layout.returnStart),
+    {p:layout.returnStart, ...catalog},
+    {p:layout.catalogFadeEnd, ...catalog},
+    {p:layout.earthArrival, ...arrival},
+    {p:layout.earthZoomStart, ...arrival},
+    {p:layout.earthZoomEnd, ...zoom},
+    {p:layout.returnEnd, ...contact},
+    ...path.filter(point => point.p > layout.returnEnd),
+  ];
+}
 
 function glowTexture() {
   const canvas = document.createElement('canvas');
@@ -168,7 +189,7 @@ export class JourneyScene {
     this.solar.position.set(-18, 0, -8);
     this.scene.add(this.solar);
     this.solarMaterials = [];
-    const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true });
+    const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 1 });
     this.solarMaterials.push(sunMaterial);
     this.solarSun = new THREE.Mesh(new THREE.SphereGeometry(6.5, 40, 24), sunMaterial);
     this.solar.add(this.solarSun);
@@ -258,6 +279,7 @@ export class JourneyScene {
       this.markerGroup.removeFromParent();
     }
     this.projectLayout = layout;
+    this.cameraPath = buildCameraPath(layout, this.width, this.height, this.camera.fov);
     this.markerGroup = new THREE.Group();
     this.solar.add(this.markerGroup);
     const geometry = layout.ids.length ? new THREE.SphereGeometry(3.3, 24, 16) : null;
@@ -369,9 +391,10 @@ export class JourneyScene {
       this.solar.updateMatrixWorld(true);
       const center = planet.getWorldPosition(new THREE.Vector3());
       const radius = planet.geometry.parameters.radius * planet.getWorldScale(new THREE.Vector3()).x;
-      // Place the actual planet's right limb at 10% of the viewport.
-      const angularRadius = THREE.MathUtils.degToRad(25);
-      const rightAngle = Math.atan(-.8 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect);
+      // Place the actual planet's right limb at 42% of the viewport.
+      const angularRadius = Math.atan(1.1 * Math.tan(THREE.MathUtils.degToRad(25)));
+      const rightLimbNdcX = .42 * 2 - 1;
+      const rightAngle = Math.atan(rightLimbNdcX * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect);
       const centerAngle = rightAngle - angularRadius;
       const distance = radius / Math.sin(angularRadius);
       this.camera.position.set(center.x - distance * Math.sin(centerAngle), center.y, center.z + distance * Math.cos(centerAngle));
@@ -424,6 +447,7 @@ export class JourneyScene {
     this.camera.aspect = this.width / this.height;
     this.camera.fov = this.mobile ? 46 : 42;
     this.camera.updateProjectionMatrix();
+    this.cameraPath = buildCameraPath(this.projectLayout, this.width, this.height, this.camera.fov);
     if (this.cloudMaterial) this.cloudMaterial.uniforms.uAspect.value = this.camera.aspect;
     this.dirty = true;
   }
@@ -453,10 +477,11 @@ export class JourneyScene {
     this.streaks.geometry.attributes.position.needsUpdate = true;
   }
 
-  updateCamera(p) {
-    let from = path[0], to = path[1];
-    for (let i = 1; i < path.length; i++) {
-      if (p <= path[i].p) { from = path[i - 1]; to = path[i]; break; }
+  updateCamera(p, solarIntroEnd) {
+    const cameraPath = this.cameraPath;
+    let from = cameraPath[0], to = cameraPath[1];
+    for (let i = 1; i < cameraPath.length; i++) {
+      if (p <= cameraPath[i].p) { from = cameraPath[i - 1]; to = cameraPath[i]; break; }
     }
     const t = smooth(from.p, to.p, p);
     this.camera.position.fromArray(from.eye).lerp(new THREE.Vector3(...to.eye), t);
@@ -464,29 +489,76 @@ export class JourneyScene {
     this.earth.group.position.fromArray(from.earth).lerp(new THREE.Vector3(...to.earth), t);
     this.earth.group.scale.setScalar(lerp(from.scale, to.scale, t));
     if (this.mobile) {
-      if (p < .935) {
+      if (p < this.projectLayout.returnStart) {
         const about = smooth(.19, .265, p) * (1 - smooth(.40, .55, p));
         this.camera.position.z += about * 20;
         this.look.x = this.look.x * (1 - about) + about * 3;
         this.look.y += about * 6;
       } else {
-        const amount = smooth(.939, .97, p);
-        this.camera.position.x += amount * 11;
-        this.camera.position.y += amount * 9;
-        this.camera.position.z += amount * 24;
-        this.look.x += amount * 5;
-        this.look.y += amount * 14;
+        const cityTransition = smooth(this.projectLayout.earthZoomEnd, this.projectLayout.returnEnd, p);
+        this.camera.position.x += cityTransition * 11;
+        this.camera.position.y += cityTransition * 9;
+        this.camera.position.z += cityTransition * 24;
+        this.look.x += cityTransition * 5;
+        this.look.y += cityTransition * 14;
       }
     }
-    const solar = smooth(.48, .57, p) * (1 - smooth(.83, .89, p));
-    const stacked = this.mobile && this.height > 500;
-    const radiusPixels = stacked ? Math.min(this.width * .31, this.height * .145) : Math.min(this.width * .205, this.height * .34);
+    const returnTravel = smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.earthArrival, p);
+    const solar = smooth(.48, solarIntroEnd, p) * (1 - returnTravel);
+    const hasOrbit = this.projectLayout.ids.length > 0;
+    const stacked = this.mobile;
+    const radiusPixels = stacked ? Math.min(this.width * .31, this.height * .145) : Math.min(this.width * .205, this.height * .25);
     const halfHeight = 62.4 * this.height / (2 * radiusPixels);
-    const distance = halfHeight / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const solarX = stacked ? -18 : -18 + halfHeight * this.camera.aspect * .45;
-    const solarY = halfHeight * (stacked ? -.44 : .10);
-    this.camera.position.lerp(new THREE.Vector3(solarX, solarY, -8 + distance), solar);
-    this.look.lerp(new THREE.Vector3(solarX, solarY, -8), solar);
+    const overviewDistance = halfHeight / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const solarX = stacked ? -18 : -18 + halfHeight * this.camera.aspect * .5;
+    const solarY = halfHeight * (stacked ? -.44 : 0);
+    const overviewEye = new THREE.Vector3(solarX, solarY, -8 + overviewDistance);
+    const overviewLook = new THREE.Vector3(solarX, solarY, -8);
+
+    const catalogBlend = hasOrbit
+      ? smooth(this.projectLayout.projectsStageStart - .012, this.projectLayout.projectsStageStart, p) * (1 - returnTravel)
+      : solar;
+    const orbitScale = lerp(1, .65, solar);
+    const subjectWidth = stacked ? this.width * .55 : this.width * .5 - Math.min(24, this.width * .04) * 2;
+    const sunDiameter = Math.max(1, Math.min(this.height * .33, subjectWidth));
+    const fovTangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const centerX = stacked ? this.width * .5 : this.width * .25;
+    const centerY = stacked ? this.height * .24 : this.height * .5;
+    const ndcX = centerX / this.width * 2 - 1;
+    const ndcY = 1 - centerY / this.height * 2;
+    const horizontalSlope = ndcX * fovTangent * this.camera.aspect;
+    const verticalSlope = ndcY * fovTangent;
+    const horizontalDominant = Math.abs(horizontalSlope) >= Math.abs(verticalSlope);
+    const dominantSlope = horizontalDominant ? horizontalSlope : verticalSlope;
+    const aspectScale = stacked ? 1 : .8 * this.width / this.height;
+    const baseSunRadius = this.solarSun.geometry.parameters.radius * orbitScale;
+    const catalogDistance = Math.sqrt(
+      (baseSunRadius * this.height / (sunDiameter * fovTangent)) ** 2 + baseSunRadius ** 2,
+    );
+    const tangentDepthSquared = catalogDistance ** 2 - baseSunRadius ** 2;
+    const obliquity = Math.sqrt(Math.max(0, 1 - dominantSlope ** 2 * catalogDistance ** 2 / tangentDepthSquared));
+    const catalogSunScaleX = (horizontalDominant ? obliquity : 1) / aspectScale;
+    const catalogSunScaleZ = horizontalDominant ? 1 : obliquity;
+    const sunCenter = this.solar.position.clone().add(this.solarSun.position);
+    const catalogLook = new THREE.Vector3(
+      sunCenter.x - ndcX * catalogDistance * fovTangent * this.camera.aspect,
+      sunCenter.y - ndcY * catalogDistance * fovTangent,
+      sunCenter.z,
+    );
+    const catalogEye = catalogLook.clone().add(new THREE.Vector3(0, 0, catalogDistance));
+
+    if (hasOrbit) {
+      this.camera.position.lerp(overviewEye, solar);
+      this.look.lerp(overviewLook, solar);
+      this.camera.position.lerp(catalogEye, catalogBlend);
+      this.look.lerp(catalogLook, catalogBlend);
+    } else {
+      this.camera.position.lerp(catalogEye, solar);
+      this.look.lerp(catalogLook, solar);
+    }
+    this.catalogZoom = catalogBlend;
+    this.catalogSunScaleX = catalogSunScaleX;
+    this.catalogSunScaleZ = catalogSunScaleZ;
     this.orbitLabelOffset = Math.min(stacked ? 42 : 58, radiusPixels * .45);
     this.camera.lookAt(this.look);
   }
@@ -503,19 +575,34 @@ export class JourneyScene {
     this.time += this.reducedMotion ? 0 : delta;
     let p = this.progress;
     if (this.reducedMotion) {
-      p = p < .1 ? 0 : p < .22 ? .17 : p < .48 ? .31 : p < .83 ? .64 : p < .94 ? .89 : .99;
+      const catalogEntry = this.projectLayout.projectsStageStart;
+      p = p < .1 ? 0 : p < .22 ? .17 : p < .48 ? .31
+        : !this.projectLayout.ids.length && p < catalogEntry ? p
+          : p < catalogEntry - .012 ? .64
+            : p < .94 ? .89 : .99;
     }
-    this.updateCamera(p);
-    const orbitMorph = smooth(.48, .57, p) * (1 - smooth(.83, .89, p));
+    const solarIntroEnd = this.projectLayout.ids.length
+      ? this.projectLayout.chapterStart
+      : this.projectLayout.projectsStageStart;
+    this.updateCamera(p, solarIntroEnd);
+    const orbitMorph = smooth(.48, solarIntroEnd, p) * (1 - smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.earthArrival, p));
     const orbitScale = lerp(1, .65, orbitMorph);
-    this.solar.scale.setScalar(orbitScale);
+    const stacked = this.mobile;
+    const aspectScale = stacked ? 1 : .8 * this.width / this.height;
+    this.solar.scale.set(orbitScale * aspectScale, orbitScale, orbitScale);
     this.solar.rotation.x = orbitMorph * Math.PI / 2;
+    this.solarSun.scale.set(
+      lerp(1, this.catalogSunScaleX, this.catalogZoom),
+      1,
+      lerp(1, this.catalogSunScaleZ, this.catalogZoom),
+    );
     this.earth.group.position.sub(this.solar.position).multiplyScalar(orbitScale).applyAxisAngle(new THREE.Vector3(1, 0, 0), this.solar.rotation.x).add(this.solar.position);
     this.earth.group.scale.multiplyScalar(orbitScale);
     this.updateStars(p, this.time);
-    this.earth.group.visible = p >= .155 && p < .941;
+    this.earth.group.visible = p >= .155 && p < .94;
     this.earth.update(this.time, smooth(.25, .52, p), this.reducedMotion);
-    const solarOpacity = smooth(.40, .55, p) * (1 - smooth(.83, .90, p));
+    const solarOpacityEnd = Math.min(.55, this.projectLayout.projectsStageStart);
+    const solarOpacity = smooth(.40, solarOpacityEnd, p) * (1 - smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.returnEnd, p));
     this.solarOpacity = solarOpacity;
     this.solar.visible = solarOpacity > .001;
     this.solarMaterials.forEach(material => { material.opacity = material.userData.baseOpacity * solarOpacity; });
@@ -530,19 +617,25 @@ export class JourneyScene {
       halo.material.opacity = solarOpacity * (index === selectedIndex ? .55 : .2);
       planet.material.emissiveIntensity = index === selectedIndex ? .9 : .6;
     });
-    this.city.group.visible = p > .938;
+    this.city.group.visible = p >= this.projectLayout.cloudRevealEnd;
     if (this.city.group.visible) this.city.update(this.time, this.reducedMotion);
-    const cityBlend = smooth(.922, .946, p);
-    this.scene.background.set(0x050711).lerp(new THREE.Color(0xbccfcf), cityBlend);
-    this.distantStars.visible = cityBlend < .999;
-    this.distantStars.material.opacity = .66 * (1 - cityBlend);
-    this.cloudCover = smooth(.885, .936, p) * (1 - smooth(.945, .976, p));
+    const backgroundBlend = smooth(this.projectLayout.earthArrival, this.projectLayout.earthZoomStart, p);
+    const cloudReveal = smooth(this.projectLayout.cloudRevealStart, this.projectLayout.cloudRevealEnd, p);
+    this.scene.background.set(0x050711).lerp(new THREE.Color(0xbccfcf), backgroundBlend);
+    const starFade = smooth(this.projectLayout.returnStart, this.projectLayout.returnEnd, p);
+    this.distantStars.visible = starFade < .999;
+    this.distantStars.material.opacity = .66 * (1 - starFade);
+    const cloudCityReveal = this.projectLayout.cloudCityReveal;
+    const cloudOut = p <= cloudCityReveal
+      ? 1 - .5 * smooth(this.projectLayout.earthZoomEnd, cloudCityReveal, p)
+      : .5 * (1 - smooth(cloudCityReveal, this.projectLayout.cloudFadeEnd, p));
+    this.cloudCover = cloudReveal * cloudOut;
     this.cloudPass.visible = this.cloudCover > .001;
     this.cloudMaterial.uniforms.uCover.value = this.cloudCover;
     this.cloudMaterial.uniforms.uTime.value = this.time;
     this.updateProjectFocus(now);
     this.renderer.render(this.scene, this.camera);
-    this.container.dataset.world = p < .10 ? 'hello' : p < .22 ? 'descent' : p < .48 ? 'earth' : p < .83 ? 'solar' : p < .94 ? 'return' : 'city';
+    this.container.dataset.world = p < .10 ? 'hello' : p < .22 ? 'descent' : p < .48 ? 'earth' : p < this.projectLayout.returnStart ? 'solar' : p < this.projectLayout.returnEnd ? 'return' : 'city';
     this.onProgress(this.progress);
     this.dirty = false;
   }

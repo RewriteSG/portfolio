@@ -15,6 +15,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/projects.json', route => route.fulfill({json:fixture(width < 500 ? 64 : 8)}));
+    await page.route('**/assets/journey-v2/settings.json', route => route.fulfill({json:{orbitCount:width < 500 ? 64 : 1}}));
     await page.goto(`${base}#journey-project-Access_0`);
     await ready(page);
     await page.waitForFunction(() => document.activeElement?.id === 'journey-project-Access_0');
@@ -34,10 +35,28 @@ try {
     assert.equal(await page.locator('#projects,.solar-intro').evaluateAll(nodes => nodes.every(node => Number(node.style.opacity) < .006)),true,'the first project must not overlap the index/introduction');
     if (width < 500) assert.equal(measurements.list,true);
     await page.screenshot({path:new URL(`projects-${width}x${height}.png`,output).pathname.replace(/^\/(.:)/,'$1')});
-    // A focused project action stays visible while scrolling away from its scene.
-    await page.locator('#journey-project-Access_0 .project-view-more').focus();
+    // Pointer focus is released at the timeline edge; keyboard-visible focus remains reachable.
+    const projectAction=page.locator('#journey-project-Access_0 .project-view-more');
+    await projectAction.click();
+    await page.waitForFunction(() => document.querySelector('dialog')?.open);
+    await page.locator('.study-close').click();
+    await page.waitForFunction(() => !document.querySelector('dialog')?.open && document.activeElement?.matches('.project-view-more'));
+    assert.equal(await projectAction.evaluate(node => node.matches(':focus-visible')),false,'pointer focus must not become keyboard-visible');
     await page.evaluate(() => { window.__journeyScene.setProgress(1,true); window.__journeyScene.frame(performance.now()); });
-    assert.equal(await page.locator('#journey-project-Access_0').evaluate(node => ({opacity:getComputedStyle(node).opacity,inert:node.inert,hidden:node.getAttribute('aria-hidden')})).then(value => JSON.stringify(value)),JSON.stringify({opacity:'1',inert:false,hidden:'false'}));
+    assert.equal(await page.locator('#journey-project-Access_0').evaluate(node => ({opacity:getComputedStyle(node).opacity,inert:node.inert,hidden:node.getAttribute('aria-hidden')})).then(value => JSON.stringify(value)),JSON.stringify({opacity:'0',inert:true,hidden:'true'}),'pointer-focused content fades and becomes inert outside its scene');
+    await page.reload();
+    await ready(page);
+    await page.waitForFunction(() => document.activeElement.id === 'journey-project-Access_0');
+    const keyboardAction=page.locator('#journey-project-Access_0 .project-view-more');
+    let keyboardFocused=false;
+    for(let step=0;step<60 && !keyboardFocused;step++) {
+      await page.keyboard.press('Tab');
+      keyboardFocused=await keyboardAction.evaluate(node => document.activeElement === node).catch(() => false);
+    }
+    assert.equal(keyboardFocused,true,'Tab navigation must return to the project action');
+    assert.equal(await keyboardAction.evaluate(node => node.matches(':focus-visible')),true,'keyboard input leaves the project action visibly focused');
+    await page.evaluate(() => { window.__journeyScene.setProgress(1,true); window.__journeyScene.frame(performance.now()); });
+    assert.equal(await page.locator('#journey-project-Access_0').evaluate(node => ({opacity:getComputedStyle(node).opacity,inert:node.inert,hidden:node.getAttribute('aria-hidden')})).then(value => JSON.stringify(value)),JSON.stringify({opacity:'1',inert:false,hidden:'false'}),'keyboard-visible project content stays exposed');
     // Tab and Shift+Tab remain inside the labelled native dialog, then Escape restores focus.
     await page.locator('#journey-project-Access_0 .project-view-more').press('Enter');
     await page.waitForFunction(() => document.querySelector('dialog').open);
@@ -59,11 +78,34 @@ try {
     console.log(`PASS responsive/focus/dialog ${width}x${height}: ${JSON.stringify(measurements)}`);
     await page.close();
   }
+  const fallbackDialog = await browser.newPage({viewport:{width:1280,height:900}});
+  await fallbackDialog.route('**/projects.json', route => route.fulfill({json:fixture(1)}));
+  await fallbackDialog.route('**/assets/journey-v2/settings.json', route => route.fulfill({json:{orbitCount:1}}));
+  await fallbackDialog.goto(`${base}#projects`);
+  await ready(fallbackDialog);
+  await fallbackDialog.evaluate(() => { document.querySelector('#project-detail dialog').showModal = undefined; });
+  await fallbackDialog.evaluate(() => window.__journeyProjects.pages.open('Access_0'));
+  await fallbackDialog.waitForFunction(() => document.querySelector('#project-detail dialog')?.open);
+  const fallbackDialogState = await fallbackDialog.evaluate(() => ({
+    open:document.querySelector('#project-detail dialog').open,
+    active:document.activeElement.id,
+    shellInert:document.querySelector('.journey-shell').inert,
+    mountInert:document.querySelector('#project-detail').inert,
+    mastheadInert:document.querySelector('.masthead').inert,
+    startupInert:document.querySelector('#journey-startup-gate').inert,
+  }));
+  assert.deepEqual(fallbackDialogState,{open:true,active:'project-detail-heading',shellInert:false,mountInert:false,mastheadInert:true,startupInert:true},'unsupported native dialog keeps its wrapper active while inerting background siblings');
+  await fallbackDialog.locator('.study-close').click();
+  await fallbackDialog.waitForFunction(() => !document.querySelector('#project-detail dialog').open);
+  assert.equal(await fallbackDialog.evaluate(() => [...document.querySelectorAll('.journey-shell,.masthead,#project-detail,#journey-startup-gate')].every(node => !node.inert)),true,'closing the fallback reader restores every sibling inert state');
+  await fallbackDialog.close();
+  console.log('PASS unsupported-dialog fallback keeps the reader operable and restores the background');
   const page = await browser.newPage();
   await page.route('**/projects.json', route => route.fulfill({json:fixture(3)}));
   await page.goto(base);
   await ready(page);
-  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id),'hello','successful startup hands focus to visible Journey content');
+  await page.locator('.skip-link').focus();
   assert.equal(await page.evaluate(() => document.activeElement.className),'skip-link');
   assert.equal(await page.locator('.skip-link').evaluate(node => node.getBoundingClientRect().top >= 0),true);
   await page.keyboard.press('Enter');
@@ -102,6 +144,7 @@ try {
   // A condensed list keeps every real HTML control reachable and scrolls focus into view.
   const many = await browser.newPage({viewport:{width:360,height:800}});
   await many.route('**/projects.json', route => route.fulfill({json:fixture(64)}));
+  await many.route('**/assets/journey-v2/settings.json', route => route.fulfill({json:{orbitCount:64}}));
   await many.goto(`${base}#journey-project-Access_0`);
   await ready(many);
   await many.waitForFunction(() => document.querySelector('#orbit-control.is-list'));
@@ -117,10 +160,41 @@ try {
     const fallback = await context.newPage();
     if (kind === 'scene-module') await fallback.route('**/scene.js', route => route.abort());
     if (kind === 'all-modules') await fallback.route('**/journey-v2/app.js', route => route.abort());
-    if (kind === 'manifest') await fallback.route('**/projects.json', route => route.fulfill({status:503,body:'unavailable'}));
+    let settingsRequests = 0;
+    let manifestRequests = 0;
+    if (kind === 'manifest') {
+      await fallback.route('**/assets/journey-v2/settings.json', route => {
+        settingsRequests++;
+        return route.fulfill({json:{orbitCount:1}});
+      });
+      await fallback.route('**/projects.json', route => {
+        manifestRequests++;
+        return manifestRequests === 1
+          ? route.fulfill({status:503,body:'unavailable'})
+          : route.fulfill({json:fixture(8)});
+      });
+    }
     await fallback.goto(base);
     if (kind === 'scene-module') await fallback.waitForFunction(() => document.body.classList.contains('is-fallback'));
-    if (kind === 'manifest') {await fallback.waitForSelector('#projects-retry',{state:'attached'});await fallback.locator('.main-nav a[href="#contact"]').click();}
+    if (kind === 'manifest') {
+      await fallback.locator('#startup-retry').waitFor({state:'visible'});
+      const blocked = await fallback.evaluate(() => ({
+        pending:document.body.classList.contains('preflight-pending'),
+        gateVisible:document.querySelector('#journey-startup-gate')?.checkVisibility(),
+        shellVisibility:getComputedStyle(document.querySelector('.journey-shell')).visibility,
+        scene:Boolean(window.__journeyScene),
+        projects:Boolean(window.__journeyProjects),
+        canvas:Boolean(document.querySelector('#world canvas')),
+        controls:document.querySelectorAll('#orbit-stops .orbit-stop').length,
+      }));
+      assert.deepEqual(blocked,{pending:true,gateVisible:true,shellVisibility:'hidden',scene:false,projects:false,canvas:false,controls:0});
+      await fallback.locator('#startup-retry').click();
+      await ready(fallback);
+      assert.ok(settingsRequests >= 2, 'startup retry should fetch settings again');
+      assert.ok(manifestRequests >= 2, 'startup retry should fetch the manifest again');
+      assert.equal(await fallback.locator('#journey-startup-gate').isVisible(),false);
+      await fallback.locator('.main-nav a[href="#contact"]').click();
+    }
     assert.equal(await fallback.locator('#about').textContent().then(text => text.includes('game engines')),true);
     assert.equal(await fallback.locator('.contact-email').getAttribute('href'),'mailto:hi@example.dev');
     assert.equal(await noOverflow(fallback),true);

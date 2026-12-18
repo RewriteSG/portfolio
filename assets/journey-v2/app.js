@@ -1,9 +1,15 @@
 import { loadProjectManifest, resolveProjectMedia, safeEmail, safeHttpUrl } from './project-data.js';
 import { buildProjectPresentation } from './project-presentation.js';
-import { buildProjectLayout, projectAtProgress, buildScrollMetrics, progressAtScroll, scrollAtProgress, sceneScrollRange } from './project-layout.js';
+import { createProjectCatalog } from './project-catalog.js';
+import { buildProjectLayout, projectAtProgress, buildScrollMetrics, progressAtScroll, scrollAtProgress, sceneScrollRange, crossedProgressBoundary } from './project-layout.js';
 import { createProjectPages, renderProjectChapters } from './project-pages.js';
+import { JourneySettingsError, validateJourneySettings } from './settings.js';
 
 const body = document.body;
+const startupGate = document.querySelector('#journey-startup-gate');
+const startupStatus = document.querySelector('#startup-status');
+const startupError = document.querySelector('#startup-error');
+const startupRetry = document.querySelector('#startup-retry');
 let panels = [...document.querySelectorAll('.scene-panel')];
 const track = document.querySelector('#journey-track');
 const ring = document.querySelector('#orbit-control');
@@ -16,7 +22,8 @@ const menu = document.querySelector('#more-menu');
 const menuButton = document.querySelector('#menu-toggle');
 const readingButton = document.querySelector('#reading-toggle');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const anchors = {hello:0, about:.245, projects:.577, contact:.955};
+const anchors = {hello:0, about:.245, projects:.535, contact:.955};
+const PROJECT_ENTRY_MARGIN = .00002;
 const projectIds = ['projects'];
 let scene;
 let previousProgress = -1;
@@ -25,6 +32,7 @@ let scrollMetrics = buildScrollMetrics(projectLayout, innerHeight);
 let scrollFrame = 0;
 let needsMeasure = false;
 let preserveOnMeasure = false;
+let journeyReady = false;
 let isReading = false;
 let requestedReading = false;
 let failed = false;
@@ -32,6 +40,7 @@ let pendingFocus;
 let lastSceneLabel = '';
 let lastActive = '';
 let projectPages;
+let projectCatalog;
 let focusedProjectId = null;
 let restoredProjectHash = null;
 let restoringFocusPanel = null;
@@ -113,8 +122,7 @@ const projectSection = document.querySelector('#projects');
 const projectMount = document.querySelector('#project-mount');
 projectMount.className = 'project-mount';
 projectMount.removeAttribute('aria-live');
-projectSection.after(projectMount);
-projectSection.querySelector('.project-preview').remove();
+projectSection.querySelector('.project-preview')?.remove();
 projectSection.classList.remove('project-panel');
 projectSection.classList.add('project-index');
 const projectsHeading = document.querySelector('#projects-heading');
@@ -123,76 +131,68 @@ const projectStatus = projectSection.querySelector('.body-copy');
 projectStatus.setAttribute('role', 'status');
 projectStatus.id = 'projects-status';
 const projectJumpList = textElement('nav', 'project-jump-list', '');
-projectJumpList.setAttribute('aria-label', 'Browse projects');
-projectStatus.after(projectJumpList);
+projectJumpList.setAttribute('aria-label', 'Browse featured project chapters');
+projectSection.querySelector('#project-catalog').after(projectJumpList);
 
-function showProjectStatus(message, retry = false) {
+function showProjectStatus(message) {
   projectStatus.textContent = message;
   document.querySelector('#projects-retry')?.remove();
-  if (retry) {
-    const button = textElement('button', 'project-view-more', 'Retry loading projects');
-    button.id = 'projects-retry';
-    button.type = 'button';
-    button.addEventListener('click', loadProjects);
-    projectStatus.after(button);
-  }
 }
 
-async function loadProjects() {
-  showProjectStatus('Loading projects…');
-  try {
-    const {projects, rejected} = await loadProjectManifest();
-    const requestedHash = location.hash.slice(1);
-    const wasAtProjectsAnchor = requestedHash === 'projects'
-      && Math.abs((scene?.targetProgress ?? progressAtScroll(scrollMetrics, scrollY)) - anchors.projects) < .012;
-    projectPages?.destroy();
-    projectPresentation = buildProjectPresentation(projects);
-    renderProjectChapters({presentation:projectPresentation, mount:projectMount, controls:document.querySelector('#orbit-stops'), indexControls:projectJumpList, resolveMedia:resolveProjectMedia});
-    projectIds.splice(1, projectIds.length, ...projectPresentation.chapters.map(item => item.targetId));
-    projectSection.dataset.end = projects.length ? '.565' : '.83';
-    projectSection.dataset.start = projects.length ? '.535' : '.565';
-    panels = [...document.querySelectorAll('.scene-panel')];
-    refreshStaticSectionAnchors();
-    anchors.projects = panelContentRange(projectSection).start;
-    projectPresentation.chapters.forEach(item => {
-      const panel = panels.find(candidate => candidate.id === item.targetId);
-      anchors[item.targetId] = panel ? panelContentRange(panel).start : item.progress;
-    });
-    ringStops = [...document.querySelectorAll('.orbit-stop')];
-    body.classList.toggle('has-many-projects', projects.length > 32);
-    const summary = projects.length ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'} to explore.` : 'No projects to show yet.';
-    showProjectStatus(`${summary}${rejected ? ` ${rejected} invalid ${rejected === 1 ? 'entry was' : 'entries were'} skipped.` : ''}`);
-    projectPages = createProjectPages({projects, presentation:projectPresentation, resolveMedia:resolveProjectMedia,
-      onOpen:item => {
-        focusedProjectId = item.id;
-        scene?.setProjectFocus(item.id);
-        document.dispatchEvent(new CustomEvent('journey:project-open', {detail:item}));
-      },
-      onClose:({direct, restore}) => {
-        focusedProjectId = null;
-        scene?.setProjectFocus(null);
-        // A modal temporarily moves focus away from its invoking chapter.
-        // Re-enable that chapter before the controller restores keyboard focus.
-        restoringFocusPanel = restore?.focus?.closest('.scene-panel') || null;
-        if (restoringFocusPanel) {
-          restoringFocusPanel.inert = false;
-          restoringFocusPanel.classList.add('is-active');
-          restoringFocusPanel.style.opacity = '1';
-          restoringFocusPanel.setAttribute('aria-hidden', 'false');
-        }
-        // popstate precedes hashchange: preserve the controller's exact scroll restore.
-        restoredProjectHash = location.hash;
-        if (direct) goTo('projects', {instant:true, updateHash:false});
-      },
-    });
-    window.__journeyProjects = {presentation:projectPresentation, pages:projectPages};
-    document.dispatchEvent(new CustomEvent('journey:projects-ready', {detail:{presentation:projectPresentation, projects, wasAtProjectsAnchor}}));
-    measure();
-    projectPages.syncFromLocation();
-  } catch (error) {
-    console.warn('Projects could not be loaded.', error);
-    showProjectStatus('Projects could not be loaded. Please try again.', true);
-  }
+function loadProjects({projects, rejected}, orbitCount) {
+  const requestedHash = location.hash.slice(1);
+  const wasAtProjectsAnchor = requestedHash === 'projects'
+    && Math.abs((scene?.targetProgress ?? progressAtScroll(scrollMetrics, scrollY)) - anchors.projects) < .012;
+  projectPages?.destroy();
+  projectCatalog?.destroy();
+  projectPresentation = buildProjectPresentation(projects, orbitCount);
+  projectLayout = buildProjectLayout(projectPresentation.chapters.map(item => item.id));
+  renderProjectChapters({presentation:projectPresentation, mount:projectMount, controls:document.querySelector('#orbit-stops'), indexControls:projectJumpList, resolveMedia:resolveProjectMedia});
+  projectIds.splice(1, projectIds.length, ...projectPresentation.chapters.map(item => item.targetId));
+  projectSection.dataset.start = String(projectLayout.projectsStageStart);
+  projectSection.dataset.end = String(projectLayout.projectsStageEnd);
+  panels = [...document.querySelectorAll('.scene-panel')];
+  refreshStaticSectionAnchors();
+  anchors.projects = projectLayout.projectsStageStart;
+  projectPresentation.chapters.forEach(item => {
+    const panel = panels.find(candidate => candidate.id === item.targetId);
+    anchors[item.targetId] = panel ? panelContentRange(panel).start : item.progress;
+  });
+  ringStops = [...document.querySelectorAll('.orbit-stop')];
+  body.classList.toggle('has-many-projects', projectPresentation.orbitCount > 32);
+  const summary = projects.length ? `${projects.length} ${projects.length === 1 ? 'project' : 'projects'} to explore.` : 'No projects to show yet.';
+  showProjectStatus(`${summary}${rejected ? ` ${rejected} invalid ${rejected === 1 ? 'entry was' : 'entries were'} skipped.` : ''}`);
+  projectPages = createProjectPages({projects, presentation:projectPresentation, resolveMedia:resolveProjectMedia,
+    onOpen:item => {
+      focusedProjectId = item.id;
+      scene?.setProjectFocus(item.id);
+      document.dispatchEvent(new CustomEvent('journey:project-open', {detail:item}));
+    },
+    onClose:({direct, restore}) => {
+      focusedProjectId = null;
+      scene?.setProjectFocus(null);
+      // A modal temporarily moves focus away from its invoking chapter.
+      // Re-enable that chapter before the controller restores keyboard focus.
+      restoringFocusPanel = restore?.focus?.closest('.scene-panel') || null;
+      if (restoringFocusPanel) {
+        restoringFocusPanel.inert = false;
+        restoringFocusPanel.classList.add('is-active');
+        restoringFocusPanel.style.opacity = '1';
+        restoringFocusPanel.setAttribute('aria-hidden', 'false');
+      }
+      // popstate precedes hashchange: preserve the controller's exact scroll restore.
+      restoredProjectHash = location.hash;
+      if (direct) goTo('projects', {instant:true, updateHash:false});
+    },
+  });
+  projectCatalog = createProjectCatalog({root:projectSection, projects, resolveMedia:resolveProjectMedia,
+    onOpen:(project, invoker) => projectPages.open(project.id, {invoker}),
+    onPageChange:() => scheduleScrollUpdate({measure:true, preserve:true}),
+  });
+  window.__journeyProjects = {presentation:projectPresentation, pages:projectPages, catalog:projectCatalog};
+  document.dispatchEvent(new CustomEvent('journey:projects-ready', {detail:{presentation:projectPresentation, projects, wasAtProjectsAnchor}}));
+  measure();
+  projectPages.syncFromLocation();
 }
 
 document.addEventListener('journey:project-route-error', () => showProjectStatus('That project link is unavailable. Choose a project below.'));
@@ -238,10 +238,14 @@ function syncSceneContent(scrollPosition = scrollY) {
   });
 }
 
+function hasKeyboardFocusWithin(container) {
+  return container.matches(':focus-visible') || Boolean(container.querySelector(':focus-visible'));
+}
+
 function revealFocusedContent(event) {
   if (!body.classList.contains('has-journey') || !(event.target instanceof Element)) return;
   const panel = event.target.closest('.scene-panel');
-  if (!panel || panel.inert) return;
+  if (!panel || panel.inert || event.target === panel) return;
   const overflow = Math.max(0, panel.scrollHeight - panel.clientHeight);
   if (!overflow) return;
   const panelBounds = panel.getBoundingClientRect();
@@ -271,7 +275,7 @@ function setMenu(open) {
 }
 
 function measure(preservePosition = false) {
-  const progress = preservePosition && scene ? scene.targetProgress : progressAtScroll(scrollMetrics, scrollY);
+  let progress = preservePosition && scene ? scene.targetProgress : progressAtScroll(scrollMetrics, scrollY);
   const panelMetrics = panels.map(panel => ({
     start:Number(panel.dataset.start),
     end:Number(panel.dataset.end),
@@ -345,6 +349,7 @@ document.addEventListener('journey:projects-ready', event => {
   observePanelContent();
   measure(true);
   sizeProjectPreviews();
+  if (!journeyReady) return;
   const requested = location.hash.slice(1);
   if (event.detail.wasAtProjectsAnchor && requested === 'projects') {
     goTo('projects', {instant:true, updateHash:false, focus:true});
@@ -356,6 +361,7 @@ document.addEventListener('journey:projects-ready', event => {
 function goTo(id, {focus = false, updateHash = true, instant = false} = {}) {
   if (!(id in anchors)) return;
   setMenu(false);
+  previousProgress = -1;
   const target = document.getElementById(id);
   if (body.classList.contains('has-journey')) {
     if (focus) pendingFocus = id;
@@ -364,7 +370,7 @@ function goTo(id, {focus = false, updateHash = true, instant = false} = {}) {
       scene?.setProgress(anchors[id], true);
       updatePresentation(anchors[id]);
       syncSceneContent(scrollY);
-    }
+    } else updatePresentation(scene?.progress ?? progressAtScroll(scrollMetrics, scrollY));
   } else {
     target.scrollIntoView({behavior: instant || prefersReducedMotion() ? 'instant' : 'smooth', block:'start'});
     if (focus) target.focus({preventScroll:true});
@@ -374,7 +380,7 @@ function goTo(id, {focus = false, updateHash = true, instant = false} = {}) {
 
 function makeReadable({error = false} = {}) {
   const id = lastActive in anchors ? lastActive : 'hello';
-  body.classList.remove('has-journey', 'is-projects', 'is-contact');
+  body.classList.remove('has-journey', 'is-projects', 'is-contact', 'is-return-city-ink');
   body.classList.toggle('is-fallback', error);
   body.classList.toggle('is-reading', !error);
   panels.forEach(panel => {
@@ -398,10 +404,12 @@ function makeReadable({error = false} = {}) {
     readingButton.textContent = prefersReducedMotion() ? 'Reduced motion: reading as a page' : 'Return to the visual journey';
     readingButton.disabled = prefersReducedMotion();
   }
-  requestAnimationFrame(() => {
-    document.getElementById(id)?.scrollIntoView({behavior:'instant', block:'start'});
-    measure();
-  });
+  if (!body.classList.contains('preflight-pending')) {
+    requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({behavior:'instant', block:'start'});
+      measure();
+    });
+  }
 }
 
 function handleError(error) {
@@ -414,8 +422,8 @@ function handleError(error) {
 }
 
 function updateOrbit(p) {
-  const opacity = smooth((p - .478) / .035) * (1 - smooth((p - .817) / .025));
-  const focused = ring.contains(document.activeElement);
+  const opacity = smooth((p - .478) / .035) * (1 - smooth((p - .805) / .025));
+  const focused = hasKeyboardFocusWithin(ring);
   if (!scene || !ringStops.length || (!focused && opacity < .005) || isReading || failed) { ring.hidden = true; return; }
   const layout = scene.getOrbitLayout();
   ring.hidden = false;
@@ -426,7 +434,7 @@ function updateOrbit(p) {
   const label = ring.querySelector('.orbit-label');
   label.style.left = `${layout.label.x.toFixed(2)}px`;
   label.style.top = `${layout.label.y.toFixed(2)}px`;
-  label.style.opacity = String(smooth((p - .54) / .03));
+  label.style.opacity = String(focused ? 1 : smooth((p - .54) / .03));
   const useList = ringStops.length > 32 || layout.stops.length < ringStops.length || (innerWidth <= 760 && ringStops.length > 3);
   const stops = ring.querySelector('#orbit-stops');
   // Orbital positions are viewport coordinates; only the condensed list belongs
@@ -453,10 +461,24 @@ function updateOrbit(p) {
 }
 
 function updatePresentation(progress) {
-  if (isReading || failed) return;
   const p = clamp(progress);
+  const reducedMotion = prefersReducedMotion();
+  // Scroll-to-progress inversion can land a fraction below an exact phase boundary.
+  const contrastProgress = Number(p.toFixed(12));
+  body.classList.toggle('is-return-city-ink', !reducedMotion
+    && contrastProgress >= projectLayout.cloudRevealEnd
+    && contrastProgress < projectLayout.returnEnd);
+  const inProjects = p >= .48 && p < projectLayout.projectsStageEnd;
+  body.classList.toggle('is-projects', inProjects);
+  const projectPanel = panels.find(panel => panel.id === 'projects');
+  const focusHandoff = reducedMotion ? projectLayout.returnEnd : projectLayout.returnStart;
+  if (p >= focusHandoff && projectPanel && hasKeyboardFocusWithin(projectPanel)) scrollCue.focus({preventScroll:true});
+  if (isReading || failed) return;
   updateOrbit(p);
-  if (Math.abs(p - previousProgress) < .000015) return;
+  const projectEntry = projectLayout.projectsStageStart - PROJECT_ENTRY_MARGIN;
+  const crossedProjectEntry = crossedProgressBoundary(previousProgress, p, projectEntry);
+  const crossedContact = crossedProgressBoundary(previousProgress, p, projectLayout.returnEnd);
+  if (Math.abs(p - previousProgress) < .000015 && !crossedProjectEntry && !crossedContact) return;
   previousProgress = p;
 
   let active = '';
@@ -465,14 +487,18 @@ function updatePresentation(progress) {
     const start = Number(panel.dataset.start);
     const end = Number(panel.dataset.end);
     const fade = panelFade(panel);
-    const entry = start === 0 ? 1 : smooth((p - start) / fade);
-    const exit = end === 1 ? 1 : 1 - smooth((p - (end - fade)) / fade);
+    const entry = panel.id === 'projects' ? (p >= start - PROJECT_ENTRY_MARGIN ? 1 : 0) : start === 0 ? 1 : smooth((p - start) / fade);
+    const exit = panel.id === 'projects'
+      ? reducedMotion ? Number(p < projectLayout.returnEnd)
+        : 1 - smooth((p - projectLayout.returnStart) / (projectLayout.catalogFadeEnd - projectLayout.returnStart))
+      : end === 1 ? 1 : 1 - smooth((p - (end - fade)) / fade);
     const opacity = entry * exit;
-    const visible = opacity > .006;
+    const keyboardFocused = hasKeyboardFocusWithin(panel);
+    const focused = keyboardFocused || panel === restoringFocusPanel;
+    const visible = opacity > .006 || focused;
     panel.classList.toggle('is-active', visible);
-    const focused = panel.contains(document.activeElement) || panel === restoringFocusPanel;
     panel.style.opacity = focused ? '1' : opacity.toFixed(4);
-    panel.style.transform = focused || prefersReducedMotion() ? 'none' : `translateY(${((1 - opacity) * (p < start + fade ? 10 : -8)).toFixed(2)}px)`;
+    panel.style.transform = focused || reducedMotion ? 'none' : `translateY(${((1 - opacity) * (p < start + fade ? 10 : -8)).toFixed(2)}px)`;
     panel.inert = !focused && opacity < .35;
     panel.setAttribute('aria-hidden', String((!focused && opacity < .35) || !panel.id));
     if (panel.id && opacity > highestOpacity) { active = panel.id; highestOpacity = opacity; }
@@ -492,13 +518,11 @@ function updatePresentation(progress) {
   }
 
   progressFill.style.transform = `scaleX(${p.toFixed(5)})`;
-  const inProjects = p >= .48 && p < .84;
-  body.classList.toggle('is-projects', inProjects);
-  body.classList.toggle('is-contact', p >= .94);
-  const shade = p < .15 ? .08 : p < .48 ? .65 : p < .84 ? .08 : p < .94 ? .25 : 0;
+  body.classList.toggle('is-contact', contrastProgress >= projectLayout.returnEnd);
+  const shade = p < .15 ? .08 : p < .48 ? .65 : p < .90 ? .08 : p < .94 ? .25 : 0;
   body.style.setProperty('--shade', shade);
 
-  const phaseLabel = p < .10 ? 'A little perspective' : p < .22 ? 'A change in perspective' : p < .48 ? 'The human in the system' : p < .83 ? 'Selected studies' : p < .94 ? 'Back to earth' : 'A new conversation';
+  const phaseLabel = p < .10 ? 'A little perspective' : p < .22 ? 'A change in perspective' : p < .48 ? 'The human in the system' : p < .90 ? 'Selected studies' : p < .94 ? 'Back to earth' : 'A new conversation';
   if (phaseLabel !== lastSceneLabel) {
     lastSceneLabel = phaseLabel;
     sceneLabel.textContent = phaseLabel;
@@ -553,7 +577,7 @@ function enableJourney() {
 }
 motionPreference.addEventListener('change', () => {
   scene?.setReducedMotion(prefersReducedMotion());
-  if (failed) return;
+  if (!journeyReady || failed) return;
   if (prefersReducedMotion()) makeReadable();
   else if (!requestedReading) enableJourney();
   else { readingButton.disabled = false; readingButton.textContent = 'Return to the visual journey'; }
@@ -574,6 +598,7 @@ document.addEventListener('focusin', event => {
 addEventListener('scroll', () => scheduleScrollUpdate(), {passive:true});
 addEventListener('resize', () => scheduleScrollUpdate({measure:true, preserve:true}), {passive:true});
 addEventListener('hashchange', () => {
+  if (!journeyReady) return;
   const restored = restoredProjectHash === location.hash;
   restoredProjectHash = null;
   if (!restored) goTo(location.hash.slice(1), {updateHash:false, focus:true});
@@ -585,29 +610,100 @@ addEventListener('pagehide', event => {
   scene?.dispose?.();
 });
 
-loadProjects();
-if (prefersReducedMotion()) makeReadable();
-else { body.classList.add('has-journey'); updatePresentation(0); }
-measure();
-import('./scene.js').then(({JourneyScene}) => {
+function setStartupChecking() {
+  startupGate.hidden = false;
+  startupGate.focus({preventScroll:true});
+  startupGate.setAttribute('aria-busy', 'true');
+  startupStatus.hidden = false;
+  startupStatus.textContent = 'Checking portfolio settings and projects…';
+  startupError.hidden = true;
+  startupRetry.hidden = true;
+}
+
+function revealStartupContent() {
+  body.classList.remove('preflight-pending');
+  startupGate.hidden = true;
+  journeyReady = true;
+  const requested = location.hash.slice(1);
+  const targetId = requested in anchors ? requested : 'hello';
+  goTo(targetId, {instant:true, updateHash:false, focus:true});
+  const target = document.getElementById(targetId);
+  if (target && !target.inert && target.checkVisibility() && Number(getComputedStyle(target).opacity) > .35) {
+    target.focus({preventScroll:true});
+    pendingFocus = undefined;
+  }
+}
+
+function reportStartupFailure(error) {
+  startupGate.setAttribute('aria-busy', 'false');
+  startupStatus.hidden = true;
+  startupError.hidden = false;
+  if (error instanceof JourneySettingsError) {
+    startupError.textContent = `${error.message} Correct settings.json and reload the page.`;
+    startupRetry.hidden = true;
+    return;
+  }
+  console.warn('Journey startup data could not be loaded.', error);
+  startupError.textContent = 'The portfolio could not load its startup data. Check your connection and retry.';
+  startupRetry.hidden = false;
+}
+
+async function fetchStartupData() {
+  const [settingsResponse, manifest] = await Promise.all([
+    fetch('./assets/journey-v2/settings.json'),
+    loadProjectManifest(),
+  ]);
+  if (!settingsResponse.ok) throw new Error(`Settings request failed with HTTP ${settingsResponse.status}.`);
+  let settingsInput;
   try {
+    settingsInput = await settingsResponse.json();
+  } catch {
+    throw new JourneySettingsError('<invalid JSON>', manifest.projects.length);
+  }
+  return {manifest, settings:validateJourneySettings(settingsInput, manifest.projects.length)};
+}
+
+async function bootJourney() {
+  setStartupChecking();
+  try {
+    const {manifest, settings} = await fetchStartupData();
+    loadProjects(manifest, settings.orbitCount);
+    if (prefersReducedMotion()) makeReadable();
+    else { body.classList.add('has-journey'); updatePresentation(0); }
+    measure();
+  } catch (error) {
+    reportStartupFailure(error);
+    return;
+  }
+
+  try {
+    const {JourneyScene} = await import('./scene.js');
     scene = new JourneyScene(document.querySelector('#world'), {
       reducedMotion:prefersReducedMotion(),
       projectIds:projectLayout.ids,
       onProgress:updatePresentation,
       onError:handleError
     });
-    if (failed) { scene.dispose?.(); return; }
-    window.__journeyScene = scene;
-    scene.setPaused(isReading);
-    scene.setProjectFocus(focusedProjectId);
-    measure();
-    const requested = location.hash.slice(1);
-    if (requested in anchors) { goTo(requested, {instant:true, updateHash:false, focus:true}); scene.setProgress(anchors[requested], true); }
-    else { scrollTo({top:0, behavior:'instant'}); scene.setProgress(0); }
-    scene.frame(performance.now());
-    // Intrinsic font-driven size changes already invalidate the observed copy.
-    // Avoid a second unconditional measurement resetting an explicit scene jump.
-    document.fonts.ready.then(sizeProjectPreviews);
-  } catch (error) { handleError(error); }
-}).catch(handleError);
+    if (failed) {
+      scene.dispose?.();
+      scene = undefined;
+    } else {
+      window.__journeyScene = scene;
+      scene.setPaused(isReading);
+      scene.setProjectFocus(focusedProjectId);
+      measure();
+      const requested = location.hash.slice(1);
+      scene.setProgress(requested in anchors ? anchors[requested] : 0, true);
+      scene.frame(performance.now());
+      // Intrinsic font-driven size changes already invalidate the observed copy.
+      // Avoid a second unconditional measurement resetting an explicit scene jump.
+      document.fonts.ready.then(sizeProjectPreviews);
+    }
+  } catch (error) {
+    handleError(error);
+  }
+  revealStartupContent();
+}
+
+startupRetry.addEventListener('click', bootJourney);
+bootJourney();

@@ -1,7 +1,20 @@
 const START = .565;
-const SPAN = .252;
-const END = .817;
+const SPAN = .265;
+const END = .83;
+const RETURN_START = .90;
+const CATALOG_FADE_END = .91;
+const EARTH_ARRIVAL = .922;
+const EARTH_ZOOM_START = .926;
+const EARTH_ZOOM_END = .93;
+const CLOUD_CITY_REVEAL = .938;
+const CLOUD_FADE_END = .962;
+const RETURN_END = .94;
 const clamp = value => Math.max(0, Math.min(1, Number.isNaN(value) ? 0 : value));
+
+export function crossedProgressBoundary(previous, current, boundary) {
+  return (previous < boundary && current >= boundary)
+    || (previous >= boundary && current < boundary);
+}
 
 /** Stable positions and colors, independent of rendering and the browser. */
 export function projectOrbit(layout, index) {
@@ -20,7 +33,27 @@ export function buildProjectLayout(projectIds = []) {
     const end = START + ((index + 1) / count) * SPAN;
     return {start, end, progress:stops[index], fade:Math.min(.012, (end - start) / 4)};
   });
-  const layout = {ids, stops, intervals, chapterStart:START, chapterEnd:END};
+  const layout = {
+    ids,
+    stops,
+    intervals,
+    chapterStart:START,
+    chapterEnd:END,
+    catalogCameraStart:count ? .818 : .48,
+    projectsStageStart:count ? END : .535,
+    projectsStageEnd:RETURN_START,
+    returnStart:RETURN_START,
+    catalogFadeEnd:CATALOG_FADE_END,
+    earthArrival:EARTH_ARRIVAL,
+    cloudRevealStart:EARTH_ARRIVAL,
+    cloudRevealEnd:EARTH_ZOOM_START,
+    cloudFadeStart:EARTH_ZOOM_START,
+    cloudFadeEnd:CLOUD_FADE_END,
+    cloudCityReveal:CLOUD_CITY_REVEAL,
+    earthZoomStart:EARTH_ZOOM_START,
+    earthZoomEnd:EARTH_ZOOM_END,
+    returnEnd:RETURN_END,
+  };
   const markerCount = Math.min(32, count);
   layout.markers = Array.from({length:markerCount}, (_, index) => projectOrbit(layout, Math.floor(index * count / markerCount)));
   layout.needsActiveMarker = count > 32;
@@ -45,8 +78,28 @@ export function sceneScrollRange(start, end, fade = 0) {
   };
 }
 
-/** Add enough root-scroll distance to reveal each panel's full overflow. */
-export function buildScrollMetrics(_layout, viewportHeight, panelMetrics = []) {
+function buildSegments(baseline, demands) {
+  const boundaries = [...new Set([0, 1, ...demands.flatMap(({start, end}) => [start, end])])].sort((a, b) => a - b);
+  const segments = [];
+  let total = 0;
+  for (let index = 0; index < boundaries.length - 1; index++) {
+    const start = boundaries[index];
+    const end = boundaries[index + 1];
+    const span = end - start;
+    let length = baseline * span;
+    demands.forEach(demand => {
+      const overlap = Math.max(0, Math.min(end, demand.end) - Math.max(start, demand.start));
+      if (overlap) length += demand.extra * overlap / (demand.end - demand.start);
+    });
+    const scrollStart = total;
+    total += length;
+    segments.push({start, end, scrollStart, scrollEnd:total});
+  }
+  return {segments, total};
+}
+
+/** Compose panel requirements, then top up the two named camera intervals. */
+export function buildScrollMetrics(layout, viewportHeight, panelMetrics = []) {
   const height = Math.max(1, viewportHeight);
   const baseline = Math.max(6500, 16 * height) - height;
   const demands = (Array.isArray(panelMetrics) ? panelMetrics : []).flatMap(panel => {
@@ -66,23 +119,28 @@ export function buildScrollMetrics(_layout, viewportHeight, panelMetrics = []) {
     return [{start:from, end:to, extra:Math.max(0, Math.max(contentDuration, minimumDuration) - baseDuration)}];
   });
 
-  const boundaries = [...new Set([0, 1, ...demands.flatMap(({start, end}) => [start, end])])].sort((a, b) => a - b);
-  const segments = [];
-  let total = 0;
-  for (let index = 0; index < boundaries.length - 1; index++) {
-    const start = boundaries[index];
-    const end = boundaries[index + 1];
-    const span = end - start;
-    let length = baseline * span;
-    demands.forEach(demand => {
-      const overlap = Math.max(0, Math.min(end, demand.end) - Math.max(start, demand.start));
-      if (overlap) length += demand.extra * overlap / (demand.end - demand.start);
-    });
-    const scrollStart = total;
-    total += length;
-    segments.push({start, end, scrollStart, scrollEnd:total});
+  let metrics = buildSegments(baseline, demands);
+  const catalogCameraFloor = 1.5 * height;
+  const returnCameraFloor = 9 * height;
+  const intervals = [
+    {start:layout?.catalogCameraStart, end:layout?.projectsStageStart, floor:catalogCameraFloor},
+    {start:layout?.returnStart, end:layout?.returnEnd, floor:returnCameraFloor},
+  ];
+  for (const interval of intervals) {
+    const start = Number(interval.start);
+    const end = Number(interval.end);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
+    const from = clamp(start);
+    const to = clamp(end);
+    if (to <= from) continue;
+    const existingDistance = scrollAtProgress(metrics, to) - scrollAtProgress(metrics, from);
+    const deficit = Math.max(0, interval.floor - existingDistance);
+    if (deficit > 0) {
+      demands.push({start:from, end:to, extra:deficit});
+      metrics = buildSegments(baseline, demands);
+    }
   }
-  return {segments, total};
+  return metrics;
 }
 
 export function progressAtScroll(metrics, scroll) {
