@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10191b">
+  <meta name="description" content="An editable portfolio exploring systems, games, and graphics. Personal and project details are placeholders.">
+  <title>Your name — Playable Systems Map</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="#opening" aria-label="Playable Systems Map, home"><span class="beacon" aria-hidden="true"></span> Playable Systems Map</a>
+    <nav aria-label="Main navigation">
+      <a href="#work">Work</a>
+      <a href="#capabilities">Field notes</a>
+      <a href="#about">About &amp; contact</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="opening page-width" id="opening" aria-labelledby="opening-title">
+      <div class="opening-copy">
+        <p class="editable-note">Portfolio draft · editable content</p>
+        <h1 id="opening-title">Your name<span class="name-note">[replace me]</span></h1>
+        <p class="intro">Systems to explore.<br>Worlds to play.</p>
+        <p class="lede">[Replace with a short introduction to your work across software systems, game development, and graphics.]</p>
+        <ul class="role-list" aria-label="Areas of practice">
+          <li>Backend &amp; full stack</li><li>Game development</li><li>Graphics &amp; shaders</li>
+        </ul>
+        <a class="text-link" href="#work">Explore the project entries <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="scene" role="group" aria-labelledby="scene-title" aria-describedby="scene-description">
+        <div class="scene-heading"><h2 id="scene-title">Project atlas</h2><span class="scene-status">Scene awaiting renderer</span></div>
+        <div class="scene-stage">
+          <div class="map-grid" aria-hidden="true"></div>
+          <canvas id="scene-canvas" aria-label="Interactive project environment" aria-describedby="scene-description">Project information is available in the entries below.</canvas>
+          <div class="scene-placeholder"><span class="placeholder-cross" aria-hidden="true">+</span><p>Live mesh arrives here</p><span>Procedural form · replaceable asset</span></div>
+          <div class="station-list" aria-label="Project stations">
+            <form action="#systems-project" class="station-route station-systems"><button type="submit" class="station" data-project-id="systems-project" aria-controls="systems-project"><span class="station-dot" aria-hidden="true"></span><span>Systems <span class="station-subtitle">Sample project</span></span></button></form>
+            <form action="#game-project" class="station-route station-game"><button type="submit" class="station" data-project-id="game-project" aria-controls="game-project"><span class="station-dot" aria-hidden="true"></span><span>Game <span class="station-subtitle">Sample project</span></span></button></form>
+            <form action="#graphics-project" class="station-route station-graphics"><button type="submit" class="station" data-project-id="graphics-project" aria-controls="graphics-project"><span class="station-dot" aria-hidden="true"></span><span>Graphics <span class="station-subtitle">Sample project</span></span></button></form>
+          </div>
+        </div>
+        <div class="scene-footer">
+          <p id="scene-description">Choose a station to read its project entry. Live rotation and mesh controls will be connected in the next build stage.</p>
+          <div class="scene-controls" aria-label="Scene controls">
+            <button id="morph-toggle" type="button" aria-pressed="false" disabled>Morph to cube</button>
+            <button id="motion-toggle" type="button" aria-pressed="false" disabled>Pause motion</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="work page-width section" id="work" aria-labelledby="work-title">
+      <div class="section-heading"><h2 id="work-title">Selected work</h2><p>Three stations, connected by curiosity.<br><span class="muted">All entries below are editable samples.</span></p></div>
+      <div id="project-list" class="project-list">
+        <article class="project-card" id="systems-project" data-project-id="systems-project" tabindex="-1" aria-labelledby="systems-title">
+          <div class="project-heading"><p class="discipline">Backend &amp; full stack</p><h3 id="systems-title">[Your systems project]</h3><span class="sample-label">Editable sample</span></div>
+          <div class="project-detail"><p>[Describe the problem your application or service solves, and who uses it.]</p><dl><div><dt>Your contribution</dt><dd>[Explain the part you designed and built.]</dd></div><div><dt>Tools</dt><dd>[Add languages, frameworks, and infrastructure.]</dd></div></dl><a class="placeholder-link" href="#" aria-label="Systems project link, placeholder">Project link <span>(add URL)</span></a></div>
+        </article>
+        <article class="project-card" id="game-project" data-project-id="game-project" tabindex="-1" aria-labelledby="game-title">
+          <div class="project-heading"><p class="discipline">Game development</p><h3 id="game-title">[Your game project]</h3><span class="sample-label">Editable sample</span></div>
+          <div class="project-detail"><p>[Introduce the game, its central mechanic, and the experience you wanted to create.]</p><dl><div><dt>Your contribution</dt><dd>[Describe your gameplay, engine, or tools work.]</dd></div><div><dt>Tools</dt><dd>[Add the engine, languages, and development tools.]</dd></div></dl><a class="placeholder-link" href="#" aria-label="Game project link, placeholder">Project link <span>(add URL)</span></a></div>
+        </article>
+        <article class="project-card" id="graphics-project" data-project-id="graphics-project" tabindex="-1" aria-labelledby="graphics-title">
+          <div class="project-heading"><p class="discipline">Graphics &amp; shaders</p><h3 id="graphics-title">[Your graphics project]</h3><span class="sample-label">Editable sample</span></div>
+          <div class="project-detail"><p>[Introduce the visual technique, rendering experiment, or procedural system explored here.]</p><dl><div><dt>Your contribution</dt><dd>[Explain the effect or rendering approach you implemented.]</dd></div><div><dt>Tools</dt><dd>[Add graphics APIs, shader languages, and tools.]</dd></div></dl><a class="placeholder-link" href="#" aria-label="Graphics project link, placeholder">Project link <span>(add URL)</span></a></div>
+        </article>
+      </div>
+    </section>
+    <section class="capabilities page-width section" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-heading"><h2 id="capabilities-title">Field notes</h2><p>Areas of practice.<br><span class="muted">Replace these prompts with your skills.</span></p></div>
+      <div id="capability-list" class="capability-list">
+        <article><span class="field-symbol" aria-hidden="true">⌘</span><h3>Backend &amp; full stack</h3><p>[Add your experience with services, data, APIs, and interfaces.]</p></article>
+        <article><span class="field-symbol" aria-hidden="true">◇</span><h3>Game development</h3><p>[Add your experience with gameplay, engines, and development tools.]</p></article>
+        <article><span class="field-symbol" aria-hidden="true">✳</span><h3>Graphics programming</h3><p>[Add your experience with shaders, rendering, and procedural geometry.]</p></article>
+      </div>
+    </section>
+    <section class="about page-width section" id="about" aria-labelledby="about-title">
+      <div><p class="editable-note">About &amp; contact · replace with your details</p><h2 id="about-title">The person<br>behind the map.</h2></div>
+      <div class="about-copy"><p>[Write a short personal introduction. Tell visitors what you enjoy building, what interests you, and what you would like to work on next.]</p><ul class="contact-list" aria-label="Contact links"><li><a href="#" class="placeholder-link">Email <span>(add address)</span></a></li><li><a href="#" class="placeholder-link">GitHub <span>(add URL)</span></a></li><li><a href="#" class="placeholder-link">LinkedIn <span>(add URL)</span></a></li></ul></div>
+    </section>
+  </main>
+  <footer class="site-footer page-width"><p>Playable Systems Map</p><a href="#opening">Back to the opening ↑</a></footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
+
