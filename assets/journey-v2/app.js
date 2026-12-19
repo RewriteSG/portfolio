@@ -1,4 +1,6 @@
-import { loadProjectManifest, resolveProjectMedia, safeEmail, safeHttpUrl } from './project-data.js';
+import { milestoneFrame, parseMilestones } from './milestones.js';
+import { resolveProjectMedia, safeEmail, safeHttpUrl } from '../portfolio-data/projects.js';
+import { loadPortfolioProjects, readSiteInfo } from '../portfolio-data/index.js';
 import { buildProjectPresentation } from './project-presentation.js';
 import { createProjectCatalog } from './project-catalog.js';
 import { buildProjectLayout, projectAtProgress, buildScrollMetrics, progressAtScroll, scrollAtProgress, sceneScrollRange, crossedProgressBoundary } from './project-layout.js';
@@ -22,7 +24,7 @@ const menu = document.querySelector('#more-menu');
 const menuButton = document.querySelector('#menu-toggle');
 const readingButton = document.querySelector('#reading-toggle');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const anchors = {hello:0, about:.245, projects:.535, contact:.955};
+const anchors = Object.assign(Object.create(null), {hello:0, about:.245, background:.492, projects:.565, contact:.955});
 const PROJECT_ENTRY_MARGIN = .00002;
 const projectIds = ['projects'];
 let scene;
@@ -87,11 +89,11 @@ function bindSiteInfo(info = {}) {
       list.append(item);
     });
   }
-  for (const field of ['education', 'timeline']) {
-    if (typeof info.about?.[field] !== 'string' || !info.about[field]) continue;
-    const disclosure = textElement('details', 'about-background', '');
-    disclosure.append(textElement('summary', '', field === 'education' ? 'Education' : 'Experience'), textElement('pre', '', info.about[field]));
-    document.querySelector('.about-copy').append(disclosure);
+  if (typeof info.about?.education === 'string') {
+    document.querySelector('#education-record').textContent = info.about.education;
+  }
+  if (typeof info.about?.timeline === 'string') {
+    document.querySelector('#experience-record').textContent = info.about.timeline;
   }
   text('#contact-heading', info.contact?.title);
   text('.contact-intro', info.contact?.lede);
@@ -116,7 +118,68 @@ function bindSiteInfo(info = {}) {
   if (typeof info.footer === 'string') document.querySelector('.contact-copy').append(textElement('p', 'footer-credit', info.footer));
 }
 
-bindSiteInfo(window.SITE_INFO);
+bindSiteInfo(readSiteInfo());
+
+const backgroundPanel = document.querySelector('#background');
+const backgroundLayoutPicker = document.querySelector('#background-layout');
+const backgroundSceneModes = new Set(['deep-field', 'signal-trail', 'celestial-atlas']);
+const backgroundRecords = [...backgroundPanel.querySelectorAll('.background-record')];
+const milestones = backgroundRecords.flatMap((record, group) =>
+  parseMilestones(record.querySelector('pre').textContent, group));
+const captions = backgroundRecords.map(record => {
+  const caption = textElement('div', 'star-caption', '');
+  caption.append(textElement('span', 'star-date', ''), textElement('h4', '', ''), textElement('p', '', ''));
+  record.append(caption);
+  return caption;
+});
+let lastMilestone = -1;
+function selectedBackgroundScene() {
+  const value = backgroundLayoutPicker.querySelector('input[name="background-layout"]:checked')?.value;
+  return backgroundSceneModes.has(value) ? value : 'deep-field';
+}
+backgroundPanel.dataset.layout = selectedBackgroundScene();
+backgroundLayoutPicker.addEventListener('change', event => {
+  const choice = event.target;
+  if (!(choice instanceof HTMLInputElement) || !choice.checked || choice.name !== 'background-layout' || !backgroundSceneModes.has(choice.value)) return;
+  backgroundPanel.dataset.layout = choice.value;
+  scene?.setBackgroundScene(choice.value);
+});
+backgroundLayoutPicker.hidden = false;
+
+function updateBackgroundRecords(progress) {
+  const {u, index, opacity} = milestoneFrame(progress, milestones.length);
+  if (u >= .80 && backgroundLayoutPicker.contains(document.activeElement)) {
+    backgroundPanel.focus({preventScroll:true});
+  }
+  const item = milestones[index];
+  const active = opacity > .001 ? item?.group : null;
+  backgroundPanel.dataset.beat = u >= .80 ? 'convergence' : u < .34 ? 'travel'
+    : item?.group === 0 ? 'education' : 'experience';
+  if (item && index !== lastMilestone) {
+    lastMilestone = index;
+    const [date, title, detail] = captions[item.group].children;
+    date.textContent = [item.date, String(index + 1).padStart(2, '0') + ' / ' + String(milestones.length).padStart(2, '0')].filter(Boolean).join('     ·     ');
+    title.textContent = item.title;
+    detail.textContent = item.detail;
+  }
+  backgroundRecords.forEach((record, group) => {
+    const visible = group === active;
+    record.inert = !visible;
+    record.setAttribute('aria-hidden', String(!visible));
+    record.classList.toggle('is-current', visible);
+    record.style.setProperty('--star-reveal', visible ? opacity : 0);
+  });
+}
+
+function revealAllBackgroundRecords() {
+  backgroundPanel.removeAttribute('data-beat');
+  backgroundRecords.forEach(record => {
+    record.inert = false;
+    record.setAttribute('aria-hidden', 'false');
+    record.classList.remove('is-current');
+    record.style.removeProperty('--star-reveal');
+  });
+}
 
 const projectSection = document.querySelector('#projects');
 const projectMount = document.querySelector('#project-mount');
@@ -215,7 +278,7 @@ function panelContentRange(panel) {
 }
 
 function refreshStaticSectionAnchors() {
-  ['about', 'contact'].forEach(id => {
+  ['about', 'background', 'contact'].forEach(id => {
     const panel = panels.find(candidate => candidate.id === id);
     if (panel) anchors[id] = panelContentRange(panel).start;
   });
@@ -225,6 +288,10 @@ refreshStaticSectionAnchors();
 function syncSceneContent(scrollPosition = scrollY) {
   if (!body.classList.contains('has-journey')) return;
   panels.forEach(panel => {
+    if (panel === backgroundPanel) {
+      if (panel.scrollTop) panel.scrollTop = 0;
+      return;
+    }
     const overflow = Math.max(0, panel.scrollHeight - panel.clientHeight);
     if (!overflow) {
       if (panel.scrollTop) panel.scrollTop = 0;
@@ -245,7 +312,7 @@ function hasKeyboardFocusWithin(container) {
 function revealFocusedContent(event) {
   if (!body.classList.contains('has-journey') || !(event.target instanceof Element)) return;
   const panel = event.target.closest('.scene-panel');
-  if (!panel || panel.inert || event.target === panel) return;
+  if (!panel || panel === backgroundPanel || panel.inert || event.target === panel) return;
   const overflow = Math.max(0, panel.scrollHeight - panel.clientHeight);
   if (!overflow) return;
   const panelBounds = panel.getBoundingClientRect();
@@ -280,9 +347,16 @@ function measure(preservePosition = false) {
     start:Number(panel.dataset.start),
     end:Number(panel.dataset.end),
     fade:panelFade(panel),
-    overflow:Math.max(0, panel.scrollHeight - panel.clientHeight),
+    overflow:panel === backgroundPanel ? 0 : Math.max(0, panel.scrollHeight - panel.clientHeight),
     minimumDuration:panel.dataset.projectId ? Math.max(640, innerHeight * .9) : 0,
   }));
+  if (body.classList.contains('has-journey')) {
+    panelMetrics.push({
+      start:.48 + .34 * .085,
+      end:.48 + .80 * .085,
+      minimumDuration:milestones.length * Math.max(600, innerHeight * 1.25),
+    });
+  }
   scrollMetrics = buildScrollMetrics(projectLayout, innerHeight, panelMetrics);
   track.style.height = `${scrollMetrics.total + innerHeight}px`;
   previousProgress = -1;
@@ -390,13 +464,14 @@ function makeReadable({error = false} = {}) {
     panel.style.removeProperty('transform');
     panel.classList.remove('is-active');
   });
+  revealAllBackgroundRecords();
   document.querySelectorAll('.solar-intro,.return-message').forEach(panel => panel.setAttribute('aria-hidden','true'));
   ring.hidden = true;
   ring.inert = true;
   isReading = !error;
+  if (error) failed = true;
   scene?.setPaused(true);
   if (error) {
-    failed = true;
     document.querySelector('#render-note').hidden = false;
     scene?.dispose?.();
     readingButton.hidden = true;
@@ -422,7 +497,7 @@ function handleError(error) {
 }
 
 function updateOrbit(p) {
-  const opacity = smooth((p - .478) / .035) * (1 - smooth((p - .805) / .025));
+  const opacity = smooth((p - projectLayout.chapterStart) / .015) * (1 - smooth((p - .805) / .025));
   const focused = hasKeyboardFocusWithin(ring);
   if (!scene || !ringStops.length || (!focused && opacity < .005) || isReading || failed) { ring.hidden = true; return; }
   const layout = scene.getOrbitLayout();
@@ -434,7 +509,7 @@ function updateOrbit(p) {
   const label = ring.querySelector('.orbit-label');
   label.style.left = `${layout.label.x.toFixed(2)}px`;
   label.style.top = `${layout.label.y.toFixed(2)}px`;
-  label.style.opacity = String(focused ? 1 : smooth((p - .54) / .03));
+  label.style.opacity = String(focused ? 1 : smooth((p - projectLayout.chapterStart) / .015));
   const useList = ringStops.length > 32 || layout.stops.length < ringStops.length || (innerWidth <= 760 && ringStops.length > 3);
   const stops = ring.querySelector('#orbit-stops');
   // Orbital positions are viewport coordinates; only the condensed list belongs
@@ -468,12 +543,13 @@ function updatePresentation(progress) {
   body.classList.toggle('is-return-city-ink', !reducedMotion
     && contrastProgress >= projectLayout.cloudRevealEnd
     && contrastProgress < projectLayout.returnEnd);
-  const inProjects = p >= .48 && p < projectLayout.projectsStageEnd;
+  const inProjects = p >= projectLayout.chapterStart && p < projectLayout.projectsStageEnd;
   body.classList.toggle('is-projects', inProjects);
   const projectPanel = panels.find(panel => panel.id === 'projects');
   const focusHandoff = reducedMotion ? projectLayout.returnEnd : projectLayout.returnStart;
   if (p >= focusHandoff && projectPanel && hasKeyboardFocusWithin(projectPanel)) scrollCue.focus({preventScroll:true});
   if (isReading || failed) return;
+  updateBackgroundRecords(p);
   updateOrbit(p);
   const projectEntry = projectLayout.projectsStageStart - PROJECT_ENTRY_MARGIN;
   const crossedProjectEntry = crossedProgressBoundary(previousProgress, p, projectEntry);
@@ -494,7 +570,8 @@ function updatePresentation(progress) {
       : end === 1 ? 1 : 1 - smooth((p - (end - fade)) / fade);
     const opacity = entry * exit;
     const keyboardFocused = hasKeyboardFocusWithin(panel);
-    const focused = keyboardFocused || panel === restoringFocusPanel;
+    const focused = keyboardFocused || panel === restoringFocusPanel
+      || (panel === backgroundPanel && backgroundRecords.some(record => record.contains(document.activeElement)));
     const visible = opacity > .006 || focused;
     panel.classList.toggle('is-active', visible);
     panel.style.opacity = focused ? '1' : opacity.toFixed(4);
@@ -507,7 +584,10 @@ function updatePresentation(progress) {
   if (active && active !== lastActive) {
     lastActive = active;
     document.querySelectorAll('.main-nav>a').forEach(link => {
-      const current = link.hash === '#about' ? active === 'about' : link.hash === '#contact' ? active === 'contact' : link.hash === '#projects' && projectIds.includes(active);
+      const current = link.hash === '#about' ? active === 'about'
+        : link.hash === '#background' ? active === 'background'
+          : link.hash === '#contact' ? active === 'contact'
+            : link.hash === '#projects' && projectIds.includes(active);
       if (current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
@@ -522,12 +602,12 @@ function updatePresentation(progress) {
   const shade = p < .15 ? .08 : p < .48 ? .65 : p < .90 ? .08 : p < .94 ? .25 : 0;
   body.style.setProperty('--shade', shade);
 
-  const phaseLabel = p < .10 ? 'A little perspective' : p < .22 ? 'A change in perspective' : p < .48 ? 'The human in the system' : p < .90 ? 'Selected studies' : p < .94 ? 'Back to earth' : 'A new conversation';
+  const phaseLabel = p < .10 ? 'A little perspective' : p < .22 ? 'A change in perspective' : p < .48 ? 'The human in the system' : p < .565 ? 'Education & experience' : p < .90 ? 'Selected studies' : p < .94 ? 'Back to earth' : 'A new conversation';
   if (phaseLabel !== lastSceneLabel) {
     lastSceneLabel = phaseLabel;
     sceneLabel.textContent = phaseLabel;
   }
-  const nextId = p < .22 ? 'about' : p < .48 ? 'projects' : p < .94 ? 'contact' : 'hello';
+  const nextId = p < .22 ? 'about' : p < .48 ? 'background' : p < .565 ? 'projects' : p < .94 ? 'contact' : 'hello';
   scrollCue.href = `#${nextId}`;
   scrollCueText.textContent = p < .10 ? 'Scroll to explore' : p >= .94 ? 'Back to the beginning' : 'Continue the journey';
   scrollCue.querySelector('svg').style.transform = p >= .94 ? 'rotate(180deg)' : '';
@@ -651,7 +731,7 @@ function reportStartupFailure(error) {
 async function fetchStartupData() {
   const [settingsResponse, manifest] = await Promise.all([
     fetch('./assets/journey-v2/settings.json'),
-    loadProjectManifest(),
+    loadPortfolioProjects(),
   ]);
   if (!settingsResponse.ok) throw new Error(`Settings request failed with HTTP ${settingsResponse.status}.`);
   let settingsInput;
@@ -684,6 +764,8 @@ async function bootJourney() {
       onProgress:updatePresentation,
       onError:handleError
     });
+    scene?.setMilestoneCount(milestones.length);
+    scene?.setBackgroundScene(selectedBackgroundScene());
     if (failed) {
       scene.dispose?.();
       scene = undefined;

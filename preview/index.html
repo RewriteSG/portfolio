@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Projects and background">
+  <title>Portfolio preview</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
+  <header class="shell masthead">
+    <a id="identity" href="#top">Portfolio</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a>
+    </nav>
+    <a class="journey" href="../">Journey version ↗</a>
+  </header>
+  <main id="top" class="shell">
+    <section id="work" aria-labelledby="work-title">
+      <div class="intro">
+        <h1 id="work-title">Selected work</h1>
+        <p id="intro"></p>
+      </div>
+      <p id="project-status" role="status">Loading projects…</p>
+      <div id="gallery" class="gallery"></div>
+    </section>
+    <section id="about" class="bio" aria-labelledby="about-title">
+      <div><h2 id="about-title">About</h2><p id="about-lead"></p></div>
+      <div id="bio-copy"></div>
+      <div id="milestones"></div>
+    </section>
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <p id="contact-copy"></p>
+      <a id="email" hidden></a>
+    </section>
+  </main>
+  <dialog id="project-detail" aria-labelledby="detail-title">
+    <form method="dialog" class="dialog-toolbar"><button>Close <span aria-hidden="true">×</span></button></form>
+    <div id="detail-body"></div>
+  </dialog>
+  <noscript><p class="shell">Enable JavaScript to load the project gallery.</p></noscript>
+  <script src="../assets/info.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

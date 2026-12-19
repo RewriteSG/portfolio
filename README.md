@@ -31,6 +31,12 @@ JSON rather than the generated manifest. The original Journey in
 Journey V2 is the production app. See `Docs.md` for the project schema and
 local preview instructions.
 
+Open `preview/index.html` through the same local server to try the gallery design.
+Journey and the gallery share the content loaders in `assets/portfolio-data/`.
+Edit `assets/info.js` for site information and `projects/<id>/index.json` for each
+project. Both designs read the generated `projects.json`, so a project edit
+appears in both after that manifest is regenerated.
+
 ---
 
 ## Why this exists

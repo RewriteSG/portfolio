@@ -11,7 +11,8 @@
   "stack": ["C++20", "Godot 4", "Box2D", "GLSL"],
   "media": [
     { "type": "image", "src": "./thumbnail.png", "caption": "Title screen" },
-    { "type": "image", "src": "./screenshot1.png", "caption": "Open water, storm rolling in" }
+    { "type": "image", "src": "./screenshot1.png", "caption": "Open water, storm rolling in" },
+    { "type": "video", "src": "./preview.webm", "caption": "Sample sailing animation", "cardPreview": true, "autoplay": true }
   ],
   "links": {
     "github": "https://github.com/you/driftwake"

@@ -2,6 +2,7 @@ import * as THREE from './vendor/three.module.js';
 import { createEarth } from './earth.js';
 import { createCity } from './city.js';
 import { buildProjectLayout, projectAtProgress, projectOrbit } from './project-layout.js';
+import { milestoneFrame } from './milestones.js';
 
 const clamp = THREE.MathUtils.clamp;
 const lerp = THREE.MathUtils.lerp;
@@ -93,6 +94,10 @@ export class JourneyScene {
     this.focusAmount = 0;
     this.indexAmount = 0;
     this.focusTransition = null;
+    this.backgroundMode = 'deep-field';
+    this.backgroundFields = new Map();
+    this.backgroundReveal = 0;
+    this.milestoneCount = 0;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x050711);
     this.camera = new THREE.PerspectiveCamera(42, 1, .1, 1700);
@@ -114,6 +119,8 @@ export class JourneyScene {
     this.scene.add(fill);
 
     this.makeStars();
+    this.makeBackgroundFields();
+    this.makeMilestoneConstellation();
     this.earth = createEarth();
     this.scene.add(this.earth.group);
     this.makeSolarSystem();
@@ -182,6 +189,196 @@ export class JourneyScene {
     this.streaks.frustumCulled = false;
     this.starGroup.add(this.streaks);
     this.starDummy = new THREE.Object3D();
+  }
+
+  makeBackgroundFields() {
+    // Camera-local volumes keep the geometry bounded while the camera travels.
+    // Their different depth-dependent screen shifts supply scroll-reversible parallax.
+    const presets = [
+      {id:'deep-field', seed:341, centers:[[.72,.42],[.24,.52]]},
+      {id:'signal-trail', seed:887, centers:[[.68,.48],[.34,.43]]},
+      {id:'celestial-atlas', seed:1297, centers:[[.31,.37],[.70,.57]]},
+    ];
+    presets.forEach(({id, seed, centers}) => {
+      const random = seededRandom(seed);
+      const group = new THREE.Group();
+      group.name = `background-field-${id}`;
+      group.visible = false;
+      const layers = [34, 78, 155].map((depth, layerIndex) => {
+        const positions = [];
+        const count = [72, 88, 112][layerIndex];
+        for (let index = 0; index < count; index++) {
+          let x = (random() * 2 - 1) * 1.25;
+          let y = (random() * 2 - 1) * 1.2;
+          if (id === 'celestial-atlas') {
+            // A broad oblique survey plane with loose, uneven edges.
+            y = -.46 * x + (random() + random() - 1) * .55;
+          } else if (id === 'signal-trail' && layerIndex > 0) {
+            y = .22 * x + (random() + random() - 1) * .82;
+          }
+          positions.push(x, y, 0);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({
+          color:layerIndex === 0 ? 0xd9f5f0 : layerIndex === 1 ? 0xb7c9cd : 0xe5f0ee,
+          map:this.glowMap, size:[8,6,4][layerIndex], sizeAttenuation:false,
+          transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending,
+        });
+        const points = new THREE.Points(geometry, material);
+        points.frustumCulled = false;
+        group.add(points);
+        return {points, depth, layerIndex};
+      });
+      const clusters = centers.map(([screenX, screenY], clusterIndex) => {
+        const positions = [];
+        const count = clusterIndex === 0 ? 48 : 64;
+        for (let index = 0; index < count; index++) {
+          const spread = Math.sqrt(random());
+          const angle = random() * Math.PI * 2;
+          const wide = id === 'deep-field' && clusterIndex === 1 ? .29 : .18;
+          const flat = id === 'celestial-atlas' ? .10 : .17;
+          positions.push(
+            screenX * 2 - 1 + Math.cos(angle) * spread * wide,
+            1 - screenY * 2 + Math.sin(angle) * spread * flat,
+            0,
+          );
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({
+          color:clusterIndex ? 0xbdf3f1 : 0xe8f2ef,
+          map:this.glowMap, size:id === 'signal-trail' ? 11 : 9, sizeAttenuation:false,
+          transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending,
+        });
+        const points = new THREE.Points(geometry, material);
+        points.frustumCulled = false;
+        group.add(points);
+        return {points, depth:id === 'signal-trail' ? 42 : 94};
+      });
+      let foreground = null;
+      if (id === 'signal-trail') {
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute([
+          .38, .08, 0, .49, -.18, 0, .66, .19, 0,
+          -.42, -.12, 0, -.26, .15, 0, -.12, -.27, 0,
+        ], 3));
+        foreground = new THREE.Points(geometry, new THREE.PointsMaterial({
+          map:this.glowMap, color:0xbdf3f1, size:28, sizeAttenuation:false,
+          transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending,
+        }));
+        foreground.frustumCulled = false;
+        group.add(foreground);
+      }
+      group.userData = {layers, clusters, foreground};
+      this.scene.add(group);
+      this.backgroundFields.set(id, group);
+    });
+  }
+
+  makeMilestoneConstellation() {
+    this.milestoneConstellation = new THREE.Group();
+    this.milestoneConstellation.visible = false;
+    this.milestoneConstellation.frustumCulled = false;
+    this.scene.add(this.milestoneConstellation);
+    this.milestoneStars = [];
+    this.milestoneLinks = null;
+  }
+
+  setMilestoneCount(count) {
+    const next = Math.max(0, Math.min(64, Math.floor(Number(count) || 0)));
+    if (next === this.milestoneCount) return;
+    this.milestoneCount = next;
+    this.milestoneStars.forEach(star => {
+      this.milestoneConstellation.remove(star);
+      star.material.dispose();
+    });
+    this.milestoneStars = [];
+    if (this.milestoneLinks) {
+      this.milestoneConstellation.remove(this.milestoneLinks);
+      this.milestoneLinks.geometry.dispose();
+      this.milestoneLinks.material.dispose();
+      this.milestoneLinks = null;
+    }
+    if (!next) return;
+    for (let i = 0; i < next; i++) {
+      const star = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: this.glowMap, color: 0xe5f6f2, transparent: true,
+        opacity: .8, depthWrite: false, depthTest: false,
+        blending: THREE.AdditiveBlending,
+      }));
+      star.renderOrder = 20;
+      this.milestoneConstellation.add(star);
+      this.milestoneStars.push(star);
+    }
+    if (next > 1) {
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((next - 1) * 6), 3));
+      this.milestoneLinks = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
+        color: 0xbdf3f1, transparent: true, opacity: .32,
+        depthWrite: false, depthTest: false,
+      }));
+      this.milestoneLinks.frustumCulled = false;
+      this.milestoneLinks.renderOrder = 19;
+      this.milestoneConstellation.add(this.milestoneLinks);
+    }
+    this.dirty = true;
+    this.syncAnimationLoop();
+  }
+
+  updateMilestoneConstellation(progress) {
+    const count = this.milestoneCount;
+    const active = !this.reducedMotion && count > 0 && progress >= .48 && progress < .565;
+    this.milestoneConstellation.visible = active;
+    if (!active) return;
+    const frame = milestoneFrame(progress, count);
+    const zoom = clamp(frame.zoom || 0, 0, 1);
+    const opacity = smooth(.12, .30, frame.u) * (1 - smooth(.80, .93, frame.u));
+    const selected = clamp(Math.floor(frame.index || 0), 0, count - 1);
+    const depth = 25;
+    const tangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    const width = depth * tangent * this.camera.aspect;
+    const height = depth * tangent;
+    const targetX = this.width <= 700 ? .5 : .30;
+    const targetY = this.width <= 700 ? .32 : .5;
+    const coordinates = Array.from({length: count}, (_, i) => {
+      const t = count === 1 ? .5 : i / (count - 1);
+      if (this.backgroundMode === 'signal-trail')
+        return [.18 + .64 * t, .53 + .18 * Math.sin(i * 2.13)];
+      if (this.backgroundMode === 'celestial-atlas')
+        return [.5 + .30 * Math.cos(t * Math.PI * 1.65 + .5), .5 + .23 * Math.sin(t * Math.PI * 1.65 + .5)];
+      return [.18 + .64 * t, .5 + .16 * Math.sin(t * Math.PI * 2.2 + .35)];
+    });
+    const [focusX, focusY] = coordinates[selected];
+    const magnification = 1 + 3.8 * zoom;
+    const shiftX = (targetX - focusX) * zoom;
+    const shiftY = (targetY - focusY) * zoom;
+    this.milestoneConstellation.position.copy(this.camera.position);
+    this.milestoneConstellation.quaternion.copy(this.camera.quaternion);
+    const linePositions = this.milestoneLinks?.geometry.attributes.position;
+    let previous = null;
+    coordinates.forEach(([x, y], i) => {
+      const screenX = focusX + (x - focusX) * magnification + shiftX;
+      const screenY = focusY + (y - focusY) * magnification + shiftY;
+      const point = new THREE.Vector3((screenX * 2 - 1) * width, (1 - screenY * 2) * height, -depth);
+      const star = this.milestoneStars[i];
+      star.position.copy(point);
+      const focus = i === selected ? zoom : 0;
+      star.material.opacity = opacity * (.68 * (1 - .82 * zoom) + .8776 * focus);
+      const pixels = 24 + focus * (this.width <= 700 ? Math.min(81, this.height * .10) : 81);
+      const worldSize = pixels * 2 * height / this.height;
+      star.scale.set(worldSize, worldSize, 1);
+      if (previous && linePositions) {
+        const offset = (i - 1) * 2;
+        linePositions.setXYZ(offset, previous.x, previous.y, previous.z);
+        linePositions.setXYZ(offset + 1, point.x, point.y, point.z);
+      }
+      previous = point;
+    });
+    if (linePositions) {
+      linePositions.needsUpdate = true;
+      this.milestoneLinks.material.opacity = opacity * .28 * (1 - .85 * zoom);
+    }
   }
 
   makeSolarSystem() {
@@ -331,6 +528,15 @@ export class JourneyScene {
     if (Math.abs(next - this.targetProgress) > .000001) this.dirty = true;
     this.targetProgress = next;
     if (immediate) { this.progress = next; this.dirty = true; }
+  }
+
+  setBackgroundScene(mode) {
+    if (!this.backgroundFields.has(mode)) return false;
+    if (mode === this.backgroundMode) return true;
+    this.backgroundMode = mode;
+    this.dirty = true;
+    if (this.reducedMotion && !this.paused && !document.hidden) this.frame(performance.now());
+    return true;
   }
 
   setPaused(paused) {
@@ -505,6 +711,7 @@ export class JourneyScene {
     }
     const returnTravel = smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.earthArrival, p);
     const solar = smooth(.48, solarIntroEnd, p) * (1 - returnTravel);
+    const solarCamera = smooth(.48, .535, p) * (1 - returnTravel);
     const hasOrbit = this.projectLayout.ids.length > 0;
     const stacked = this.mobile;
     const radiusPixels = stacked ? Math.min(this.width * .31, this.height * .145) : Math.min(this.width * .205, this.height * .25);
@@ -517,7 +724,7 @@ export class JourneyScene {
 
     const catalogBlend = hasOrbit
       ? smooth(this.projectLayout.projectsStageStart - .012, this.projectLayout.projectsStageStart, p) * (1 - returnTravel)
-      : solar;
+      : solarCamera;
     const orbitScale = lerp(1, .65, solar);
     const subjectWidth = stacked ? this.width * .55 : this.width * .5 - Math.min(24, this.width * .04) * 2;
     const sunDiameter = Math.max(1, Math.min(this.height * .33, subjectWidth));
@@ -548,19 +755,112 @@ export class JourneyScene {
     const catalogEye = catalogLook.clone().add(new THREE.Vector3(0, 0, catalogDistance));
 
     if (hasOrbit) {
-      this.camera.position.lerp(overviewEye, solar);
-      this.look.lerp(overviewLook, solar);
+      this.camera.position.lerp(overviewEye, solarCamera);
+      this.look.lerp(overviewLook, solarCamera);
       this.camera.position.lerp(catalogEye, catalogBlend);
       this.look.lerp(catalogLook, catalogBlend);
     } else {
-      this.camera.position.lerp(catalogEye, solar);
-      this.look.lerp(catalogLook, solar);
+      this.camera.position.lerp(catalogEye, solarCamera);
+      this.look.lerp(catalogLook, solarCamera);
+    }
+    if (!this.reducedMotion && p >= .48 && p < .565) {
+      // All choices begin at the About exit and rejoin the unmodified Projects pose.
+      const u = clamp((p - .48) / .085, 0, 1);
+      const withdrawal = smooth(.12, .34, u);
+      const convergence = smooth(.80, 1, u);
+      const initialEye = new THREE.Vector3(0, 45, 105);
+      const initialLook = new THREE.Vector3(-4, 0, 0);
+      const distance = initialEye.distanceTo(new THREE.Vector3(-18, 0, -8));
+      const span = 2 * distance * 3.8 * fovTangent * this.camera.aspect;
+      const scenicEye = initialEye.clone();
+      const scenicLook = initialLook.clone();
+      scenicEye.z += distance * 2.8 * withdrawal;
+      if (this.backgroundMode === 'deep-field') {
+        scenicEye.x += .18 * span * withdrawal;
+        scenicLook.x += .10 * span * withdrawal;
+      } else if (this.backgroundMode === 'signal-trail') {
+        const firstLeg = smooth(.12, .57, u);
+        const secondLeg = smooth(.57, .80, u);
+        const lateral = -.65 * firstLeg + .90 * secondLeg;
+        scenicEye.x += span * lateral;
+        scenicEye.y += distance * (.15 * firstLeg - .25 * secondLeg);
+        scenicLook.x += span * (lateral + .12 * (firstLeg - secondLeg));
+        scenicLook.y += distance * (.09 * firstLeg - .15 * secondLeg);
+      } else if (this.backgroundMode === 'celestial-atlas') {
+        const lift = smooth(.12, .34, u);
+        scenicEye.y += distance * .9 * lift;
+        scenicLook.y += distance * .48 * lift;
+        scenicEye.x += span * .10 * lift;
+        scenicLook.x += span * .30 * lift;
+      }
+      this.camera.position.lerp(scenicEye, 1 - convergence);
+      this.look.lerp(scenicLook, 1 - convergence);
     }
     this.catalogZoom = catalogBlend;
     this.catalogSunScaleX = catalogSunScaleX;
     this.catalogSunScaleZ = catalogSunScaleZ;
     this.orbitLabelOffset = Math.min(stacked ? 42 : 58, radiusPixels * .45);
     this.camera.lookAt(this.look);
+  }
+
+  updateBackgroundFields(progress) {
+    const active = !this.reducedMotion && progress >= .48 && progress < .565;
+    const u = clamp((progress - .48) / .085, 0, 1);
+    const withdrawal = smooth(.12, .34, u);
+    const fade = smooth(.08, .30, u) * (1 - smooth(.80, 1, u));
+    this.backgroundReveal = active ? fade : 0;
+    this.backgroundFields.forEach((group, id) => {
+      group.visible = active && id === this.backgroundMode && fade > .001;
+      if (!group.visible) return;
+      group.position.copy(this.camera.position);
+      group.quaternion.copy(this.camera.quaternion);
+      const tangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+      const {layers, clusters, foreground} = group.userData;
+      const approach = milestoneFrame(progress, this.milestoneCount).zoom;
+      layers.forEach(({points, depth, layerIndex}) => {
+        const speed = [1, .44, .13][layerIndex];
+        const width = depth * tangent * this.camera.aspect;
+        const height = depth * tangent;
+        let x = 0, y = 0, expansion = 1;
+        if (id === 'deep-field') {
+          expansion = 1 + withdrawal * [.46, .22, .06][layerIndex];
+          x = -.16 * withdrawal * speed;
+          y = .035 * withdrawal * speed;
+        } else if (id === 'signal-trail') {
+          const first = smooth(.12, .57, u);
+          const turn = smooth(.57, .80, u);
+          x = (.34 * first - .50 * turn) * speed;
+          y = (-.12 * first + .22 * turn) * speed;
+        } else {
+          x = -.035 * withdrawal * speed;
+          y = -.08 * withdrawal * speed;
+          expansion = 1 + .05 * withdrawal;
+        }
+        // Nearer field layers move farther during each approach.
+        const growth = .48 * approach * speed;
+        expansion += growth;
+        if (this.width > 700) x += .4 * growth;
+        else y -= .36 * growth;
+        points.position.set(x * width, y * height, -depth);
+        points.scale.set(width * expansion, height * expansion, 1);
+        points.material.opacity = fade * [.66, .47, .32][layerIndex];
+      });
+      clusters.forEach(({points, depth}, index) => {
+        const width = depth * tangent * this.camera.aspect;
+        const height = depth * tangent;
+        points.position.set(0, 0, -depth);
+        points.scale.set(width, height, 1);
+        const education = smooth(.30, .39, u) * (1 - smooth(.55, .61, u));
+        const experience = smooth(.55, .62, u) * (1 - smooth(.80, .96, u));
+        points.material.opacity = fade * (index ? experience : education) * .82;
+      });
+      if (foreground) {
+        const depth = 22;
+        foreground.position.set(0, 0, -depth);
+        foreground.scale.set(depth * tangent * this.camera.aspect, depth * tangent, 1);
+        foreground.material.opacity = fade * .35;
+      }
+    });
   }
 
   frame(now) {
@@ -587,28 +887,34 @@ export class JourneyScene {
     this.updateCamera(p, solarIntroEnd);
     const orbitMorph = smooth(.48, solarIntroEnd, p) * (1 - smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.earthArrival, p));
     const orbitScale = lerp(1, .65, orbitMorph);
+    const backgroundU = clamp((p - .48) / .085, 0, 1);
+    const stageRetreat = !this.reducedMotion && p >= .48 && p < .565
+      ? smooth(.12, .34, backgroundU) * (1 - smooth(.80, 1, backgroundU)) : 0;
+    const stageSolarScale = 1 - .73 * stageRetreat;
+    const effectiveOrbitScale = orbitScale * stageSolarScale;
     const stacked = this.mobile;
     const aspectScale = stacked ? 1 : .8 * this.width / this.height;
-    this.solar.scale.set(orbitScale * aspectScale, orbitScale, orbitScale);
+    this.solar.scale.set(effectiveOrbitScale * aspectScale, effectiveOrbitScale, effectiveOrbitScale);
     this.solar.rotation.x = orbitMorph * Math.PI / 2;
     this.solarSun.scale.set(
       lerp(1, this.catalogSunScaleX, this.catalogZoom),
       1,
       lerp(1, this.catalogSunScaleZ, this.catalogZoom),
     );
-    this.earth.group.position.sub(this.solar.position).multiplyScalar(orbitScale).applyAxisAngle(new THREE.Vector3(1, 0, 0), this.solar.rotation.x).add(this.solar.position);
-    this.earth.group.scale.multiplyScalar(orbitScale);
+    this.earth.group.position.sub(this.solar.position).multiplyScalar(effectiveOrbitScale).applyAxisAngle(new THREE.Vector3(1, 0, 0), this.solar.rotation.x).add(this.solar.position);
+    this.earth.group.scale.multiplyScalar(effectiveOrbitScale);
     this.updateStars(p, this.time);
-    this.earth.group.visible = p >= .155 && p < .94;
+    this.earth.group.visible = p >= .155 && p < .94 && stageRetreat < .999;
     this.earth.update(this.time, smooth(.25, .52, p), this.reducedMotion);
     const solarOpacityEnd = Math.min(.55, this.projectLayout.projectsStageStart);
-    const solarOpacity = smooth(.40, solarOpacityEnd, p) * (1 - smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.returnEnd, p));
+    const solarOpacity = (1 - stageRetreat) * smooth(.40, solarOpacityEnd, p) * (1 - smooth(this.projectLayout.catalogFadeEnd, this.projectLayout.returnEnd, p));
     this.solarOpacity = solarOpacity;
     this.solar.visible = solarOpacity > .001;
     this.solarMaterials.forEach(material => { material.opacity = material.userData.baseOpacity * solarOpacity; });
     this.planets.forEach(planet => { const angle = planet.angle + this.time * planet.speed; planet.mesh.position.set(Math.cos(angle) * planet.radius, 0, Math.sin(angle) * planet.radius); });
     const scroll = this.progress;
     const projectProgress = clamp((scroll - this.projectLayout.chapterStart) / (this.projectLayout.chapterEnd - this.projectLayout.chapterStart), 0, 1);
+    this.markerGroup.visible = scroll >= this.projectLayout.chapterStart;
     this.orbitProgress.geometry.setDrawRange(0, Math.floor(projectProgress * 256) * 6);
     const selectedIndex = projectAtProgress(this.projectLayout, scroll);
     if (this.activeProjectMarker) this.positionActiveMarker(this.projectFocus ?? selectedIndex);
@@ -634,6 +940,8 @@ export class JourneyScene {
     this.cloudMaterial.uniforms.uCover.value = this.cloudCover;
     this.cloudMaterial.uniforms.uTime.value = this.time;
     this.updateProjectFocus(now);
+    this.updateBackgroundFields(p);
+    this.updateMilestoneConstellation(p);
     this.renderer.render(this.scene, this.camera);
     this.container.dataset.world = p < .10 ? 'hello' : p < .22 ? 'descent' : p < .48 ? 'earth' : p < this.projectLayout.returnStart ? 'solar' : p < this.projectLayout.returnEnd ? 'return' : 'city';
     this.onProgress(this.progress);
@@ -652,6 +960,9 @@ export class JourneyScene {
       projectFocus: this.projectFocus,
       projectFocusId: this.projectLayout.ids[this.projectFocus] || null,
       projectCount: this.projectLayout.ids.length,
+      backgroundMode: this.backgroundMode,
+      backgroundReveal: this.backgroundReveal,
+      milestoneCount: this.milestoneCount,
       passiveMarkerCount: this.projectMarkers.length,
       activeMarkerCount: this.activeProjectMarker ? 1 : 0,
       focusAmount: this.focusAmount,

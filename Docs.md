@@ -142,7 +142,25 @@ from the prior app and has no effect on the production interface.
 | `src` | string | A local path within the project folder or a safe HTTP(S) URL. Embeds require HTTPS and an approved provider host. |
 | `caption` | string | Optional caption |
 | `alt` | string | Optional image alternative text |
-| `cardPreview` | boolean | Legacy hint retained by normalization but ignored by Journey V2; it does not choose a preview or enable playback. |
+| `cardPreview` | boolean | Set on a video to use it on the separate gallery preview card. The first valid marked video wins. |
+| `autoplay` | boolean | Set on the same video to start muted, looping playback when at least half of the preview is visible. Playback pauses offscreen. Visitors who prefer reduced motion can play it manually. |
+
+For example, add this entry to the project's `media` array and regenerate the
+manifest:
+
+```json
+{
+  "type": "video",
+  "src": "./preview.mp4",
+  "cardPreview": true,
+  "autoplay": true
+}
+```
+
+Use a video file in the project folder or a direct HTTP(S) video URL. The gallery
+uses the project thumbnail as the poster and falls back to it if the video
+fails. With autoplay disabled, the card shows a Play control. Journey V2
+continues to use its own project presentation.
 
 **Video and embed behavior.** Direct video files (`.mp4`, `.webm`, `.ogv`, `.ogg`, or `.mov`) render in native video controls with `preload="none"`; they do not autoplay. Journey V2 embeds only HTTPS URLs from these hosts: `youtube.com`, `www.youtube.com`, `youtube-nocookie.com`, `player.vimeo.com`, `itch.io`, and `html-classic.itch.zone`.
 

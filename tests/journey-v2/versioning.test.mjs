@@ -84,6 +84,7 @@ test('Journey V2 includes all required copied assets', () => {
 
 test('module imports and CSS URLs resolve within the Journey V2 production boundary', () => {
   const assetsRoot = path.join(projectRoot, 'assets/journey-v2');
+  const sharedDataRoot = path.join(projectRoot, 'assets/portfolio-data');
   const isWithin = (root, target) => {
     const relative = path.relative(root, target);
     return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
@@ -98,7 +99,7 @@ test('module imports and CSS URLs resolve within the Journey V2 production bound
       const value = match[1] || match[2];
       assert.ok(!value.startsWith('/') && !/^[a-z]+:/i.test(value), `${file} has a non-local import: ${value}`);
       const resolved = path.resolve(path.dirname(path.join(assetsRoot, file)), value);
-      assert.ok(isWithin(assetsRoot, resolved), `${file} import escapes Journey V2: ${value}`);
+      assert.ok(isWithin(assetsRoot, resolved) || isWithin(sharedDataRoot, resolved), `${file} import escapes Journey V2: ${value}`);
       assert.ok(existsSync(resolved), `${file} import does not resolve: ${value}`);
     }
   }
@@ -214,14 +215,14 @@ test('Docs matches Journey V2 project schema, video behavior, embed allowlist, a
 
   assert.match(schema, /\| `commits` \| string or finite number \| no \| One optional value shown in a single `Commits` metadata field; arrays are not accepted \|/);
   assert.match(schema, /`code` \| legacy field \| no \| Ignored and removed during normalization/);
-  assert.doesNotMatch(schema, /"code"\s*:|"commits"\s*:\s*\[|"cardPreview"\s*:/i);
+  assert.doesNotMatch(schema, /"code"\s*:|"commits"\s*:\s*\[/i);
   assert.match(schema, /Older arrays of\s+commit-log lines are ignored/);
   assert.doesNotMatch(schema, /\| `commits` \| (?:array|string\[\])/i);
   assert.doesNotMatch(schema, /\bcode\b[^\n]*(?:is displayed|is rendered|is shown|appears as a link)/i);
-  assert.match(media, /`cardPreview` \| boolean \| Legacy hint retained by normalization but ignored by Journey V2/i);
-  assert.doesNotMatch(media, /`cardPreview`[^\n]*autoplay|cardPreview\s*[:=]\s*true/i);
+  assert.match(media, /`cardPreview` \| boolean \| Set on a video to use it on the separate gallery preview card/i);
+  assert.match(media, /"cardPreview"\s*:\s*true\s*,\s*"autoplay"\s*:\s*true/i);
   assert.match(media, /native video controls with `preload="none"`; they do not autoplay/i);
-  assert.doesNotMatch(media, /always autoplays|autoplay params|card grid autoplay|card preview[^\n]*autoplay/i);
+  assert.doesNotMatch(media, /always autoplays|autoplay params/i);
   assert.match(media, /`"image"`, `"video"` or `"embed"`/);
   assert.match(media, /if neither resolves, a supported direct video can be used/i);
   assert.match(media, /If the chosen preview\s+image fails to load, it also displays `Preview unavailable`/);

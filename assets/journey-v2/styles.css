@@ -84,7 +84,6 @@
 .hello-footnote p{max-width:280px}.hello-line{max-width:570px;margin-left:auto;margin-right:auto}
 .about-copy .disciplines{max-width:100%;gap:20px;font-size:11px;flex-wrap:wrap}
 .disciplines li{min-width:110px;white-space:normal}.disciplines strong,.disciplines li>span{display:block}.disciplines strong{font-weight:500;margin-bottom:7px}
-.about-background{margin-top:20px;max-width:100%;font-size:12px}.about-background summary{min-height:44px;cursor:pointer;padding:10px 0}.about-background pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.8 Raleway,Arial,sans-serif}
 .contact-socials{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px}.contact-socials a{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}
 .about-panel h2,.contact-panel h2,.contact-email{overflow-wrap:anywhere}
 .footer-credit{font-size:11px;line-height:1.8;max-width:480px;margin-top:24px;color:var(--muted)}
@@ -154,6 +153,110 @@
   .orbit-control.is-list .orbit-stops{max-height:150px}
 }
 
+/* One semantic pair, placed into the scene's changing spatial composition. */
+.background-panel{min-width:0}
+.background-content{width:100%;max-width:1100px;min-width:0;margin-inline:auto}
+.background-panel h2{font:400 clamp(44px,5.2vw,76px)/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.06em;overflow-wrap:anywhere}
+.background-layout-picker{min-width:0;margin:20px 0 22px;padding:0;border:0}
+.background-layout-picker legend{font-size:10px;color:var(--muted);margin-bottom:7px}
+.background-layout-options{display:flex;flex-wrap:wrap;gap:7px}
+.background-layout-options label{position:relative;display:inline-flex;min-width:84px;min-height:44px;cursor:pointer}
+.background-layout-options input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.background-layout-options label span{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;padding:8px 15px;border:1px solid var(--line);font-size:10px;transition:background-color .15s,border-color .15s}
+.background-layout-options label:hover span{border-color:#bdf3f188}
+.background-layout-options label:focus-within{outline:2px solid #bdf3f1;outline-offset:3px}
+.background-layout-options input:checked+span{border-color:#dff4ed;background:#dff4ed;color:#081420}
+.background-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,54px);min-width:0}
+.background-record{position:relative;min-width:0;border-top:1px solid var(--line);padding:13px 0 0;background:linear-gradient(90deg,rgba(8,14,30,.58),rgba(8,14,30,.25) 78%,transparent)}
+.background-record h3{font:400 21px/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.025em;margin-bottom:9px}
+.background-record pre{display:block;max-width:100%;margin:0;overflow-x:auto;overscroll-behavior-x:contain;color:#d2e1df;font:500 11px/1.62 ui-monospace,'Cascadia Code',Consolas,monospace;white-space:pre;scrollbar-width:thin;scrollbar-color:#b7c9cd66 transparent}
+.has-journey .background-panel{top:20vh;bottom:11vh}
+.has-journey .background-content{position:relative;height:100%;max-width:1250px;padding:0 clamp(12px,2.4vw,30px);isolation:isolate}
+.has-journey .background-panel h2,.has-journey .background-layout-picker{position:absolute;z-index:2;margin:0}
+.has-journey .background-layout-picker legend{margin-bottom:7px}
+.has-journey .background-records{position:absolute;z-index:1;inset:0;display:block;pointer-events:none}
+.has-journey .background-record{position:absolute;max-width:none;padding:11px 12px 10px 0;border:0;border-left:1px solid rgba(189,243,241,.44);pointer-events:auto}
+.has-journey .background-record h3{font-size:20px;margin-bottom:7px}
+.has-journey .background-record pre{font-size:clamp(9px,.82vw,11px);line-height:1.56;text-shadow:0 1px 9px rgba(3,9,18,.9)}
+.has-journey .background-panel[data-layout=orbit] h2{left:55%;top:0;width:42%;font-size:clamp(38px,4.5vw,68px)}
+.has-journey .background-panel[data-layout=orbit] .background-layout-picker{left:55%;top:27%}
+.has-journey .background-panel[data-layout=orbit] .background-record{left:55%;width:43%;padding-left:18px;background:linear-gradient(90deg,rgba(8,14,30,.78),rgba(8,14,30,.38) 82%,transparent)}
+.has-journey .background-panel[data-layout=orbit] .background-record:after{content:'';position:absolute;right:100%;top:20px;width:clamp(34px,10vw,132px);height:1px;background:linear-gradient(90deg,transparent,rgba(189,243,241,.4))}
+.has-journey .background-panel[data-layout=orbit] .background-record:first-child{top:43%}
+.has-journey .background-panel[data-layout=orbit] .background-record:last-child{top:72%}
+.has-journey .background-panel[data-layout=flyby] h2{left:3%;top:0;width:51%;font-size:clamp(40px,4.8vw,72px)}
+.has-journey .background-panel[data-layout=flyby] .background-layout-picker{left:3%;top:27%}
+.has-journey .background-panel[data-layout=flyby] .background-record{width:46%;padding:12px 14px;border:0;border-top:1px solid rgba(189,243,241,.36);background:linear-gradient(100deg,rgba(8,14,30,.88),rgba(8,14,30,.55) 75%,transparent)}
+.has-journey .background-panel[data-layout=flyby] .background-record:first-child{left:1%;top:45%}
+.has-journey .background-panel[data-layout=flyby] .background-record:last-child{right:0;top:71%;width:43%}
+.has-journey .background-panel[data-layout=flyby] .background-record:first-child:after,.has-journey .background-panel[data-layout=flyby] .background-record:last-child:after{content:'';position:absolute;top:17px;width:clamp(40px,8vw,110px);height:1px;background:rgba(189,243,241,.44)}
+.has-journey .background-panel[data-layout=flyby] .background-record:first-child:after{left:100%;transform:rotate(24deg);transform-origin:left center}
+.has-journey .background-panel[data-layout=flyby] .background-record:last-child:after{right:100%;transform:rotate(-24deg);transform-origin:right center}
+.has-journey .background-panel[data-layout=star-chart] h2{left:0;right:0;top:0;text-align:center;font-size:clamp(38px,4.4vw,66px)}
+.has-journey .background-panel[data-layout=star-chart] .background-layout-picker{left:50%;top:22%;transform:translateX(-50%)}
+.has-journey .background-panel[data-layout=star-chart] .background-records{left:5%;right:5%;top:50%;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:clamp(24px,8vw,125px)}
+.has-journey .background-panel[data-layout=star-chart] .background-record{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;align-self:end;padding:13px 6px 0;border:0;border-top:1px solid rgba(189,243,241,.4);background:linear-gradient(180deg,rgba(8,14,30,.68),rgba(8,14,30,.22) 75%,transparent)}
+.has-journey .background-panel[data-layout=star-chart] .background-record:first-child:after,.has-journey .background-panel[data-layout=star-chart] .background-record:last-child:after{content:'';position:absolute;top:-53px;width:42%;height:52px;border-top:1px solid rgba(189,243,241,.36)}
+.has-journey .background-panel[data-layout=star-chart] .background-record:first-child:after{right:0;border-right:1px solid rgba(189,243,241,.36)}
+.has-journey .background-panel[data-layout=star-chart] .background-record:last-child:after{left:0;border-left:1px solid rgba(189,243,241,.36)}
+.is-reading .background-content,.is-fallback .background-content{height:auto;min-height:0;padding:0;background:none}
+.is-reading .background-records,.is-fallback .background-records{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,54px);pointer-events:auto}
+.is-reading .background-record,.is-fallback .background-record{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;padding:13px 0 0;border:0;border-top:1px solid var(--line);background:none}
+.is-reading .background-layout-picker,.is-fallback .background-layout-picker{display:none}
+@media(max-width:760px){
+  .background-panel h2{font-size:clamp(22px,6.5vw,42px);line-height:1;letter-spacing:-.065em;white-space:normal}
+  .background-layout-picker{margin:10px 0}
+  .background-layout-options{gap:5px}
+  .background-layout-options label{min-width:76px}
+  .background-layout-options label span{padding-inline:10px}
+  .background-records{grid-template-columns:minmax(0,1fr);gap:16px}
+  .background-record h3{font-size:19px}
+  .background-record pre{font-size:10px;line-height:1.5}
+  .is-reading .background-records,.is-fallback .background-records{grid-template-columns:minmax(0,1fr);gap:17px}
+  .has-journey #background{top:max(86px,15vh);bottom:64px;overflow:hidden}
+  .has-journey #background .background-content{height:auto;min-height:100%;padding:0 5px 10px}
+  .has-journey #background-heading{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;text-align:left;transform:none;font-size:clamp(22px,6.5vw,42px);white-space:normal}
+  .has-journey #background-layout{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:max-content;max-width:100%;margin:10px 0 12px}
+  .has-journey #background .background-records{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+  .has-journey #background .background-record,.has-journey #background .background-record:first-child,.has-journey #background .background-record:last-child{position:relative;inset:auto;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:100%;max-width:none;margin:0;padding:6px 0 0 12px;border:0;border-top:1px solid rgba(189,243,241,.28);background:linear-gradient(90deg,rgba(8,14,30,.74),rgba(8,14,30,.25) 78%,transparent)}
+  .has-journey #background .background-record h3{font-size:17px;margin-bottom:3px}
+  .has-journey #background .background-record pre{font-size:9px;line-height:1.34}
+  .has-journey #background .background-record:after{display:none}
+  .has-journey #background[data-layout=orbit] .background-record{border-left:1px solid rgba(189,243,241,.5)}
+  .has-journey #background[data-layout=flyby] .background-record:last-child{margin-left:14px;width:calc(100% - 14px)}
+  .has-journey #background[data-layout=star-chart] .background-record{padding-left:8px}
+}
+@media(max-width:390px){
+  .background-layout-options{gap:3px}
+  .background-layout-options label{min-width:72px}
+  .background-layout-options label span{padding-inline:8px;font-size:9px}
+  .has-journey .background-record pre{font-size:8.3px;line-height:1.28}
+}
+@media(max-height:500px){
+  .has-journey .background-panel{top:72px;bottom:60px}
+  .has-journey .background-panel h2{font-size:clamp(36px,9vh,54px)}
+  .has-journey .background-content{padding-top:8px;padding-bottom:8px}
+  .has-journey .background-panel[data-layout=orbit] h2{font-size:clamp(34px,8vh,52px)}
+  .has-journey .background-panel[data-layout=flyby] h2{font-size:clamp(34px,8vh,52px)}
+  .has-journey .background-panel[data-layout=star-chart] h2{font-size:clamp(34px,8vh,52px)}
+  .has-journey .background-panel[data-layout=orbit] .background-record:first-child{top:40%}
+  .has-journey .background-panel[data-layout=orbit] .background-record:last-child{top:69%}
+  .has-journey .background-panel[data-layout=flyby] .background-record:first-child{top:43%}
+  .has-journey .background-panel[data-layout=flyby] .background-record:last-child{top:68%}
+  .has-journey .background-panel[data-layout=star-chart] .background-records{top:48%}
+  .has-journey .background-record h3{font-size:17px;margin-bottom:4px}
+  .has-journey .background-record pre{font-size:8.5px;line-height:1.3}
+}
+@media(max-width:760px) and (max-height:500px){
+  .has-journey #background{top:72px;bottom:58px}
+  .has-journey #background .background-content{padding-top:0;padding-bottom:0}
+  .has-journey #background-heading{font-size:clamp(22px,6.5vw,34px)}
+  .has-journey #background-layout{margin:7px 0 8px}
+  .has-journey #background .background-records{gap:5px}
+  .has-journey #background .background-record h3{font-size:15px;margin-bottom:2px}
+  .has-journey #background .background-record pre{font-size:7.7px;line-height:1.2}
+}
+
 /* Scene copy follows the document's journey progress; no panel gets a vertical scrollbar. */
 .has-journey .scene-panel{overflow-x:hidden;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:auto}
 .has-journey .hello-panel{overflow:hidden}
@@ -207,3 +310,151 @@ body.preflight-pending #journey-startup-gate{visibility:visible}
 .has-journey.is-return-city-ink .scroll-cue:focus-visible{outline-color:#183229}
 .has-journey.is-return-city-ink .page-progress{background:#42625322}
 .has-journey.is-return-city-ink .page-progress>span{background:#456f60}
+
+/* Keep the three compositions distinct while tightening the shorter desktop stage. */
+@media(min-width:761px) and (max-width:1100px){
+  .has-journey #background{top:16vh;bottom:9vh}
+  .has-journey #background .background-record pre{font-size:clamp(8px,.85vw,9.5px);line-height:1.3}
+  .has-journey #background[data-layout=orbit] #background-heading{left:3%;top:0;width:46%;text-align:left;font-size:clamp(38px,5vw,52px)}
+  .has-journey #background[data-layout=orbit] #background-layout{left:3%;top:29%;transform:none}
+  .has-journey #background[data-layout=orbit] .background-records{left:53%;right:0;top:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .has-journey #background[data-layout=orbit] .background-record,.has-journey #background[data-layout=orbit] .background-record:first-child,.has-journey #background[data-layout=orbit] .background-record:last-child{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-width:none;align-self:center;padding:9px 8px 6px 15px;border:0;border-left:1px solid rgba(189,243,241,.44);border-top:1px solid rgba(189,243,241,.22)}
+  .has-journey #background[data-layout=flyby] #background-heading{left:3%;top:0;width:51%;text-align:left;font-size:clamp(38px,5vw,56px)}
+  .has-journey #background[data-layout=flyby] #background-layout{left:3%;top:27%;transform:none}
+  .has-journey #background[data-layout=flyby] .background-record:first-child{left:1%;right:auto;top:43%;bottom:auto;width:46%;padding:9px 10px}
+  .has-journey #background[data-layout=flyby] .background-record:last-child{left:auto;right:0;top:63%;bottom:auto;width:43%;padding:9px 10px}
+  .has-journey #background[data-layout=star-chart] #background-heading{left:0;right:0;top:0;width:auto;text-align:center;font-size:clamp(38px,4.7vw,54px)}
+  .has-journey #background[data-layout=star-chart] #background-layout{left:50%;top:20%;transform:translateX(-50%)}
+  .has-journey #background[data-layout=star-chart] .background-records{left:5%;right:5%;top:48%;bottom:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,6vw,72px)}
+}
+@media(max-height:500px) and (min-width:761px){
+  .has-journey #background{top:58px;bottom:50px}
+  .has-journey #background .background-record h3{font-size:16px;margin-bottom:3px}
+  .has-journey #background .background-record pre{font-size:7.6px;line-height:1.16}
+  .has-journey #background[data-layout=orbit] #background-layout{top:25%}
+  .has-journey #background[data-layout=orbit] .background-records{gap:3px}
+  .has-journey #background[data-layout=flyby] #background-layout{top:24%}
+  .has-journey #background[data-layout=flyby] .background-record:first-child{top:42%}
+  .has-journey #background[data-layout=flyby] .background-record:last-child{top:70%}
+  .has-journey #background[data-layout=star-chart] #background-layout{top:19%}
+  .has-journey #background[data-layout=star-chart] .background-records{top:45%}
+}
+@media(min-width:1101px) and (min-height:501px) and (max-height:740px){
+  .has-journey #background{top:max(72px,14vh);bottom:52px}
+  .has-journey #background h2{font-size:clamp(32px,7vh,50px)}
+  .has-journey #background #background-layout{top:19%}
+  .has-journey #background .background-record{padding:7px 10px 6px 12px}
+  .has-journey #background .background-record h3{font-size:16px;margin-bottom:3px}
+  .has-journey #background .background-record pre{font-size:clamp(7.3px,.62vw,8.2px);line-height:1.18}
+  .has-journey #background[data-layout=orbit] .background-record:first-child,
+  .has-journey #background[data-layout=flyby] .background-record:first-child{top:37%}
+  .has-journey #background[data-layout=orbit] .background-record:last-child,
+  .has-journey #background[data-layout=flyby] .background-record:last-child{top:66%}
+  .has-journey #background[data-layout=star-chart] .background-records{top:43%}
+}
+
+/* The background is one scroll chapter with two independent reading beats. */
+#background .background-record pre{font-size:14px;line-height:1.6;color:#e7f1ee}
+#background .background-record h3{font:400 clamp(32px,3.2vw,44px)/1.14 Georgia,'Times New Roman',serif;letter-spacing:-.04em;margin-bottom:14px}
+#background .background-record{border:0;background:rgba(8,14,30,.94)}
+.has-journey #background{inset:0;overflow:hidden}
+.has-journey #background .background-content{width:100%;max-width:none;height:100%;padding:0;isolation:isolate}
+.has-journey #background-heading{position:absolute;z-index:2;left:var(--gutter);top:max(140px,18svh);width:min(44vw,600px);font:400 clamp(32px,3.2vw,44px)/1.14 Georgia,'Times New Roman',serif;letter-spacing:-.04em;transition:none}
+.has-journey #background[data-beat=education] #background-heading,
+.has-journey #background[data-beat=experience] #background-heading,
+.has-journey #background[data-beat=convergence] #background-heading{opacity:0;visibility:hidden}
+.has-journey #background-layout{position:absolute;z-index:4;left:auto;right:var(--gutter);top:105px;bottom:auto;transform:none;width:auto;max-width:calc(100vw - 2 * var(--gutter));margin:0}
+.has-journey #background[data-beat=convergence] #background-layout{opacity:0;visibility:hidden;pointer-events:none}
+.has-journey #background-layout legend{font-size:10px;letter-spacing:.04em;color:#d4e6e3}
+.has-journey #background-layout .background-layout-options{display:flex;flex-wrap:nowrap;gap:4px}
+.has-journey #background-layout .background-layout-options label{min-width:0;min-height:44px}
+.has-journey #background-layout .background-layout-options label span{min-height:44px;padding:9px 13px;border-color:transparent;background:rgba(8,14,30,.68);color:#cadbd9;font-size:11px;white-space:nowrap}
+.has-journey #background-layout .background-layout-options input:checked+span{background:rgba(189,243,241,.16);color:#eff4ed;border-color:rgba(189,243,241,.6)}
+.has-journey #background .background-records{position:absolute;z-index:3;inset:max(190px,22svh) var(--gutter) 72px;display:block;overflow:hidden;pointer-events:none}
+.has-journey #background .background-record,
+.has-journey #background .background-record:first-child,
+.has-journey #background .background-record:last-child{position:absolute;top:0;bottom:auto;left:0;right:auto;width:min(45vw,620px);max-width:none;min-width:0;margin:0;padding:12px 18px 18px;border:0;background:rgba(8,14,30,.9);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(var(--record-shift,0px));transition:none}
+.has-journey #background .background-record.is-current,
+.has-journey #background .background-record.is-current:first-child,
+.has-journey #background .background-record.is-current:last-child{opacity:1;visibility:visible;pointer-events:auto}
+.has-journey #background .background-record:after{display:none!important}
+.has-journey #background[data-layout=deep-field] .background-record:nth-child(2),
+.has-journey #background[data-layout=signal-trail] .background-record:nth-child(2),
+.has-journey #background[data-layout=celestial-atlas] .background-record:first-child{left:auto;right:0}
+.has-journey #background .background-record h3{font:400 clamp(32px,3.2vw,44px)/1.14 Georgia,'Times New Roman',serif;margin-bottom:14px}
+.has-journey #background .background-record pre{max-width:100%;font-size:14px;line-height:1.6;color:#eff4ed;text-shadow:none;overflow-x:auto;overflow-y:hidden;white-space:pre}
+.has-journey #background .background-record pre:focus-visible{outline-offset:-2px}
+.is-reading #background .background-record,.is-fallback #background .background-record{background:rgba(8,14,30,.94);border:0;padding:12px 0}
+.is-reading #background .background-record pre,.is-fallback #background .background-record pre{font-size:14px;line-height:1.6}
+@media(max-width:760px){
+  .has-journey #background{inset:0;overflow:hidden}
+  .has-journey #background .background-content{height:100%;min-height:0;padding:0}
+  .has-journey #background-heading{left:max(20px,var(--gutter),env(safe-area-inset-left));right:max(20px,var(--gutter),env(safe-area-inset-right));top:33svh;width:auto;font-size:32px}
+  .has-journey #background-layout{left:max(20px,var(--gutter),env(safe-area-inset-left));right:max(20px,var(--gutter),env(safe-area-inset-right));top:80px;width:auto;max-width:none;margin:0}
+  .has-journey #background-layout .background-layout-options{overflow-x:auto;max-width:100%;scrollbar-width:thin;padding:2px 2px 5px;scroll-padding:4px}
+  .has-journey #background-layout .background-layout-options label{flex:none}
+  .has-journey #background .background-records{position:absolute;inset:39svh max(20px,var(--gutter),env(safe-area-inset-right)) 64px max(20px,var(--gutter),env(safe-area-inset-left));display:block;overflow:hidden}
+  .has-journey #background .background-record,
+  .has-journey #background .background-record:first-child,
+  .has-journey #background .background-record:last-child{position:absolute;inset:0 auto auto 0;width:100%;max-width:none;margin:0;padding:12px 14px 18px;border:0;background:rgba(8,14,30,.96);transform:translateY(var(--record-shift,0px))}
+  .has-journey #background .background-record h3{font-size:30px;margin-bottom:12px}
+  .has-journey #background .background-record pre{font-size:14px;line-height:1.6}
+  .has-journey #background .background-record:after{display:none!important}
+}
+@media(max-width:760px) and (max-height:500px){
+  .has-journey #background-layout{top:64px}
+  .has-journey #background .background-records{top:34svh;bottom:48px}
+  .has-journey #background .background-record h3{font-size:28px}
+  .has-journey #background .background-record pre{font-size:14px;line-height:1.55}
+}
+@media(max-width:390px){.main-nav{gap:8px;font-size:9px}}
+
+/* The camera settles on a star at 30% / 50% of the viewport. */
+.star-caption{display:none}
+.has-journey #background .background-records{inset:0;overflow:visible}
+.has-journey #background[data-layout] .background-records .background-record{
+  inset:50% auto auto 38%;width:min(49vw,740px);padding:0;margin:0;
+  transform:translateY(-50%);opacity:var(--star-reveal,0);
+  background:none;border:0;box-shadow:none;pointer-events:none;
+  text-align:left;text-shadow:0 2px 12px #050711,0 0 30px #050711;
+}
+.has-journey #background .background-record pre{display:none}
+.has-journey #background .star-caption{display:block}
+.has-journey #background .background-record h3,.has-journey #background .star-date{
+  display:inline;font-weight:500;font-family:inherit;font-size:12px;line-height:1.5;
+  text-transform:uppercase;letter-spacing:.14em;color:#ade3df;
+}
+.has-journey #background .background-record h3{position:absolute;top:0;left:0;font-family:Arial,sans-serif}
+.has-journey #background .star-date{display:block;padding-left:118px;letter-spacing:.09em;color:#e4dfce;white-space:pre}
+.has-journey #background .star-caption h4{
+  font:400 clamp(36px,min(5vw,8vh),78px)/1.03 Georgia,serif;letter-spacing:-.05em;
+  color:#fffdf4;margin:.28em 0;text-wrap:balance;overflow-wrap:anywhere;
+}
+.has-journey #background .star-caption p{font-size:clamp(16px,1.35vw,23px);line-height:1.45;color:#d3e2e5;margin:0}
+.has-journey #background .star-caption:before{
+  content:'';position:absolute;right:calc(100% + 1vw);top:50%;width:5vw;height:1px;
+  background:linear-gradient(90deg,#dcffffba,#dcffff40);
+}
+@media(max-width:700px){
+  .has-journey #background[data-layout] .background-records .background-record{
+    inset:40% 7% auto;width:auto;transform:none;text-align:center;
+  }
+  .has-journey #background .background-record h3{position:static;margin:0 12px 0 0}
+  .has-journey #background .star-caption{display:contents}
+  .has-journey #background .star-date{display:inline;padding:0;white-space:normal}
+  .has-journey #background .background-record h3,.has-journey #background .star-date{font-size:10px}
+  .has-journey #background .star-caption:before{inset:auto auto calc(100% + 1vh) 50%;width:1px;height:4vh;background:#dcffff70}
+  .has-journey #background .star-caption h4{font-size:clamp(28px,9vw,48px)}
+}
+@media(max-height:540px){
+  .has-journey #background #background-layout{top:48px}
+  .has-journey #background #background-layout legend{display:none}
+  .has-journey #background .star-caption h4{font-size:clamp(22px,6vh,32px)}
+  .has-journey #background .star-caption p{font-size:14px}
+}
+.has-journey #background{padding:0}
+@media(max-height:540px){
+  .has-journey #background{top:0!important;bottom:0!important}
+  .has-journey #background #background-layout{top:68px}
+  .has-journey #background-heading{top:34vh}
+}

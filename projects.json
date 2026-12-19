@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-17T18:30:38.352Z",
+  "generated": "2026-12-19T03:08:50.728Z",
   "projects": [
     {
       "id": "Driftwake",
@@ -33,6 +33,13 @@
           "type": "image",
           "src": "./screenshot1.png",
           "caption": "Open water, storm rolling in"
+        },
+        {
+          "type": "video",
+          "src": "./preview.webm",
+          "caption": "Sample sailing animation",
+          "cardPreview": true,
+          "autoplay": true
         }
       ],
       "links": {

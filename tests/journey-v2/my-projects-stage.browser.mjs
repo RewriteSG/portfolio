@@ -466,14 +466,14 @@ try {
     const zeroOrbitStage = await readStageState(page);
     const zeroOrbitSpans = await readCameraScrollSpans(page);
     assert.equal(zeroOrbitStage.catalogCameraStart, .48, 'zero-orbit camera handoff starts at .48');
-    assert.ok(Math.abs(zeroOrbitStage.progress - .535) < .0001, `zero-orbit catalog starts at .535, received ${zeroOrbitStage.progress}`);
+    assert.ok(Math.abs(zeroOrbitStage.progress - .565) < .0001, `zero-orbit catalog starts at .565, received ${zeroOrbitStage.progress}`);
     assert.ok(zeroOrbitSpans.catalog >= 1.5 * zeroOrbitSpans.height - 1e-7,
       `zero-orbit catalog handoff retains its 1.5× floor: ${JSON.stringify(zeroOrbitSpans)}`);
     assert.ok(zeroOrbitSpans.return >= 9 * zeroOrbitSpans.height - 1e-7,
       `zero-orbit return has the 9× floor: ${JSON.stringify(zeroOrbitSpans)}`);
     assert.ok(await page.evaluate(() => Boolean(document.querySelector('#project-mount').compareDocumentPosition(document.querySelector('#projects')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the orbit mount precedes the catalog stage in DOM order');
     assert.deepEqual(errors, []);
-    console.log('PASS empty catalog starts at .535 after solar intro and hides pagination');
+    console.log('PASS empty catalog starts at .565 after solar intro and hides pagination');
     await page.close();
   }
 
@@ -487,10 +487,10 @@ try {
     assert.equal(await page.locator('#project-catalog-previous').getAttribute('aria-disabled'), null);
     assert.deepEqual(await projectIds(page), ['Catalog_0']);
     assert.equal(await page.locator('#orbit-stops .orbit-stop').count(), 0, 'catalog page count is independent of orbitCount');
-    const stageEntry = await setStageProgress(page, .535);
-    const stageEntryBounds = await projectedSunBounds(page, .535);
+    const stageEntry = await setStageProgress(page, .565);
+    const stageEntryBounds = await projectedSunBounds(page, .565);
     const stageMiddle = await setStageProgress(page, .72);
-    assert.ok(Math.abs(stageEntry.progress - .535) < .0001, 'zero-orbit catalog follows the solar intro');
+    assert.ok(Math.abs(stageEntry.progress - .565) < .0001, 'zero-orbit catalog follows the solar intro');
     assert.deepEqual(stageEntry.returnPhases, {
       returnStart:.90, catalogFadeEnd:.91, earthArrival:.922,
       cloudRevealStart:.922, cloudRevealEnd:.926,
@@ -533,15 +533,15 @@ try {
         const panel = document.querySelector('#projects');
         return {opacity:Number(getComputedStyle(panel).opacity),inert:panel.inert,ariaHidden:panel.getAttribute('aria-hidden')};
       };
-      scene.onProgress(.534975);
+      scene.onProgress(.564975);
       const before = read();
-      scene.onProgress(.534989);
+      scene.onProgress(.564989);
       return {before,after:read()};
     });
     assert.equal(zeroOrbitBoundary.before.opacity, 0, 'the zero-orbit catalog stays hidden just before stage entry');
     assert.equal(zeroOrbitBoundary.after.opacity, 1, 'a tiny progress step across the zero-orbit boundary reveals the catalog');
     assert.equal(zeroOrbitBoundary.after.inert, false);
-    await setStageProgress(page, .535);
+    await setStageProgress(page, .565);
     assert.equal(await page.locator('#project-catalog-grid img').getAttribute('alt'), 'Catalog Project 0 project preview');
 
     const zeroReturnStart = await setStageProgress(page, .90);
@@ -964,7 +964,7 @@ try {
       scrollWidth:document.documentElement.scrollWidth,
       innerWidth,
     }));
-    const sun = await projectedSunBounds(page, .535);
+    const sun = await projectedSunBounds(page, .565);
     const catalogBox = await page.locator('.project-index').boundingBox();
     const stacked = viewport.width <= 760;
     const subjectWidth = stacked ? viewport.width*.55 : viewport.width*.50-Math.min(24,viewport.width*.04)*2;
@@ -1243,7 +1243,7 @@ try {
       const reverseBeforeCloud = await setRootScrollProgress(page, .926, 'floor');
       assert.equal(reverseBeforeCloud.returnInk, false,
         `390x844 reverse scrub restores light ink below .926: ${JSON.stringify(reverseBeforeCloud)}`);
-      await setRootScrollProgress(page, .535, 'ceil');
+      await setRootScrollProgress(page, .565, 'ceil');
     }
     for (const progress of [.938, .928, .926, .924]) {
       await setStageProgress(page, progress);
@@ -1251,7 +1251,7 @@ try {
       assert.deepEqual(reverse, contrastForward.get(progress),
         `${viewport.width}x${viewport.height} reverse scrub restores the same contrast state at ${progress}`);
     }
-    await setStageProgress(page, .535);
+    await setStageProgress(page, .565);
     if (viewport.width === 667) {
       const asyncFocusAndCheck = async (locator, label) => {
         await locator.focus();

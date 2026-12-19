@@ -16,7 +16,7 @@ for (const count of [0, 1, 3, 8, 64]) {
     assert.equal(layout.stops.length, count);
     assert.equal(layout.chapterStart, .565);
     assert.equal(layout.chapterEnd, .83);
-    assert.equal(layout.projectsStageStart, count ? .83 : .535);
+    assert.equal(layout.projectsStageStart, count ? .83 : .565);
     assert.equal(layout.catalogCameraStart, count ? .818 : .48);
     assert.equal(layout.projectsStageEnd, .90);
     assert.equal(layout.returnStart, .90);
@@ -84,7 +84,7 @@ for (const count of [0, 1, 3]) {
       const span = (start, end) => scrollAtProgress(metrics, end) - scrollAtProgress(metrics, start);
 
       assert.equal(layout.catalogCameraStart, count ? .818 : .48);
-      assert.equal(layout.projectsStageStart, count ? .83 : .535);
+      assert.equal(layout.projectsStageStart, count ? .83 : .565);
       assert.equal(layout.cloudRevealStart, .922);
       assert.equal(layout.cloudRevealEnd, .926);
       assert.equal(layout.cloudRevealStart, layout.earthArrival);
@@ -165,9 +165,9 @@ test('return camera top-up composes below- and above-floor content by max, not a
 
 test('scene scroll ranges leave fade room and add root-scroll distance for overflowing copy', () => {
   const aboutRange = sceneScrollRange(.22, .48, .025);
-  const indexRange = sceneScrollRange(.535, .565, .012);
+  const introRange = sceneScrollRange(.535, .565, .012);
   assert.ok(Math.abs(aboutRange.start - .245) < 1e-12 && Math.abs(aboutRange.end - .455) < 1e-12);
-  assert.ok(Math.abs(indexRange.start - .5425) < 1e-12 && Math.abs(indexRange.end - .5575) < 1e-12);
+  assert.ok(Math.abs(introRange.start - .5425) < 1e-12 && Math.abs(introRange.end - .5575) < 1e-12);
 
   const layout = buildProjectLayout([]);
   const base = buildScrollMetrics(layout, 900);

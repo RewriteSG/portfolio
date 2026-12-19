@@ -40,7 +40,7 @@ export function buildProjectLayout(projectIds = []) {
     chapterStart:START,
     chapterEnd:END,
     catalogCameraStart:count ? .818 : .48,
-    projectsStageStart:count ? END : .535,
+    projectsStageStart:count ? END : START,
     projectsStageEnd:RETURN_START,
     returnStart:RETURN_START,
     catalogFadeEnd:CATALOG_FADE_END,
@@ -123,6 +123,7 @@ export function buildScrollMetrics(layout, viewportHeight, panelMetrics = []) {
   const catalogCameraFloor = 1.5 * height;
   const returnCameraFloor = 9 * height;
   const intervals = [
+    {start:.48, end:.565, floor:5.5 * height},
     {start:layout?.catalogCameraStart, end:layout?.projectsStageStart, floor:catalogCameraFloor},
     {start:layout?.returnStart, end:layout?.returnEnd, floor:returnCameraFloor},
   ];
