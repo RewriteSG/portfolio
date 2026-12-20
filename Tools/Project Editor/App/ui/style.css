@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;background:#191a1c;color:#eee;font:13px "Segoe UI",sans-serif;color-scheme:dark;display:grid;height:100vh;grid-template:44px 1fr 26px / clamp(186px,16vw,260px) 1fr clamp(340px,26vw,440px);gap:1px}
+header,footer,.actions,.row,h3,.entry{display:flex;align-items:center;gap:5px}
+header,footer{grid-column:1/-1;background:#303134;padding:0 12px;gap:8px}
+header strong{font-size:16px;margin-right:14px}
+#status,#info{flex:1}footer,small{color:#bdc3ce;font-size:12px}
+button,input,textarea,select{font:inherit;border:1px solid #171819;border-radius:3px;background:#191a1c;color:inherit;min-width:0;padding:4px 6px;accent-color:#649ee0}
+button{background:#414348;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){background:#53565c}
+button:disabled{opacity:.45;cursor:default}
+#save,.selected{background:#356ba3}
+:focus-visible{outline:2px solid #79baff;outline-offset:1px}
+nav,aside{min-height:0;overflow:auto;background:#292a2d;scrollbar-width:thin}
+nav{padding-bottom:16px}
+h2,h3{font-size:13px;margin:0;padding:7px 10px;background:#36383c;border-bottom:1px solid #171819;overflow-wrap:anywhere}
+aside h2{position:sticky;top:0;z-index:2}
+h3{margin:12px -10px 6px;justify-content:space-between}
+nav>button,.entry button{display:block;text-align:left;overflow:hidden;text-overflow:ellipsis;border:0;background:none;border-radius:0;padding:6px}
+nav>button{width:100%;padding-left:22px}
+.entry{padding:0 5px;gap:0}
+.entry button:first-child{flex:1}
+nav>button.selected,.entry.selected{background:#356ba3}
+nav>.actions{padding:8px}
+main{position:relative;overflow:hidden;background:#151618}
+iframe{border:0;position:absolute;left:50%;top:50%;background:#060810;transform-origin:center}
+section{padding:10px 10px 30px;overflow-wrap:anywhere}
+.actions{flex-wrap:wrap;margin:6px 0}
+.row{margin:5px 0;min-height:26px}
+.row label{width:36%;overflow-wrap:anywhere}
+.row input:not([type=checkbox],[type=color]),.row textarea,.row select{flex:1;width:0}
+.row input[type=color]{padding:1px;width:32px;height:26px}
+.row button,h3 button{padding:2px 5px}
+textarea{resize:vertical}
+section img,section video{width:100%;max-height:340px;object-fit:contain;background:#191a1c}
+small{display:block;margin:6px 0}
+body.drag main:after{content:"Drop to import assets";position:absolute;inset:8px;display:grid;place-items:center;background:#163353de;border:2px dashed #86bdff;font-size:22px}
+body.drag iframe{pointer-events:none}

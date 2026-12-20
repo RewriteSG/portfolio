@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 800 500">
+  <!-- Flight feathers, split along their shafts -->
+  <g stroke="#d6ffff" stroke-opacity=".45" stroke-width=".65" stroke-linejoin="round">
+    <path fill="#bcfff8" d="M248 227 463 163 719 39Z"/>
+    <path fill="#55fbe9" d="M248 227 719 39 519 183Z"/>
+    <path fill="#14bfc9" d="M248 227 519 183 424 235Z"/>
+    <path fill="#77fff7" d="M519 183 719 39 597 151Z"/>
+    <path fill="#2098cb" d="M519 183 597 151 424 235Z"/>
+    <path fill="#7dfcff" d="M429 241 664 143 532 224Z"/>
+    <path fill="#29c5ff" d="M429 241 532 224 376 298Z"/>
+    <path fill="#448dff" d="M532 224 664 143 554 237Z"/>
+    <path fill="#2562db" d="M376 298 532 224 554 237Z"/>
+    <path fill="#75bcff" d="M379 305 593 231 472 294Z"/>
+    <path fill="#3377ff" d="M379 305 472 294 318 353Z"/>
+    <path fill="#344dd4" d="M318 353 472 294 487 309Z"/>
+    <path fill="#5485ff" d="M487 309 472 294 593 231Z"/>
+    <path fill="#9193ff" d="M319 360 499 312 390 363Z"/>
+    <path fill="#5947ed" d="M319 360 390 363 270 401Z"/>
+    <path fill="#9064ff" d="M270 401 405 366 315 410Z"/>
+    <path fill="#5b30bd" d="M270 401 315 410 207 437Z"/>
+    <!-- Folded shoulder -->
+    <path fill="#9ffff8" d="M141 312 244 226 350 212Z"/>
+    <path fill="#52e5ff" d="M141 312 350 212 262 286Z"/>
+    <path fill="#188fdb" d="M262 286 350 212 418 237Z"/>
+    <path fill="#42caff" d="M262 286 418 237 362 295Z"/>
+    <path fill="#1466d1" d="M262 286 362 295 244 352Z"/>
+    <path fill="#2b93ff" d="M141 312 262 286 244 352Z"/>
+    <path fill="#1645af" d="M244 352 362 295 306 348Z"/>
+    <path fill="#627cff" d="M141 312 244 352 179 377Z"/>
+    <path fill="#3448dd" d="M179 377 244 352 200 429Z"/>
+    <path fill="#785fff" d="M200 429 244 352 306 348Z"/>
+    <path fill="#382c9a" d="M200 429 306 348 260 396Z"/>
+    <path fill="#8e8fff" d="M131 319 169 379 107 403Z"/>
+    <path fill="#5638c7" d="M107 403 169 379 70 452Z"/>
+    <path fill="#c6b7ff" d="M129 403 177 384 190 425Z"/>
+    <path fill="#8656f1" d="M129 403 190 425 102 446Z"/>
+    <!-- Disintegrating facets -->
+    <path fill="#56ffec" d="M197 245 222 214 261 206Z M405 163 471 130 449 151Z M558 94 593 70 582 88Z"/>
+    <path fill="#549cff" d="M103 345 66 376 111 318Z M137 279 174 256 161 275Z M590 273 619 244 610 266Z"/>
+    <path fill="#c496ff" d="M139 447 179 437 151 457Z M61 412 86 392 72 416Z M365 410 381 396 378 405Z"/>
+    <path fill="#4efaff" d="M498 114 509 104 505 115Z M164 225 172 210 175 220Z M707 112 737 83 720 107Z"/>
+  </g>
+</svg>

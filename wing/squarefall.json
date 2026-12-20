@@ -1,0 +1,68 @@
+{
+  "name": "Squarefall",
+  "genre": "Arena shooter",
+  "summary": "Survive waves of shards in a shrinking arena.",
+  "placeholder": true,
+  "role": "Solo developer · Unity / C#",
+  "built": "A wave director schedules enemy formations. A shared pool recycles projectiles, and hit events drive the flash and knockback.",
+  "media": {
+    "demo": "squarefall",
+    "src": "",
+    "poster": ""
+  },
+  "links": {
+    "Play": "",
+    "Wishlist": ""
+  },
+  "palette": [
+    "#65ffeb",
+    "#206f89",
+    "#f1fcff"
+  ],
+  "emblem": {
+    "bloom": 1,
+    "svg": "",
+    "shapes": [
+      {
+        "type": "triangle",
+        "points": [50,5,47,44,11,28],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [50,5,83,25,47,44],
+        "color": 2
+      },
+      {
+        "type": "triangle",
+        "points": [11,28,47,44,13,67],
+        "color": 1
+      },
+      {
+        "type": "triangle",
+        "points": [54,49,87,30,87,68],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [54,49,87,68,53,92],
+        "color": 1
+      },
+      {
+        "type": "triangle",
+        "points": [13,73,46,50,46,92],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [89,17,96,20,88,24],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [3,62,9,65,4,70],
+        "color": 2
+      }
+    ]
+  }
+}

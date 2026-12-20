@@ -1,0 +1,48 @@
+{
+  "projects": [
+    "squarefall.json",
+    "ascension.json",
+    "overdrive.json"
+  ],
+  "featured": ["squarefall.json", "ascension.json", "overdrive.json"],
+  "animation": {
+    "floatPeriodMs": 9425,
+    "transitionMs": 420,
+    "typingMs": 38,
+    "enabled": true
+  },
+  "smoke": {
+    "enabled": true,
+    "lifetimeMs": 2350,
+    "radius": 38,
+    "opacity": 0.24
+  },
+  "visuals": {
+    "mode": "Normal",
+    "bloom": 1,
+    "voxelSize": 36,
+    "posterLevels": 4
+  },
+  "audio": {
+    "enabled": true,
+    "volume": 0.04,
+    "frequency": 440
+  },
+  "profile": {
+    "bio": "I’m Hazwan, a solo game developer. I like taking a game apart into small systems I can test and reuse. In Unity, I pair that C# work with geometric art and shaders to make every hit, jump and turn read clearly.",
+    "facts": {
+      "Name": "Muhammad Hazwan Bin Ismail",
+      "Role": "Solo game developer",
+      "Engine": "Unity",
+      "Language": "C#",
+      "Focus": "Modular gameplay systems"
+    }
+  },
+  "contacts": {
+    "Email": "",
+    "GitHub": "https://github.com/RewriteSG",
+    "itch.io": "",
+    "Steam": "",
+    "LinkedIn": ""
+  }
+}

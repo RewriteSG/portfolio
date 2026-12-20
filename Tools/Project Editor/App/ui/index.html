@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://preview.invalid; img-src https://preview.invalid; media-src https://preview.invalid; object-src 'none'">
+<title>Project Editor</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><strong>Wing-2</strong><button id="save">Save</button><button id="discard">Discard</button>
+<button id="undo">↶ Undo</button><button id="redo">↷ Redo</button>
+<button id="reload" title="Replace draft with current files">Reload disk</button>
+<span id="status" role="status">Opening…</span>
+<label><input id="select" type="checkbox"> Pick element</label>
+<select id="viewport" aria-label="Viewport"><option>Desktop</option><option>Tablet</option><option>Mobile</option></select></header>
+<nav></nav><main><iframe sandbox="allow-scripts allow-same-origin" title="Draft portfolio"></iframe></main>
+<aside><h2>Inspector</h2><section></section></aside>
+<footer><span id="info"></span><span id="scale"></span></footer>
+<script src="projects.js"></script><script src="workspace.js"></script></body></html>

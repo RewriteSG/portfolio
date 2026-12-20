@@ -1,0 +1,59 @@
+{
+  "name": "Ascension",
+  "systems": ["Movement states", "Input buffering"],
+  "genre": "Action platformer",
+  "summary": "Chain air dashes between floating ruins.",
+  "placeholder": true,
+  "role": "Solo developer · Unity / C#",
+  "built": "A movement state machine handles jumps, wall slides and air dashes. Buffered inputs give players a little extra time to land the next jump.",
+  "media": {
+    "demo": "ascension",
+    "src": "",
+    "poster": ""
+  },
+  "links": {
+    "Play": "",
+    "Wishlist": ""
+  },
+  "palette": [
+    "#c398ff",
+    "#5833be",
+    "#f1fcff"
+  ],
+  "emblem": {
+    "bloom": 1,
+    "svg": "",
+    "shapes": [
+      {
+        "type": "triangle",
+        "points": [5,76,28,45,96,8],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [9,80,96,8,60,49],
+        "color": 2
+      },
+      {
+        "type": "triangle",
+        "points": [18,81,90,36,57,69],
+        "color": 1
+      },
+      {
+        "type": "triangle",
+        "points": [23,86,71,65,42,87],
+        "color": 0
+      },
+      {
+        "type": "triangle",
+        "points": [6,87,16,85,2,95],
+        "color": 1
+      },
+      {
+        "type": "triangle",
+        "points": [35,36,48,26,42,34],
+        "color": 0
+      }
+    ]
+  }
+}

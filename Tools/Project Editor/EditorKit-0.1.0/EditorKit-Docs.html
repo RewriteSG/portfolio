@@ -1,0 +1,1846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EditorKit · Developer Documentation</title>
+<style>
+:root{color-scheme:light;--ink:#17282e;--muted:#4d646d;--line:#d7e3e4;--paper:#fff;--nav:#edf3f2;--accent:#006d68;--code:#102b32}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f8f8;color:var(--ink);font:16px/1.65 'Segoe UI',system-ui,sans-serif}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+header{background:#15343d;color:#fff;padding:36px clamp(22px,5vw,76px) 32px;border-bottom:5px solid #42b9a6}header h1{font-size:clamp(29px,4vw,42px);line-height:1.2;letter-spacing:-.04em;margin:0 0 8px}header p{margin:0;color:#d0eae7;max-width:72ch}header a{color:#c4f4eb}
+.shell{display:grid;grid-template-columns:267px minmax(0,1fr);max-width:1580px;margin:auto;align-items:start}.sidebar{position:sticky;top:0;max-height:100vh;overflow:auto;padding:26px 20px 32px;background:var(--nav);border-right:1px solid var(--line)}.sidebar p{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin:0 8px 10px}.sidebar ul{padding:0;margin:0;list-style:none}.sidebar a{display:block;padding:8px 9px;border-radius:5px;text-decoration:none;font-size:14px;line-height:1.35;color:#254c54}.sidebar a:hover,.sidebar a:focus{background:#dbeae7;color:#005e59}
+main{min-width:0;padding:34px clamp(22px,4vw,60px) 60px;background:var(--paper);border-right:1px solid var(--line)}article{max-width:1050px;margin:0 auto 55px;padding:0 0 36px;border-bottom:1px solid var(--line);scroll-margin-top:22px}article:last-child{border:0;margin-bottom:0}article h1{font-size:31px;letter-spacing:-.025em;line-height:1.25;margin:0 0 22px}h2{font-size:23px;line-height:1.3;margin:32px 0 12px}h3{font-size:18px;margin:22px 0 8px}p{margin:8px 0 16px}ul,ol{padding-left:24px}li{margin-bottom:6px}blockquote{border-left:4px solid #49a89a;margin:18px 0;padding:1px 18px;background:#eef6f4;color:#36535a}
+code{font:0.88em/1.5 Consolas,'Cascadia Mono',monospace;background:#e8f0f0;padding:.12em .32em;border-radius:3px;color:#183e43;overflow-wrap:anywhere}pre{overflow:auto;padding:18px 20px;border-radius:7px;background:var(--code);color:#e6f4f3;border:1px solid #25444b;font:14px/1.6 Consolas,'Cascadia Mono',monospace;margin:15px 0 22px;tab-size:4}pre code{background:transparent;color:inherit;padding:0;font:inherit;overflow-wrap:normal}table{display:block;max-width:100%;overflow:auto;border-collapse:collapse;font-size:14px;margin:16px 0 23px}th,td{text-align:left;vertical-align:top;border:1px solid var(--line);padding:10px 12px;min-width:70px}th{background:#e5efed;color:#204b4e;font-weight:650}tr:nth-child(even) td{background:#f8fbfa}hr{border:0;border-top:1px solid var(--line)}footer{max-width:1580px;margin:auto;padding:20px 28px;color:var(--muted);font-size:13px}
+@media(max-width:820px){.shell{display:block}.sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:20px}.sidebar ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}main{border:0;padding:26px 20px}article h1{font-size:26px}}
+@media print{header{padding:0 0 18px;background:none;color:#000;border-bottom:1px solid #888}header p,header a{color:#333}.sidebar{display:none}.shell{display:block}main{padding:0;border:0}article{break-before:page;max-width:none;margin:0;padding:0}article:first-child{break-before:auto}pre{white-space:pre-wrap;background:#eee;color:#000;border:1px solid #aaa}table{display:table}a{color:#000}footer{display:none}}
+</style>
+</head>
+<body>
+<header><h1>EditorKit Developer Documentation</h1><p>Version 0.1.0 · .NET 10 · C# desktop editor framework. Installation, API examples, reusable building blocks and acceptance exercises. This document works offline.</p></header>
+<div class="shell"><nav class="sidebar" aria-label="Documentation sections"><p>Contents</p><ul>
+<li><a href="#distribution">Install and quick start</a></li>
+<li><a href="#framework">Framework overview</a></li>
+<li><a href="#editing">Editing and history</a></li>
+<li><a href="#drawing">Custom drawing and converters</a></li>
+<li><a href="#packages">Portable packages</a></li>
+<li><a href="#generation">Observable properties</a></li>
+<li><a href="#fields">Typed fields</a></li>
+<li><a href="#styling">Themes and layout</a></li>
+<li><a href="#collections">Collections and shared editing</a></li>
+<li><a href="#reliability">Reliability and ownership</a></li>
+<li><a href="#acceptance">Acceptance checklist</a></li>
+<li><a href="#specification">Functional specification</a></li>
+<li><a href="#audit">Specification audit</a></li>
+
+</ul></nav><main>
+<article id="distribution"><h1 id="use-editorkit-in-another-project">Use EditorKit in another project</h1>
+<p>EditorKit 0.1.0 targets .NET 10 and uses Avalonia Desktop and Fluent 11.3.24. You can use it from a C# application without XAML. The release contains the runtime DLL, two optional DLLs, matching local NuGet packages, and this offline HTML guide.</p>
+<h2 id="choose-the-assemblies">Choose the assemblies</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Role</th>
+<th>Required?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lib/EditorKit.dll</code></td>
+<td>Controls, themes, fields, validation, history, drafts, collections, drawing and file assets</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>lib/EditorKit.Packaging.dll</code></td>
+<td>Portable ZIP packages, named JSON documents and embedded assets</td>
+<td>Only for portable packages</td>
+</tr>
+<tr>
+<td><code>analyzers/EditorKit.Generators.dll</code></td>
+<td>Generates notifying properties from <code>[ObservableProperty]</code> fields</td>
+<td>Only for generated models</td>
+</tr>
+</tbody>
+</table>
+<p>The runtime DLLs require the .NET 10 runtime and Avalonia dependencies. Package references restore the appropriate managed and native libraries for Windows, macOS or Linux. The analyzer is a compile-time dependency. It belongs in the project that declares the annotated model.</p>
+<h2 id="option-a-local-nuget-packages-recommended">Option A · Local NuGet packages (recommended)</h2>
+<p>Extract <code>EditorKit-0.1.0.zip</code> somewhere convenient. The <code>nuget</code> folder contains the three EditorKit <code>.nupkg</code> files. In a .NET 10 desktop project's <code>.csproj</code>, add the core reference and, if needed, the optional references.</p>
+<pre><code class="language-xml">&lt;ItemGroup&gt;
+  &lt;PackageReference Include=&quot;EditorKit&quot; Version=&quot;0.1.0&quot; /&gt;
+  &lt;!-- Optional --&gt;
+  &lt;PackageReference Include=&quot;EditorKit.Packaging&quot; Version=&quot;0.1.0&quot; /&gt;
+  &lt;PackageReference Include=&quot;EditorKit.Generators&quot; Version=&quot;0.1.0&quot; PrivateAssets=&quot;all&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>From the consuming project directory, restore using the extracted bundle's <code>NuGet.Config</code>. Replace the example path with the actual extraction location. The configuration contains the local packages plus NuGet.org for Avalonia and its dependencies.</p>
+<pre><code class="language-powershell">dotnet restore --configfile 'D:\Libraries\EditorKit-0.1.0\NuGet.Config'
+dotnet build --no-restore
+</code></pre>
+<p>For ongoing development, add the bundle's <code>nuget</code> directory as a package source in your IDE or project's NuGet configuration, alongside your normal NuGet sources. Package versions and transitive dependencies are resolved by NuGet automatically. The bundle contains EditorKit's packages only. Avalonia and its dependencies must be available from NuGet or your own package cache/mirror.</p>
+<h2 id="option-b-reference-the-dlls-directly">Option B · Reference the DLLs directly</h2>
+<p>Copy <code>EditorKit.dll</code> into a <code>lib</code> folder beside your <code>.csproj</code>. Copy the optional DLLs if you use their APIs. For source generation, copy the generator into an <code>analyzers</code> folder. Add these entries to your project, adjusting the paths if necessary.</p>
+<pre><code class="language-xml">&lt;ItemGroup&gt;
+  &lt;Reference Include=&quot;EditorKit&quot;&gt;
+    &lt;HintPath&gt;lib/EditorKit.dll&lt;/HintPath&gt;
+    &lt;Private&gt;true&lt;/Private&gt;
+  &lt;/Reference&gt;
+  &lt;PackageReference Include=&quot;Avalonia.Desktop&quot; Version=&quot;11.3.24&quot; /&gt;
+  &lt;PackageReference Include=&quot;Avalonia.Themes.Fluent&quot; Version=&quot;11.3.24&quot; /&gt;
+  &lt;!-- Optional runtime module --&gt;
+  &lt;Reference Include=&quot;EditorKit.Packaging&quot;&gt;
+    &lt;HintPath&gt;lib/EditorKit.Packaging.dll&lt;/HintPath&gt;
+    &lt;Private&gt;true&lt;/Private&gt;
+  &lt;/Reference&gt;
+  &lt;!-- Optional compiler analyzer --&gt;
+  &lt;Analyzer Include=&quot;analyzers/EditorKit.Generators.dll&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>Use either the package references or direct DLL references for EditorKit in a particular project. The DLLs are managed libraries. Keep the Avalonia package references so the runtime assets and native platform dependencies are included in your app's build and publish output. For an existing Avalonia app, use a compatible Avalonia version and compose EditorKit widgets through their <code>Native</code> property as appropriate. <code>Desktop.Run</code> is for an application that lets EditorKit initialize the desktop host.</p>
+<h2 id="first-application">First application</h2>
+<p>The bundle includes a <code>starter</code> directory with a runnable source project. Copy the whole bundle or restore the starter against its included NuGet configuration. From the starter directory, run <code>dotnet run</code>. You can also create a new .NET 10 console project, add the package or DLL references above, and replace <code>Program.cs</code> with the following.</p>
+<pre><code class="language-csharp">using EditorKit;
+
+internal static class Program
+{
+    [STAThread]
+    private static void Main(string[] args) =&gt; Desktop.Run(CreateWindow, args);
+
+    private static EditorWindow CreateWindow()
+    {
+        var history = new History();
+        var inspector = new Stack { LabelWidth = 120 };
+        string title = &quot;Example&quot;;
+        var titleField = new StringField(&quot;Title&quot;);
+        titleField.ValidateWith(Rules.Required);
+        titleField.Bind(() =&gt; title, value =&gt; title = value, history);
+        var status = new Caption(&quot;Edit the title, then undo or redo.&quot;);
+        titleField.OnChanged += value =&gt; status.Text = $&quot;Saved in memory: {value}&quot;;
+        history.Changed += () =&gt; status.Text = $&quot;Current value: {title}&quot;;
+        var buttons = new Stack(horizontal: true);
+        buttons.Add(new ActionButton(&quot;Undo&quot;, history.Undo), new ActionButton(&quot;Redo&quot;, history.Redo));
+        inspector.Add(titleField, buttons, status);
+        return new EditorWindow(&quot;My editor&quot;, new Section(inspector));
+    }
+}
+</code></pre>
+<p>Set <code>&lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</code> and an executable output type (<code>Exe</code> or <code>WinExe</code>) in the project. Keep the <code>[STAThread]</code> entry point for native dialogs on Windows. <code>EditorWindow</code> disposes attached widgets when it closes. Run UI changes on the desktop UI thread.</p>
+<h2 id="api-overview">API overview</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Main API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compose UI</td>
+<td><code>Stack</code>, <code>Split</code>, <code>Deck</code>, <code>Section</code>, <code>Widget</code></td>
+</tr>
+<tr>
+<td>Style UI</td>
+<td><code>EditorThemes.Current</code>, <code>EditorStyle</code>, <code>Style</code>, <code>Overrides</code></td>
+</tr>
+<tr>
+<td>Text and typed fields</td>
+<td><code>StringField</code>, <code>NumberField&lt;T&gt;</code>, <code>BooleanField</code>, <code>Choice&lt;T&gt;</code>, <code>FileField</code></td>
+</tr>
+<tr>
+<td>Binding and history</td>
+<td><code>Field&lt;T&gt;.Bind</code>, <code>Value</code>, <code>OnChanged</code>, <code>History</code>, <code>IUndoableCommand</code></td>
+</tr>
+<tr>
+<td>Validation</td>
+<td><code>ValidateWith</code>, <code>ValidateAsyncWith</code>, <code>Rules</code>, <code>Check</code>, <code>Retry</code></td>
+</tr>
+<tr>
+<td>Drafts</td>
+<td><code>EditSession&lt;T&gt;</code>, <code>DraftAssets</code>, <code>Apply</code>, <code>Discard</code></td>
+</tr>
+<tr>
+<td>Collections</td>
+<td><code>RecordView&lt;T&gt;</code>, <code>ExpandableList&lt;T&gt;</code>, <code>Table&lt;T&gt;</code>, <code>StringListEditor</code></td>
+</tr>
+<tr>
+<td>Multi-record editing</td>
+<td><code>Selection&lt;T&gt;</code>, <code>SharedProperty&lt;T,V&gt;</code>, <code>SharedEditor&lt;T,V&gt;</code>, <code>BulkPlan&lt;T,V&gt;</code></td>
+</tr>
+<tr>
+<td>Custom fields and rendering</td>
+<td><code>Field&lt;T&gt;</code>, <code>DrawingField&lt;T&gt;</code>, <code>Drawing</code>, <code>Picture</code>, <code>Native</code></td>
+</tr>
+<tr>
+<td>Assets and persistence</td>
+<td><code>FileAsset</code>, <code>AssetConverters</code>, <code>IAssetConverter&lt;T&gt;</code>, <code>AssetFiles</code></td>
+</tr>
+<tr>
+<td>Portable archives</td>
+<td><code>PortablePackage</code> (optional)</td>
+</tr>
+<tr>
+<td>Observable models</td>
+<td><code>[ObservableProperty]</code>, <code>ObservableModel</code>, <code>History.Track</code> (optional generator)</td>
+</tr>
+</tbody>
+</table>
+<p>The following sections in the HTML guide provide detailed examples, model and asset ownership rules, validation contracts, and acceptance exercises. Portfolio and QuestEditor are sample applications in the source repository. They are not dependencies of the distributed libraries.</p>
+<h2 id="rebuild-the-distribution-from-source">Rebuild the distribution from source</h2>
+<p>Run <code>./scripts/Export-EditorKit.ps1</code> in the repository using PowerShell 7. It packs the three libraries in Release mode, produces a new HTML guide from the current Markdown documentation, collects the DLLs and NuGet packages, and creates <code>dist/EditorKit-0.1.0.zip</code>. If the repository already has the cached dependencies in <code>.packages</code>, use <code>./scripts/Export-EditorKit.ps1 -Offline</code> to restore from that cache only. The script does not run a desktop application or test suite.</p>
+<p>Version 0.1.0 is the first distribution of the framework. Release packaging and three separate .NET 10 consumer builds passed with zero warnings and errors, using the local packages and the existing dependency cache.</p>
+<table>
+<thead>
+<tr>
+<th>Consumer build</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Included starter, core NuGet package only</td>
+<td>Compiled</td>
+</tr>
+<tr>
+<td>All three NuGet packages, including generated model properties and portable package APIs</td>
+<td>Compiled</td>
+</tr>
+<tr>
+<td>Direct runtime DLL and analyzer references, with Avalonia package dependencies</td>
+<td>Compiled</td>
+</tr>
+</tbody>
+</table>
+<p>No sample applications or tests were run. Runtime acceptance on all supported platforms remains pending.</p>
+</article>
+<article id="framework"><h1 id="editorkit-milestone-10">EditorKit · Milestone 10</h1>
+<p><a href="#specification">Specification</a> · Framework (repository reference: <code>EditorKit</code>) · Portfolio sample (repository reference: <code>Portfolio/Program.cs</code>) · JSON handling (repository reference: <code>Portfolio/PortfolioData.cs</code>)</p>
+<p>EditorKit is a C# desktop library with two Avalonia samples built without XAML. Portfolio edits structured project records. QuestEditor (repository reference: <code>QuestEditor/Program.cs</code>) uses the same field, validation and history APIs for an interactive route map. This milestone was reviewed and compiled on Windows. Runtime behavior and platform compatibility still need manual testing.</p>
+<h2 id="use-editorkit-in-another-project">Use EditorKit in another project</h2>
+<p>The local NuGet release is <strong>0.1.0</strong>. See the <a href="#distribution">distribution guide</a> or open EditorKit-Docs.html (repository reference: <code>EditorKit-Docs.html</code>) for complete setup, API examples and the acceptance checklist. The export script produces the three NuGet packages, standalone DLLs, a starter project and <code>dist/EditorKit-0.1.0.zip</code>.</p>
+<p>See <a href="#reliability">Milestone 10 · Correctness and reliability</a> for peer bindings, canonical setter values, exception handling, cancellation, detail sizing, draft assets, package dependencies and save recovery. The final five acceptance-phase fixes and their test exercises are included.</p>
+<p>Start with the <a href="#acceptance">Milestone 9 acceptance guide</a> for scenarios A1–A9, disposable fixtures, test commands and expected outcomes. All four model and packaging combinations compiled. Runtime acceptance remains pending.</p>
+<p>See <a href="#collections">Milestone 8 · Nested trees, shared editing and large views</a> for tree paths, shared property proposals, incremental refresh and background thumbnails.</p>
+<p>See <a href="#styling">Milestone 7 · Themes, styling and layout</a> for global themes, style precedence, named containers, label alignment and runtime layout changes.</p>
+<p>See <a href="#fields">Milestone 6 · Typed fields and editing fixes</a> for numeric, boolean, choice and file inputs, inclusive ranges, draft comparisons, undo and inline editing. The <a href="#audit">specification audit</a> tracks remaining work.</p>
+<p>See <a href="#generation">Milestone 5 · Observable properties</a> for optional source generation, automatic history tracking and the same Portfolio workflow using ordinary C# properties.</p>
+<p>See <a href="#packages">Milestone 4 · Portable packages</a> for the optional packaging library, QuestEditor save formats, archive limits and manual checks.</p>
+<p>See <a href="#drawing">Milestone 3 workflows and manual checks</a> for custom drawing, file assets, converters and the plain quest file format.</p>
+<p>See <a href="#editing">Milestone 2 workflows and manual checks</a> for draft sessions, shared selection, bulk edits, asynchronous validation, and a disposable dataset generator.</p>
+<h2 id="start-on-windows">Start on Windows</h2>
+<p>Open PowerShell in the solution directory. The apps target .NET 10. This machine already has the .NET 10 SDK. On another computer install the <a href="https://dotnet.microsoft.com/download/dotnet/10.0">.NET 10 SDK</a> if needed. NuGet restores Avalonia 11.3.24 and the generator's build-time Roslyn dependency. No template installation is needed.</p>
+<pre><code class="language-powershell">Set-Location 'D:\Github\GitHub\Github\ToolFramework.Net'
+dotnet --list-sdks
+dotnet build EditorKit.slnx
+dotnet run --project QuestEditor --no-build
+</code></pre>
+<p>In an IDE, open <code>EditorKit.slnx</code> and choose <strong>QuestEditor</strong> or <strong>Portfolio</strong> as the startup project. On macOS or Linux run the same build and run commands from the repository root with a desktop session available.</p>
+<p>QuestEditor starts with a bundled quest. Click an objective number, then a green map tile to move its marker. Try <strong>Import terrain</strong> with harbor.terrain (repository reference: <code>QuestEditor/Examples/harbor.terrain</code>). Choose <strong>Save package…</strong> to create a portable <code>.questpack</code>, or <strong>Save as JSON…</strong> for a standalone JSON file. Both include the terrain. <strong>Save</strong> updates the active file in its current format.</p>
+<h2 id="portfolio-sample">Portfolio sample</h2>
+<p>To try the fields, theme switcher, layout controls and Quality field lifecycle in an in-memory window without opening a portfolio, run the following command. Changes in this window are discarded on close.</p>
+<pre><code class="language-powershell">dotnet run --project Portfolio --no-build -- --fields
+</code></pre>
+<p>To open the normal editor, omit the flag.</p>
+<pre><code class="language-powershell">dotnet run --project Portfolio --no-build
+</code></pre>
+<p>Choose <strong>New…</strong>, select an unused <code>settings.json</code> in an empty folder and click <strong>+ Project</strong>. Set a name, choose an image and click <strong>Save</strong>. Use <strong>Open…</strong> to reopen the settings file. New creates an in-memory portfolio until Save.</p>
+<p>Portfolio enables generated properties by default. Try <strong>Use file name</strong>, then <strong>Undo</strong>. To compare the ordinary-model version, run <code>dotnet run --project Portfolio -p:EnableGeneration=false</code>. Both builds use the same JSON files.</p>
+<h3 id="try-a-copy-of-wing-2">Try a copy of wing-2</h3>
+<p>The sample accepts a settings file as its first argument. These commands copy the sibling site to a fresh folder under the ignored <code>scratch</code> directory. Run them from the solution directory after building.</p>
+<pre><code class="language-powershell">$copy = Join-Path $PWD (&quot;scratch/wing-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;))
+New-Item -ItemType Directory -Path $copy -Force | Out-Null
+Copy-Item -Path '../portfolio/wing-2/*' -Destination $copy -Recurse
+dotnet run --project Portfolio --no-build -- &quot;$copy/settings.json&quot;
+</code></pre>
+<h2 id="editing-behavior">Editing behavior</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click Edit in List, Table, Grid or Tree</td>
+<td>Edit selects one record. Click + to add records to the selection or ✓ to remove them. Click a list title to expand details.</td>
+</tr>
+<tr>
+<td>Edit name or summary</td>
+<td>Accepted text changes update the current live or draft model immediately. Name is required. Summary allows 2,000 characters.</td>
+</tr>
+<tr>
+<td>Use file name</td>
+<td>Sets the name to the filename without its extension. Generated mode tracks the assignment automatically. Ordinary mode uses explicit history and refresh.</td>
+</tr>
+<tr>
+<td>Add, rename or remove systems</td>
+<td>The ordered string list changes in place. Each item requires nonblank text. Correct invalid entries before adding another.</td>
+</tr>
+<tr>
+<td>Choose or clear a poster</td>
+<td>An asynchronous header and thumbnail decoding check precedes changing the nested <code>media.poster</code> reference and refreshing the preview. Missing or unreadable images show an error without deleting the reference.</td>
+</tr>
+<tr>
+<td>Enter invalid text</td>
+<td>Inline feedback appears. Save and navigation are blocked. <strong>Reset invalid input</strong> restores accepted values and keeps valid edits.</td>
+</tr>
+<tr>
+<td>Undo or redo</td>
+<td>Each accepted text change can be a separate step. History spans projects and returns to the affected record. With rejected input, the first enabled history action resets that text without advancing history. Opening a portfolio or switching draft mode resets expansion.</td>
+</tr>
+<tr>
+<td>Start draft</td>
+<td>Work on a deep copy with separate history. Apply transfers changes into live memory in one undo step. Discard leaves live data intact.</td>
+</tr>
+<tr>
+<td>Save</td>
+<td>Available in live mode. Writes the portfolio and marks the current history position as saved. Undo remains available. Undoing creation after Save and saving again removes the index entry while keeping its file.</td>
+</tr>
+<tr>
+<td>New, Open or close with unsaved changes</td>
+<td>Choose Discard or Keep editing. A successful load starts fresh history.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="storage-decisions">Storage decisions</h2>
+<ul>
+<li>Open a trusted local settings JSON object containing <code>&quot;projects&quot;: [&quot;ascension.json&quot;]</code> or an empty array. Entries must be unique relative JSON paths inside the settings directory. JSON property names use camel case.</li>
+<li>Each project has <code>name</code>, <code>summary</code>, <code>systems</code> and <code>media.poster</code>. The editor patches those properties in a copy of the original JSON tree. Missing editable properties can acquire defaults. Unrelated values such as links, emblem geometry, palette, media source, featured records and settings stay in the tree. Rewritten files can change whitespace and escaping.</li>
+<li>New projects append in order using the next available <code>project-N.json</code>. They get a two-color palette for the wing-2 loader, placeholder metadata and an empty media source. A new settings file contains only the project index.</li>
+<li>Posters are local references relative to the <strong>settings directory</strong>, with forward slashes. Images outside that directory can produce <code>../</code> segments. Cross-drive choices are rejected. The editor never copies images. Keep images under the site directory for publishing. The wing-2 site uses a canvas when <code>media.src</code> is empty. Choosing a poster changes only <code>media.poster</code>, so a successful editor preview alone does not make it appear on that site.</li>
+<li>Save validates every project and checks disk contents against the loaded versions before writing. A conflict stops the save. Preserve your edits separately before reopening. Each changed file is replaced individually, with the index last. A failed save attempts to restore prior file bytes in reverse order and reports any restoration failures. Process crashes and concurrent external edits still require backups and recovery.</li>
+</ul>
+<h2 id="framework-guide">Framework guide</h2>
+<p>Controls.cs (repository reference: <code>EditorKit/Controls.cs</code>) contains the desktop host, layout, file dialogs and image preview. Styling.cs (repository reference: <code>EditorKit/Styling.cs</code>) defines the global theme, reusable styles and local overrides. Editing.cs (repository reference: <code>EditorKit/Editing.cs</code>) contains field bindings, validation and history. Collections.cs (repository reference: <code>EditorKit/Collections.cs</code>) contains the expandable list, table and string list editor.</p>
+<pre><code class="language-csharp">var history = new History();
+var inspector = new Stack { LabelWidth = 140 };
+var title = new StringField(&quot;Title&quot;);
+title.ValidateWith(Rules.Required);
+title.Bind(() =&gt; project.Name, value =&gt; project.Name = value, history);
+title.OnChanged += value =&gt; Console.WriteLine(value);
+inspector.Add(title);
+</code></pre>
+<ul>
+<li>Use <code>Stack</code> for sequential controls and <code>Split(&quot;260,*,340&quot;)</code> for fixed and proportional slots. A field can override <code>Position</code>, <code>LabelAlignment</code> and <code>LabelWidth</code> independently. Access <code>Native</code> for direct Avalonia customization.</li>
+<li><code>Remove</code> and <code>Clear</code> detach reusable controls. The caller owns detached widgets. Hiding and disabling preserve state. Use <code>DisposeChildren</code> to destroy a subtree. Closing the window disposes attached widgets.</li>
+<li>Use <code>Value</code> and <code>OnChanged</code> manually or add <code>Bind</code>. History-bound fields reread changed values on undo and redo. For ordinary properties call <code>Refresh()</code> after direct assignments. The notification-aware overload observes a named property on an <code>INotifyPropertyChanged</code> model. Keep positional list changes in the same history.</li>
+<li>TypedFields.cs (repository reference: <code>EditorKit/TypedFields.cs</code>) and Choice.cs (repository reference: <code>EditorKit/Choice.cs</code>) provide the typed inputs. FieldExamples.cs (repository reference: <code>Portfolio/FieldExamples.cs</code>) shows binding, validation, nested editors and virtualized numeric fields.</li>
+<li>ObservableModel.cs (repository reference: <code>EditorKit/ObservableModel.cs</code>) and the optional generator (repository reference: <code>EditorKit.Generators/ObservablePropertyGenerator.cs</code>) support property notifications and direct-assignment tracking. Use <code>History.Track</code> to attach a generated model and dispose the returned handle when the model leaves the workspace.</li>
+<li>The sample uses RecordView<T> (repository reference: <code>EditorKit/RecordView.cs</code>) for all four virtualized presentations. Portfolio groups Tree by first system and poster status. SharedEditor.cs (repository reference: <code>EditorKit/SharedEditor.cs</code>) supplies mixed-value display and typed proposals for selected records. The original Table and ExpandableList helpers in Collections.cs still render all rows.</li>
+<li>Transactions.cs (repository reference: <code>EditorKit/Transactions.cs</code>) contains draft sessions, validation results, commands and bulk plans. Workspace.cs (repository reference: <code>Portfolio/Workspace.cs</code>) and BulkInspector.cs (repository reference: <code>Portfolio/BulkInspector.cs</code>) demonstrate those APIs.</li>
+<li>EditorKit.Packaging (repository reference: <code>EditorKit.Packaging/PortablePackage.cs</code>) stores named JSON documents and embedded assets. QuestPackage.cs (repository reference: <code>QuestEditor/QuestPackage.cs</code>) demonstrates loading a packaged asset through a custom converter. EditorKit and Portfolio have no dependency on the packaging project.</li>
+</ul>
+<h2 id="manual-checks">Manual checks</h2>
+<ol>
+<li>Edit Ascension on a disposable copy. Change the name, multiline summary, two systems and poster. Save and reopen. Compare the project order, featured list, palette, emblem, links and other settings with the original.</li>
+<li>Add a project, choose an image under the copy and save twice. Reopen and check for a single index entry and a working preview.</li>
+<li>Clear a required field, try Save, then reset invalid input. Edit a system, remove it, switch projects and undo twice. Check the restored system and project, then redo.</li>
+<li>Change a project file externally after opening. Check that Save reports the conflict. Keep the original site out of these tests.</li>
+<li>On a disposable copy, list <code>./project-1.json</code> in settings and open it with the referenced file present. Delete that file externally, click <strong>+ Project</strong>, and check that the new project uses <code>project-2.json</code>.</li>
+</ol>
+<p>When fixing a bug, update the relevant behavior or storage rule here and add a manual regression check alongside the code change.</p>
+</article>
+<article id="editing"><h1 id="milestone-2-portfolio-editing">Milestone 2 · Portfolio editing</h1>
+<p><a href="#framework">Build and launch</a> · <a href="#specification">Functional specification</a></p>
+<p>Run <code>dotnet test EditorKit.slnx</code> from the solution root to run the 30 automated checks. They cover draft transfer and persistence, bulk policies, view projections, and async validation. They create disposable fixtures and run without a desktop session. Use the manual exercises below for interaction and scrolling checks.</p>
+<h2 id="drafts-and-undo">Drafts and undo</h2>
+<ol>
+<li>Open a disposable portfolio. Edit a name in <strong>LIVE</strong> mode, then click <strong>Start draft</strong>. The draft starts with current in-memory values, including unsaved live changes.</li>
+<li>Change a system, choose a new poster, and add a project. Undo and redo inside the draft. <strong>Save</strong> stays disabled.</li>
+<li><strong>Discard draft</strong> immediately drops the draft and its history. Check that the original list, poster and live name remain. Undo should now affect the live name.</li>
+<li>Repeat with <strong>Apply draft</strong>. The entire portfolio is validated first. Applying a changed draft produces one live history entry. Undo restores the previous values, including nested media, lists and project membership. Redo reapplies them.</li>
+<li>Only <strong>Save</strong> writes the JSON files. Posters remain path references. The editor creates no temporary image copies.</li>
+</ol>
+<p>EditSession<T> (repository reference: <code>../EditorKit/Transactions.cs</code>) accepts a deep-copy function. Its History is separate from live history. Apply takes a factory for an IUndoableCommand using the source and a second copy of the draft. As of <a href="#fields">milestone 6</a>, Apply also transfers edits made outside history. Portfolio supplies an equivalence function so fully undone or unchanged drafts close without a new live undo step. Dispose releases a disposable draft. The caller owns any resources retained by the transfer command.</p>
+<p>ApplyProjects (repository reference: <code>../Portfolio/Workspace.cs</code>) is the sample custom command. The portfolio supports appending projects and keeps existing projects in source order. The command updates existing objects and lists in place so earlier undo commands remain valid. Custom commands implement Execute and Undo. Use history.Execute(command) to run one. Redo calls Execute again.</p>
+<h2 id="views-and-selection">Views and selection</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td>Click a project name to expand its file and systems.</td>
+</tr>
+<tr>
+<td>Table</td>
+<td>Compare names, system counts and filenames.</td>
+</tr>
+<tr>
+<td>Grid</td>
+<td>See a poster thumbnail, an empty state or an unavailable image message.</td>
+</tr>
+<tr>
+<td>Tree</td>
+<td>Expand a first system, then expand With poster or Without poster. Projects without systems share a No system branch.</td>
+</tr>
+</tbody>
+</table>
+<p>Each view remembers its own search, sort and poster filter. Search matches project names, filenames and system names. Cycle <strong>Source order</strong> through ascending and descending names. <strong>All posters</strong> toggles to records with a nonempty reference. Sorting never changes JSON index order.</p>
+<p><strong>Edit</strong> replaces the selection with one record. <strong>+</strong> and <strong>✓</strong> toggle membership. <strong>Select visible</strong> replaces the selection with all matching records in expanded groups, including those outside the viewport. <strong>Clear</strong> removes the selection. Switching views or filtering keeps selected objects. The counter shows how many are hidden. Hidden targets require an extra confirmation before a bulk write.</p>
+<p>RecordView<T> (repository reference: <code>../EditorKit/RecordView.cs</code>) accepts a shared Selection<T>. Omit it for independent selection. Subscribe to Changed or supply the inspection callback for manual handling. Identity is by object reference, so supply the same instances to each view. Use Matches, Filter, Sort, TreePath or Group, Thumbnail, Columns and Details for tool-specific presentation. Call Load when changing the source, or Refresh after changing predicates or model values.</p>
+<p>The viewport creates rows with configurable heading, detail and card heights near the visible area and releases ordinary offscreen controls. List detail and grid templates with pending or rejected input stay attached to the record by identity until resolved, removed or disposed. Keep accepted values in the model. The <a href="#collections">milestone 8 guide</a> covers nested paths and incremental refresh. Long labels can clip. Filtering and sorting still process the in-memory collection, and opening a portfolio reads every project file. Grid thumbnails decode in the background. Large bulk reports can still take time.</p>
+<h2 id="bulk-editing">Bulk editing</h2>
+<p>Select two or more projects. The inspector displays <strong>Mixed</strong> where values differ. Switching operations clears the proposal. Systems display as names. Choose one operation, enter a proposal, choose a policy and press <strong>Check and apply</strong>. A blank proposal clears a summary or poster. Names and added systems require nonblank text. AppendSummary adds exactly the supplied text. AddSystem appends one item to each existing list. SetPoster takes a path relative to the settings directory. All unrelated properties stay untouched.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>With 97 valid changes and three failures</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic (default)</td>
+<td>Zero writes. Review the three failures.</td>
+</tr>
+<tr>
+<td>ValidOnly</td>
+<td>Apply 97 and report the three skipped filenames and reasons.</td>
+</tr>
+<tr>
+<td>ConfirmPartial</td>
+<td>Review the proposed values and failures. Confirm applies 97. Cancel applies zero. Confirmation is also required when all pass.</td>
+</tr>
+</tbody>
+</table>
+<p>An unchanged value is counted separately. Each committed batch creates one undo step. Rejected, cancelled and unchanged proposals add none. Selection changes discard pending proposals. Save and draft transfer are blocked during pending checks and confirmation. Correct the value or retry <strong>Check and apply</strong> after a failed check.</p>
+<p>BulkPlan&lt;T,V&gt;.PrepareAsync snapshots distinct targets and proposed values before waiting. Use immutable values or snapshots. Commit checks for changed originals and supports explicit confirmation. Pass <code>validationVersion</code> for validators that depend on other record properties. An immutable version or snapshot is captured before checking and compared again after checking and at commit. A changed dependency requires a new plan. A failing setter triggers rollback, including the setter that threw. Setters must support restoration. A rollback failure raises an aggregate error. This applies to memory only. External side effects and multi-file transactions remain the tool's responsibility.</p>
+<h2 id="asynchronous-validation">Asynchronous validation</h2>
+<p>Single and bulk poster choices check the header and attempt thumbnail decoding asynchronously, with a 64 MiB file-size limit. Unsupported headers, missing files and decoding failures are invalid. File-access failures surface through validation. Retry by choosing the file again. Clearing a poster, changing selection, replacing the inspector, or closing the window invalidates pending results.</p>
+<p>On a disposable portfolio, bulk-set a poster path whose parent directory does not exist. Check that the report shows <strong>Invalid · Poster missing</strong> and the existing poster references remain intact.</p>
+<p>For typed fields, add synchronous rules with ValidateWith and a cancellable validator with ValidateAsyncWith. Return Check.Valid, Check.Invalid(reason) or Check.Unavailable(reason). Accepted values and history change only after the current check succeeds. IsChecking identifies pending work. Retry repeats an unavailable check. A new value, Refresh, rebinding or disposal cancels the earlier request. Run UI operations on the UI thread.</p>
+<h2 id="disposable-100-record-exercise">Disposable 100-record exercise</h2>
+<p>After building, run this PowerShell block from the solution root. It creates a fresh folder under scratch. The first three summaries are already at the 2,000-character limit.</p>
+<pre><code class="language-powershell">$count = 100
+$folder = Join-Path $PWD (&quot;scratch/bulk-&quot; + [guid]::NewGuid().ToString(&quot;N&quot;))
+New-Item -ItemType Directory -Path $folder -Force | Out-Null
+$files = foreach ($i in 1..$count) {
+    $file = &quot;item-$i.json&quot;
+    $summary = if ($i -le 3) { 'x' * 2000 } else { &quot;Original $i&quot; }
+    $project = @{
+        name = &quot;Demo $i&quot;
+        summary = $summary
+        systems = @(&quot;Group $($i % 5)&quot;, &quot;System $i&quot;)
+        media = @{ poster = '' }
+        untouched = $i
+    }
+    $project | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $folder $file) -Encoding utf8
+    $file
+}
+@{ projects = @($files) } | ConvertTo-Json | Set-Content (Join-Path $folder 'settings.json') -Encoding utf8
+dotnet run --project Portfolio --no-build -- &quot;$folder/settings.json&quot;
+</code></pre>
+<ol>
+<li>Select visible in List. Choose <strong>AppendSummary</strong> and enter a single exclamation mark. Check each policy against the table above. Undo after each commit. Try cancellation and confirmation separately. Use <strong>SetSummary</strong> with a short replacement for an all-valid run.</li>
+<li>Sort Table, search for <code>Group 2</code> in Grid and collapse a Tree group. Check the counts, hidden-target confirmation and selection across tabs. Change a name or system, scroll away and return. Check that unrelated rows retain their own data. Save and reopen to compare source order and the untouched field.</li>
+<li>For a larger scrolling exercise, repeat the block with a larger count such as 5,000. Use a disposable folder. Compare names, selection and expansion after repeated scrolling, resizing and filtering.</li>
+<li>Try an unavailable poster, retry, then change selection during a check. Confirm a late result cannot modify the next record. Repeat bulk editing in a draft, discard it and check live data.</li>
+</ol>
+<p>Keep these scenarios and behavior notes current when fixing bugs.</p>
+</article>
+<article id="drawing"><h1 id="milestone-3-quest-routes">Milestone 3 · Quest routes</h1>
+<p><a href="#framework">Solution setup</a> · Quest editor (repository reference: <code>../QuestEditor/Program.cs</code>) · Models and JSON (repository reference: <code>../QuestEditor/Quest.cs</code>) · Terrain converter and drawing (repository reference: <code>../QuestEditor/Terrain.cs</code>)</p>
+<p>This milestone covers the second tool, custom drawing, converters and file helpers in IO-1 through IO-3 of the <a href="#specification">specification</a>. This page describes plain JSON. <a href="#packages">Milestone 4</a> adds optional packages.</p>
+<h2 id="start-the-editor">Start the editor</h2>
+<p>From the solution root with the .NET 10 SDK installed, run</p>
+<pre><code class="language-powershell">dotnet build EditorKit.slnx
+dotnet run --project QuestEditor --no-build
+</code></pre>
+<p>The bundled example starts with three objectives. To open a saved quest directly, pass its JSON path after the argument separator.</p>
+<pre><code class="language-powershell">dotnet run --project QuestEditor --no-build -- &quot;D:\Quests\route.quest.json&quot;
+</code></pre>
+<h2 id="editing-a-route">Editing a route</h2>
+<ul>
+<li>Click a numbered button on the left. The amber marker identifies the selected objective. Edit its title and notes on the right. The quest title sits above the map.</li>
+<li>Click an unoccupied meadow or forest tile to move the marker. Water, rock, margins and occupied tiles are invalid. An invalid click leaves the accepted location in place. Pick another tile or use <strong>Reset rejected input</strong>. The first enabled undo or redo action also clears rejected input before changing history.</li>
+<li><strong>+ Objective</strong> uses the first free land tile in row order. <strong>Earlier</strong> and <strong>Later</strong> change route order. <strong>Remove</strong> retains at least one objective. Routes allow up to 99 objectives, subject to available land. Lines connect objectives in order and can cross blocked terrain. There is no pathfinding.</li>
+<li><strong>New</strong> starts with one objective on the bundled terrain. <strong>Open</strong> loads quest JSON or a package when supported. New, Open and closing prompt before discarding unsaved edits. Opening a valid quest clears history. Open, save, import and export requests are guarded by quest identity and an operation revision. Closing, replacing the quest, editing it, changing selection or initiating a newer operation invalidates older picker results.</li>
+<li><strong>Import terrain</strong> keeps valid markers in place. If the layout displaces any markers, the editor asks before assigning free tiles in row order. Too little land rejects the import. Undo reverses terrain replacement and all marker moves together.</li>
+<li><strong>Export terrain</strong> writes just the map to an unused filename. <strong>Save</strong> writes the full quest and marks the current undo position as saved. Use <strong>Save as JSON…</strong> with a fresh filename for a plain copy.</li>
+</ul>
+<h2 id="formats">Formats</h2>
+<p>A terrain file is a text grid with the exact header <code>TRAIL 1</code>. Use one to 24 rows of equal width, one to 32 columns, at least one land tile and at most 8 KiB. Write UTF-8. A final newline is optional.</p>
+<pre><code class="language-text">TRAIL 1
+..^^..
+.~##..
+......
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+<th>Can hold a marker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.</code></td>
+<td>Meadow</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>^</code></td>
+<td>Forest</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>~</code></td>
+<td>Water</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>#</code></td>
+<td>Rock</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>The version 1 JSON file includes the normalized terrain text. Locations use zero-based x and y from the top left. The inspector displays one-based column and row numbers. Each objective requires a title and a distinct valid cell. Notes default to an empty string. Extra properties at quest and objective level are retained. Extra properties inside locations are discarded.</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;title&quot;: &quot;Follow the ridge&quot;,
+  &quot;objectives&quot;: [
+    { &quot;title&quot;: &quot;Find the trail&quot;, &quot;notes&quot;: &quot;&quot;, &quot;location&quot;: { &quot;x&quot;: 0, &quot;y&quot;: 0 } },
+    { &quot;title&quot;: &quot;Reach the trees&quot;, &quot;notes&quot;: &quot;Look north.&quot;, &quot;location&quot;: { &quot;x&quot;: 3, &quot;y&quot;: 0 } }
+  ],
+  &quot;terrain&quot;: &quot;TRAIL 1\n..^^..\n.~##..\n......\n&quot;
+}
+</code></pre>
+<p>The terrain is independent of its source after import. Reopening a saved quest does not read the original terrain file. Saving to the current path compares disk bytes with the last opened or saved version. If they differ, use <strong>Save as JSON…</strong> with a new name. Writes stage a neighboring temporary file before replacement. The comparison and replacement are separate operations, so avoid concurrent writers.</p>
+<h2 id="reusing-the-framework">Reusing the framework</h2>
+<p>DrawingField<T> (repository reference: <code>../EditorKit/Drawing.cs</code>) wraps a paint callback and a pointer-to-value function. Both receive dimensions in device-independent pixels. The sample uses the same centered tile layout for drawing and picking. A click goes through Field<T> validation, binding, history and OnChanged. Redraw invalidates the visual after external display changes. Call Refresh after direct model changes. History-bound fields refresh changed values on replay. The sample also rebuilds its fields after replay.</p>
+<p>FileAsset and AssetConverters (repository reference: <code>../EditorKit/Assets.cs</code>) keep storage choice outside the editor controls.</p>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Ownership and behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FromPath</td>
+<td>Holds a live path. Embed captures its current bytes.</td>
+</tr>
+<tr>
+<td>FromBytes, FromStream</td>
+<td>Copy the input. Streams are read from the current position and left open.</td>
+</tr>
+<tr>
+<td>FromResource</td>
+<td>Copies a named assembly resource and closes the source stream.</td>
+</tr>
+<tr>
+<td>OpenRead, ReadImage</td>
+<td>Return a fresh stream or bitmap owned by the caller. Dispose after use.</td>
+</tr>
+<tr>
+<td>ReadBytes, ReadText, ReadJson<T></td>
+<td>Read a copy, decoded text or a typed JSON value.</td>
+</tr>
+<tr>
+<td>AssetFiles.WriteBytes, WriteText, WriteJson</td>
+<td>Refuse existing destinations by default. Set overwrite explicitly to replace.</td>
+</tr>
+</tbody>
+</table>
+<p>Implement IAssetConverter<T> with Matches and Read. Register it on a tool-local registry. An explicit converter wins even when the filename lacks an extension. Otherwise, the registry uses one matching registered converter and reports ambiguity for multiple matches. With no matches, built-in conversions support strings, bytes, streams, bitmaps and typed JSON for .json names.</p>
+<pre><code class="language-csharp">var converters = new AssetConverters();
+var reader = new TerrainReader();
+converters.Register(reader);
+var map = converters.Read&lt;Terrain&gt;(FileAsset.FromPath(&quot;harbor.terrain&quot;));
+var copy = converters.Read(FileAsset.FromBytes(&quot;map&quot;, bytes), reader);
+</code></pre>
+<p>TerrainReader belongs to QuestEditor. The framework contains no terrain symbols, placement rules or quest-specific storage policy.</p>
+<h2 id="manual-regression-checks">Manual regression checks</h2>
+<p>Run <code>dotnet test EditorKit.slnx</code> from the solution root for the 25 Milestone 3 automated checks alongside the Milestone 2 suite. The checks cover asset ownership, converters, placement, terrain validation and quest persistence without a desktop session. Use the exercises below to check mouse input, dialogs and inspector updates.</p>
+<ol>
+<li>Move a marker, reorder objectives, edit a title and undo each operation. Verify the selected record, marker, route order and text follow undo and redo. After each reorder, import, reopen or history action, check that the inspector still shows the selected objective's position, title and notes.</li>
+<li>Try water and an occupied tile. Check that the original placement survives rejection and no history entry is created.</li>
+<li>From the original example, import harbor.terrain (repository reference: <code>../QuestEditor/Examples/harbor.terrain</code>). Cancel, then repeat and accept. Verify two markers relocate and a single undo restores estuary.terrain (repository reference: <code>../QuestEditor/Examples/estuary.terrain</code>) with all original positions.</li>
+<li>Export to a disposable terrain file, import it into another quest, save the quest and move it away from the exported terrain. Reopen the JSON and compare markers and terrain.</li>
+<li>Try a ragged grid, a file over 8 KiB, missing x or y, and duplicate locations. Verify the active quest survives failed input. Modify a saved JSON file externally and check that Save refuses replacement.</li>
+</ol>
+<p>Update these rules and regression cases when fixing related bugs.</p>
+</article>
+<article id="packages"><h1 id="milestone-4-portable-packages">Milestone 4 · Portable packages</h1>
+<p><a href="#framework">Setup</a> · <a href="#drawing">Plain quest format</a> · Library (repository reference: <code>../EditorKit.Packaging/PortablePackage.cs</code>) · ZIP reader and writer (repository reference: <code>../EditorKit.Packaging/PackageArchive.cs</code>) · Quest integration (repository reference: <code>../QuestEditor/QuestPackage.cs</code>)</p>
+<p>Milestone 4 covers optional packaging in IO-4 and the workflow described by A8 in the <a href="#specification">specification</a>. The default QuestEditor build supports both formats. Portfolio and EditorKit remain independent of the packaging library.</p>
+<h2 id="move-a-quest-between-computers">Move a quest between computers</h2>
+<ol>
+<li>Run <code>dotnet run --project QuestEditor</code> from the solution root.</li>
+<li>Use the bundled quest or <strong>Open…</strong> an existing quest. Try <strong>Import terrain…</strong> with harbor.terrain (repository reference: <code>../QuestEditor/Examples/harbor.terrain</code>). Confirm relocation if prompted.</li>
+<li>Choose <strong>Save package…</strong> and a fresh filename such as <code>estuary.questpack</code>. Copy just that file to the other computer.</li>
+<li>Open it in QuestEditor. The editor reads the embedded terrain through the same converter used for disk imports. You can also pass the path on the command line.</li>
+</ol>
+<pre><code class="language-powershell">dotnet run --project QuestEditor -- &quot;D:\Quests\estuary.questpack&quot;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Save</td>
+<td>Updates the current file in its existing format. A new quest defaults to JSON.</td>
+</tr>
+<tr>
+<td>Save package…</td>
+<td>Writes a ZIP containing the quest document and an embedded terrain asset. The package becomes the active file.</td>
+</tr>
+<tr>
+<td>Save as JSON…</td>
+<td>Writes the quest with terrain text inline and makes that JSON file active. Other package documents and assets remain in the original package only.</td>
+</tr>
+<tr>
+<td>Export terrain…</td>
+<td>Writes only the current map to a new terrain file. The active quest and history stay unchanged.</td>
+</tr>
+</tbody>
+</table>
+<p>Package-to-package saves preserve other named documents, embedded assets and declared dependencies. Updating a shared terrain asset changes what every document referring to it sees. Extra properties on the quest and objectives follow the plain JSON rules. The sample rewrites terrain from its parsed tiles, so line endings can change.</p>
+<h2 id="build-without-packaging">Build without packaging</h2>
+<p>Build the QuestEditor project directly to exclude the optional library. The solution itself always lists the library as an independent project.</p>
+<pre><code class="language-powershell">dotnet build QuestEditor/QuestEditor.csproj -p:EnablePackaging=false
+dotnet run --project QuestEditor --no-build -p:EnablePackaging=false
+</code></pre>
+<p>This build supports plain JSON, terrain import and terrain export. It hides <strong>Save package…</strong> and rejects a package passed on the command line. Run <code>dotnet build EditorKit.slnx</code> to restore the default build. No extra installation is needed.</p>
+<h2 id="use-the-library-in-another-tool">Use the library in another tool</h2>
+<p>Reference EditorKit.Packaging.csproj (repository reference: <code>../EditorKit.Packaging/EditorKit.Packaging.csproj</code>). The following example uses the sample map from the solution root and writes to an unused filename.</p>
+<pre><code class="language-csharp">using EditorKit;
+using EditorKit.Packaging;
+
+var bundle = new PortablePackage();
+bundle.SetDocument(&quot;level&quot;, new { title = &quot;Harbor&quot;, map = &quot;harbor.terrain&quot; },
+    requiredAssets: [&quot;harbor.terrain&quot;]);
+bundle.SetAsset(&quot;harbor.terrain&quot;, FileAsset.FromPath(&quot;QuestEditor/Examples/harbor.terrain&quot;));
+bundle.Save(&quot;harbor.zip&quot;);
+
+var copy = PortablePackage.Open(&quot;harbor.zip&quot;);
+var level = copy.ReadDocument&lt;System.Text.Json.JsonElement&gt;(&quot;level&quot;);
+var map = copy.ReadAsset(level.GetProperty(&quot;map&quot;).GetString()!);
+Console.WriteLine(map.ReadText());
+</code></pre>
+<ul>
+<li>SetDocument serializes immediately. Supply <code>discoverReferences</code> to collect asset identifiers from a typed document before export. Missing dependencies prevent export. SetAsset snapshots bytes immediately. The embedded name becomes the FileAsset name used for converter matching. Reusing the exact name replaces that item in memory.</li>
+<li>Declare dependencies explicitly through requiredAssets. MissingAssets reports unresolved identifiers. Save and ToBytes reject unresolved dependencies. The library cannot infer file references from arbitrary JSON strings. Tools must translate external references into declared names and embed their content.</li>
+<li>DocumentNames, AssetNames and RequiredAssets expose the package inventory. Use ReadDocument with the same serializer settings used to write your model. Pass ReadAsset results to AssetConverters.Read for custom formats.</li>
+<li>Use ToBytes and Read(FileAsset) for in-memory transfers. The archive and its decoded contents are held in memory during processing. The reader does not extract files or follow external references.</li>
+</ul>
+<h2 id="version-1-archive">Version 1 archive</h2>
+<p>The root file <code>manifest.json</code> describes all payloads. A new QuestEditor package uses this manifest.</p>
+<pre><code class="language-json">{
+  &quot;format&quot;: &quot;EditorKit&quot;,
+  &quot;version&quot;: 1,
+  &quot;documents&quot;: [{ &quot;name&quot;: &quot;quest&quot;, &quot;assets&quot;: [&quot;map.terrain&quot;] }],
+  &quot;assets&quot;: [&quot;map.terrain&quot;]
+}
+</code></pre>
+<ul>
+<li><code>data/quest.json</code> holds the version 1 quest. Its terrain property is the logical name <code>map.terrain</code>. The name must appear in the quest's dependency list.</li>
+<li><code>assets/map.terrain</code> holds the terrain bytes. QuestEditor requires a valid .terrain asset, including the 8 KiB limit and placement checks described in <a href="#drawing">milestone 3</a>.</li>
+<li>A package needs at least one document. Document and asset names use separate namespaces. Names are case-sensitive, with case-only collisions rejected within a namespace. Use 1–96 ASCII letters, digits, underscores, dashes or dots. Start with a letter or digit. Consecutive dots, trailing dots, paths and directory separators are rejected.</li>
+<li>Manifest entries must match the ZIP contents exactly. Unsupported versions, duplicate names, unknown manifest fields, missing entries and undeclared entries fail the import.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th style="text-align: right;">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZIP file</td>
+<td style="text-align: right;">34 MiB</td>
+</tr>
+<tr>
+<td>Combined uncompressed payload, excluding manifest</td>
+<td style="text-align: right;">32 MiB</td>
+</tr>
+<tr>
+<td>Documents plus assets</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td>One document</td>
+<td style="text-align: right;">2 MiB</td>
+</tr>
+<tr>
+<td>One asset</td>
+<td style="text-align: right;">8 MiB</td>
+</tr>
+<tr>
+<td>Manifest</td>
+<td style="text-align: right;">64 KiB</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Overwrite behavior.</strong> PortablePackage.Save refuses existing destinations unless overwrite is explicitly enabled. QuestEditor compares the current file with its last loaded or saved bytes before replacing it. If the file changed or disappeared, save to a fresh filename. Serialization finishes before the temporary file is written. A neighboring temporary file is moved into place after the write succeeds. The comparison and replacement are separate operations, so avoid concurrent writers.</p>
+<h2 id="regression-checks">Regression checks</h2>
+<p>The default solution and the packaging-disabled editor were compiled. The package tests (repository reference: <code>../EditorKit.Tests/PackageTests.cs</code>) were compiled but left unrun. Run them from the default configuration with the following command.</p>
+<pre><code class="language-powershell">dotnet test EditorKit.Tests/EditorKit.Tests.csproj --filter FullyQualifiedName~PackageTests
+</code></pre>
+<ol>
+<li>Move a saved package away from its source map, reopen it, change a marker, save and reopen. Compare terrain, order, notes and coordinates.</li>
+<li>Save a JSON copy. Open it with packaging disabled and export terrain. Check that the original package remains available.</li>
+<li>On disposable copies, remove the embedded map or change the manifest version. A failed open should leave the current quest, save path and history intact.</li>
+<li>Modify the active package externally, then try Save. Confirm the conflict is reported and the external contents survive.</li>
+</ol>
+<p>Keep the format rules and regression checks current when fixing related bugs.</p>
+</article>
+<article id="generation"><h1 id="milestone-5-observable-properties">Milestone 5 · Observable properties</h1>
+<p><a href="#framework">Setup</a> · Generator (repository reference: <code>../EditorKit.Generators/ObservablePropertyGenerator.cs</code>) · Runtime model (repository reference: <code>../EditorKit/ObservableModel.cs</code>) · Fields and history (repository reference: <code>../EditorKit/Editing.cs</code>)</p>
+<p>Milestone 5 covers ED-4 and the A9 comparison in the <a href="#specification">specification</a>. Portfolio can compile the same editor against generated or ordinary properties. QuestEditor continues to use ordinary models. Neither the EditorKit runtime nor QuestEditor references the generator.</p>
+<h2 id="compare-the-two-modes">Compare the two modes</h2>
+<p>Run these from the solution root. Close the first app before switching modes. Each command builds the selected configuration.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Command</th>
+<th>What <strong>Use file name</strong> does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generated, the Portfolio default</td>
+<td><code>dotnet run --project Portfolio</code></td>
+<td>Assigns directly to <code>model.Name</code>. The generated setter records the edit and notifies the inspector.</td>
+</tr>
+<tr>
+<td>Ordinary</td>
+<td><code>dotnet run --project Portfolio -p:EnableGeneration=false</code></td>
+<td>Calls <code>history.Set</code> and refreshes the name field explicitly.</td>
+</tr>
+</tbody>
+</table>
+<p>Both modes preserve the JSON schema and support live editing, drafts, bulk changes and undo. To rebuild the default version after switching, run <code>dotnet build EditorKit.slnx</code>. The solution lists the generator as a separate project. Build just the Portfolio project with generation disabled to omit the analyzer project entirely.</p>
+<p>PortfolioData.cs (repository reference: <code>../Portfolio/PortfolioData.cs</code>) switches the model declarations. Program.cs (repository reference: <code>../Portfolio/Program.cs</code>) shows both binding paths. The generated properties are Project.Name, Project.Summary and Media.Poster. Each entry's project and media object use the same entry as their history target. Loading a different portfolio or changing between draft and live mode replaces subscriptions. Closing the window releases them.</p>
+<h2 id="enable-generation-in-another-tool">Enable generation in another tool</h2>
+<p>Reference EditorKit and add the generator as an analyzer in the <strong>project that declares the model</strong>. Adjust relative paths for your project.</p>
+<pre><code class="language-xml">&lt;ItemGroup&gt;
+  &lt;ProjectReference Include=&quot;../EditorKit/EditorKit.csproj&quot; /&gt;
+  &lt;ProjectReference Include=&quot;../EditorKit.Generators/EditorKit.Generators.csproj&quot;
+                    OutputItemType=&quot;Analyzer&quot; ReferenceOutputAssembly=&quot;false&quot; /&gt;
+&lt;/ItemGroup&gt;
+</code></pre>
+<p>The analyzer targets .NET Standard 2.0 and uses Microsoft.CodeAnalysis.CSharp 4.8.0 at build time. The desktop applications target .NET 10. A normal build generates the properties. There is no separate generation command.</p>
+<pre><code class="language-csharp">using EditorKit;
+
+public sealed partial class Item
+{
+    [ObservableProperty] private string _title = &quot;&quot;;
+    [ObservableProperty] private int _quantity;
+}
+</code></pre>
+<p>Use a partial class with writable private instance fields. Nested classes require partial containing classes. Generic classes and existing base classes derived from ObservableModel are supported. The generator supplies the ObservableModel base class for classes without an explicit base, which implements INotifyPropertyChanged. It removes leading underscores and capitalizes the first remaining character, yielding Title and Quantity above. It preserves field initializers and nullable types. Avoid names that collide with existing members. Diagnostic EKG001 identifies unsupported declarations and naming conflicts. Records, unrelated base classes, static fields and read-only fields remain unsupported. Use manual binding or notifications for these model shapes.</p>
+<h3 id="connect-a-model-to-history-and-a-field">Connect a model to history and a field</h3>
+<pre><code class="language-csharp">var item = new Item { Title = &quot;Lantern&quot; };
+var history = new History();
+using var tracking = history.Track(item, target: item);
+using var title = new StringField(&quot;Title&quot;);
+title.Bind(item, nameof(Item.Title), () =&gt; item.Title, value =&gt; item.Title = value, history);
+
+item.Title = &quot;Brass lantern&quot;;
+history.Undo();
+history.Redo();
+</code></pre>
+<p>Keep both handles alive while editing. In a window, store tracking handles until the model is removed or the window closes. The example's using declarations suit a short scope.</p>
+<table>
+<thead>
+<tr>
+<th>Mechanism</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Generated setter</td>
+<td>Compares values with EqualityComparer<T>.Default. Equal assignments do nothing. A changed value raises PropertyChanged even without a history subscription. Writing the backing field bypasses this behavior.</td>
+</tr>
+<tr>
+<td>History.Track</td>
+<td>Records direct assignments after attachment. An explicit target identifies the record on undo and redo. Otherwise the current History.Target is captured. Only one active tracking handle is allowed per object.</td>
+</tr>
+<tr>
+<td>Field.Bind with a notification source</td>
+<td>Observes the named property, refreshes after external changes and cancels outstanding field validation on refresh. Rebinding or disposing removes the subscription. Detaching a control keeps the binding alive.</td>
+</tr>
+<tr>
+<td>Ordinary Bind</td>
+<td>Supports field edits and history without notification support. Use explicit history for external writes and call Refresh to display them. From milestone 6, binding with a history also refreshes changed values on undo and redo.</td>
+</tr>
+<tr>
+<td>Undo, redo and commands</td>
+<td>The same history suppresses automatic recording while executing a command or replaying it. A multi-property command or bulk edit stays one step. Commands must perform their writes directly and cannot recursively execute another command on that history.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="boundaries-and-ownership">Boundaries and ownership</h2>
+<ul>
+<li>Attach tracking <strong>after</strong> loading or initializing models. Disposing a handle stops future recording. Existing undo entries still refer to their original objects. Clear obsolete history before reusing those objects in another history.</li>
+<li>Use the same history for a model, its bindings and any commands that write it. Track nested objects separately. If a child object is replaced, detach its old handle and attach the new child. Track drafts with the draft history.</li>
+<li>A setter observes replacement of a value. It cannot observe changes inside an existing list or other mutable object. Use explicit commands for list mutations and snapshots for mutable undo values. Portfolio keeps its systems editor on this path.</li>
+<li>Direct assignments bypass field validators. Validate programmatic input before writing it. An observing field refreshes and displays synchronous errors, but cannot veto an assignment that already occurred. OnChanged is for accepted field edits. Use PropertyChanged for model notifications and perform UI-bound edits on the UI thread.</li>
+<li>History is in memory. Generating properties and recording changes never initiate a save.</li>
+</ul>
+<h2 id="manual-checks">Manual checks</h2>
+<p>Both build modes compiled. The app and regression tests (repository reference: <code>../EditorKit.Tests/ObservableTests.cs</code>) were left unrun. Use the following command to run the generated-model tests in the default configuration.</p>
+<pre><code class="language-powershell">dotnet test EditorKit.Tests/EditorKit.Tests.csproj --filter FullyQualifiedName~ObservableTests
+</code></pre>
+<ol>
+<li>Open a disposable portfolio in generated mode. Give a project a name different from its file stem. Click <strong>Use file name</strong> twice. One undo should restore the custom name. Redo should update the inspector and views.</li>
+<li>Edit the summary and poster. Check that each accepted change has one undo step. Apply a multi-record summary edit and undo the batch in one step.</li>
+<li>Start a draft, use the filename action, and discard. Repeat and apply. Undo the applied draft once in live mode. Confirm no disk changes until Save.</li>
+<li>Save, reopen and repeat in ordinary mode. Compare the file contents and undo behavior. An untracked direct assignment to an ordinary property requires manual refresh.</li>
+</ol>
+<p>Update the relevant behavior and regression cases alongside future fixes.</p>
+</article>
+<article id="fields"><h1 id="milestone-6-typed-fields-and-editing-fixes">Milestone 6 · Typed fields and editing fixes</h1>
+<p><a href="#framework">Setup</a> · Example window (repository reference: <code>../Portfolio/FieldExamples.cs</code>) · <a href="#audit">Specification audit</a></p>
+<h2 id="try-the-example">Try the example</h2>
+<p>From the solution root, build and start Portfolio with the field examples flag.</p>
+<pre><code class="language-powershell">dotnet build EditorKit.slnx
+dotnet run --project Portfolio --no-build -- --fields
+</code></pre>
+<p>The example runs entirely in memory. Choosing a file stores a reference. No portfolio opens or changes. Close the window to discard the example state. Omit <code>--fields</code> for normal Portfolio editing.</p>
+<h2 id="field-api">Field API</h2>
+<p>Typed fields (repository reference: <code>../EditorKit/TypedFields.cs</code>) and choices (repository reference: <code>../EditorKit/Choice.cs</code>) use the same Field<T> (repository reference: <code>../EditorKit/Editing.cs</code>) pipeline as text and drawing fields. Value returns the last accepted value. Invalid or pending proposals stay visible until corrected or refreshed. A rejected proposal never calls the bound setter or adds an undo step.</p>
+<pre><code class="language-csharp">var history = new History();
+int count = 5;
+var quantity = new NumberField&lt;int&gt;(&quot;Quantity&quot;);
+quantity.ValidateWith(Rules.Range(1, 100));
+quantity.Bind(() =&gt; count, value =&gt; count = value, history);
+
+var scale = new NumberField(&quot;Scale&quot;, 1m);
+scale.ValidateWith(Rules.Range(0.1m, 5m));
+var enabled = new BooleanField(&quot;Enabled&quot;, true);
+var quality = new Choice&lt;string&gt;(&quot;Quality&quot;, [&quot;Low&quot;, &quot;Normal&quot;, &quot;High&quot;], &quot;Normal&quot;);
+var policy = new Choice&lt;BulkPolicy&gt;(&quot;Policy&quot;, BulkPolicy.Atomic);
+var poster = new FileField(&quot;Poster&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;);
+poster.OnChanged += file =&gt; Console.WriteLine(file?.Name ?? &quot;Cleared&quot;);
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NumberField</td>
+<td>Uses decimal by default. Use NumberField<T> for numeric structs implementing INumber<T>, such as int or double. Supply a CultureInfo to override the current culture. Parsing uses NumberStyles.Float, including signs, decimal points and exponents. Group separators, nonfinite numbers, overflow and unparseable text are rejected.</td>
+</tr>
+<tr>
+<td>Rules.Range</td>
+<td>Both endpoints are inclusive. Use the field's numeric type for both bounds. Reversed or nonfinite bounds throw when constructing the validator.</td>
+</tr>
+<tr>
+<td>BooleanField</td>
+<td>Uses a two-state checkbox and a bool value.</td>
+</tr>
+<tr>
+<td>Choice<T></td>
+<td>Enum constructors infer the options. Other types take an explicit sequence of non-null values. The initial value must be present. The existing enum-only constructor and Changed event remain available. Use OnChanged for the accepted value.</td>
+</tr>
+<tr>
+<td>FileField</td>
+<td>Value is FileAsset or null. Choose opens the local picker and Clear proposes null. Picker cancellation leaves the value unchanged. Assign a byte, stream or resource asset programmatically when needed. File filters guide the picker. Use validators for actual content checks and apply storage policy in the tool.</td>
+</tr>
+</tbody>
+</table>
+<p>Bindings with a History refresh changed values on undo and redo, including ordinary models. Direct assignments to ordinary properties still need Refresh. Rebinding and disposal remove the previous subscriptions. Notification-aware bindings remain available for generated models. Refresh discards any pending proposal and reloads the accepted value.</p>
+<h2 id="four-behavior-changes">Four behavior changes</h2>
+<ol>
+<li><strong>Expandable lists.</strong> Load supplies the template. Refresh moves each existing section with its record, creates sections for additions and disposes removed sections. Reference types use object identity and value types use equality. Reuse record instances to preserve bound controls. Use Load to replace the template.</li>
+<li><strong>String lists.</strong> AddItem and RemoveItem use the editor's history. Changes in list length rebuild positional fields, including after undo and redo. Disposal stops listening. Call Refresh after external list changes. Keep structural mutations in the same history so older index-based edits remain meaningful.</li>
+<li><strong>Drafts.</strong> Apply returns true after executing a live transfer and false when an optional equivalence function finds no changes. Either successful outcome closes the session. Without a comparison, Apply always executes the transfer, including for an unchanged draft. This protects changes made directly to ordinary properties and nested lists. Supply a comparison to avoid empty undo entries. Portfolio (repository reference: <code>../Portfolio/Workspace.cs</code>) compares ordered membership, names, summaries, posters and systems. A fully undone draft therefore closes without touching live history. The session still needs a deep copy and a reversible transfer. Use draft history for draft undo.</li>
+<li><strong>Virtualized input.</strong> List detail and grid thumbnail templates can contain fields, nested containers or sections. When a row leaves the viewport, a template with rejected input, an open picker or a pending check is retained by record reference. Selection, filtering, sorting and suspension preserve it. Reappearing rows rebuild selection controls separately. Removing a record from the source and refreshing, or disposing the view, disposes its editors and cancels their checks. A suspended view reconciles membership on its next Load. A custom widget with its own unsaved state can override HasUncommittedInput.</li>
+</ol>
+<p>Virtualization uses configurable fixed heights for headings, expanded details and cards. See <a href="#reliability">Milestone 10</a>. Retained editors use memory until their proposals resolve and the viewport updates, their records leave the source or the view closes. Bind accepted values to the model and supply one stable instance per record. Large collections with many simultaneous rejected edits can keep more controls alive than the visible row count.</p>
+<h2 id="manual-checks">Manual checks</h2>
+<p>Both Portfolio configurations and the regression test sources compiled. No tests or desktop applications were run as part of implementation.</p>
+<ol>
+<li>Set Scale to 0.1 and 5, then try 6 or invalid text. Check that rejected input leaves the last accepted value and undo stack intact. Toggle Enabled, change Quality and choose or clear an asset. Undo and redo each.</li>
+<li>Edit the second note, reverse the notes and open the corresponding section. Check that the same item retains its note. Add and remove tags, undo and redo, then edit the last visible tag.</li>
+<li>In the quantity grid, enter 101. Scroll away, return and toggle selection. Check that the invalid proposal stays on the original item. Enter 42 and scroll away during the 1.2-second example check. Return and use Edit to display the accepted quantity.</li>
+<li>In ordinary Portfolio, start a draft, change a name and undo every change. Apply should report an unchanged draft. Make a nested change in another draft, apply, then undo once in live mode.</li>
+<li>Run the new automated cases with the following command. They include simulated viewport transitions. Actual scrolling, focus and native file dialogs still need desktop testing.</li>
+</ol>
+<pre><code class="language-powershell">dotnet test EditorKit.Tests/EditorKit.Tests.csproj --filter &quot;FullyQualifiedName~FieldTests|FullyQualifiedName~DraftTests&quot;
+</code></pre>
+<p>Field regression cases (repository reference: <code>../EditorKit.Tests/FieldTests.cs</code>) · Draft regression cases (repository reference: <code>../EditorKit.Tests/DraftTests.cs</code>)</p>
+</article>
+<article id="styling"><h1 id="milestone-7-themes-styling-and-layout">Milestone 7 · Themes, styling and layout</h1>
+<p><a href="#framework">Setup</a> · Style API (repository reference: <code>../EditorKit/Styling.cs</code>) · Field examples (repository reference: <code>../Portfolio/FieldExamples.cs</code>) · <a href="#audit">Specification audit</a></p>
+<h2 id="try-it">Try it</h2>
+<p>From the solution directory after building, open the in-memory example.</p>
+<pre><code class="language-powershell">dotnet run --project Portfolio --no-build -- --fields
+</code></pre>
+<ol>
+<li>Select a quantity with <strong>+</strong> and enter an invalid scale such as 9. Click <strong>Switch theme</strong> twice. Check the panels, selected check mark, error color and unchanged input. The switch button uses the shared toolbar padding with a larger local font.</li>
+<li>Click <strong>Align labels</strong>. Scale and Enabled follow the inspector width and alignment. Quality keeps its own width while changing alignment. Asset changes width but stays left-aligned.</li>
+<li>Click <strong>Resize inspector</strong>. The inspector switches between 390 and 460 logical pixels. Check that the other panel takes the remaining space, including while a quantity is being validated.</li>
+<li>Undo a valid edit after switching themes. The history should contain only model edits. Closing the example discards its data and theme choice.</li>
+</ol>
+<p>The <a href="#acceptance">A4 lifecycle exercise</a> uses the same window. Move Quality into a second container, hide and disable it, then restore it before checking the 75-pixel label width. Dispose Quality only after finishing the other exercises.</p>
+<h2 id="select-or-customize-a-global-theme">Select or customize a global theme</h2>
+<p>The desktop host starts with compact Fluent controls and the dark EditorKit palette. Set the theme before launch or change it on the UI thread while the application is open. The setting applies across windows and to new controls. Detached widgets continue to receive changes until disposed. A weak registry avoids retaining abandoned controls.</p>
+<pre><code class="language-csharp">var light = EditorTheme.Light;
+EditorThemes.Current = light with
+{
+    Section = light.Section with { Background = EditorStyle.Color(&quot;#F4F6FA&quot;), Padding = 10 },
+    Heading = light.Heading with { Foreground = EditorStyle.Color(&quot;#194572&quot;) },
+    Layout = light.Layout with { Gap = 8 }
+};
+</code></pre>
+<p>Start from the matching preset. <code>IsDark</code> selects the native Fluent variant. Changing that flag alone leaves the other palette values intact. Theme changes do not save preferences or alter model history.</p>
+<h2 id="share-a-style-and-override-individual-values">Share a style and override individual values</h2>
+<pre><code class="language-csharp">var shared = new EditorStyle { FontSize = 14, Margin = 3 };
+var name = new Caption(&quot;Name&quot;) { Style = shared };
+var status = new Caption(&quot;Draft&quot;)
+{
+    Style = shared,
+    Overrides = new EditorStyle { FontSize = 16 }
+};
+status.Overrides = null; // Return to 14 and keep the shared margin.
+status.Style = null;     // Return to the current caption theme.
+</code></pre>
+<p>Each property resolves independently from <code>Overrides</code>, then <code>Style</code>, then the current theme role. Null falls through. Zero is an explicit spacing value. Replace immutable records with <code>with</code> to keep other values. <code>ResolvedStyle</code> reports EditorKit values before native control behavior. Explicit native local values can supersede them.</p>
+<table>
+<thead>
+<tr>
+<th>Theme role</th>
+<th>What it controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Section</td>
+<td>Panel background, uniform padding and margin</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>Container background and margin, plus spacing on stack panels</td>
+</tr>
+<tr>
+<td>Caption and Heading</td>
+<td>Text foreground, background, font size and margin</td>
+</tr>
+<tr>
+<td>Button and SelectedButton</td>
+<td>Button colors, font size, padding and margin. Selected buttons fall back to Button for unset values.</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>Row background, margin and padding. Foreground and font size affect the label. ErrorForeground affects validation messages, including pending checks.</td>
+</tr>
+</tbody>
+</table>
+<p>Only applicable properties affect each control. Fluent supplies native input surfaces, focus and interaction states. Custom drawing colors remain under the drawing callback’s control. Check contrast in both variants, especially for reusable styles with fixed colors.</p>
+<h2 id="compose-and-update-a-layout">Compose and update a layout</h2>
+<pre><code class="language-csharp">var inspector = new Stack
+{
+    Name = &quot;Inspector&quot;,
+    LabelWidth = 140,
+    LabelAlignment = LabelAlignment.Right
+};
+var title = new StringField(&quot;Title&quot;) { LabelWidth = 100 };
+var notes = new StringField(&quot;Notes&quot;, multiline: true)
+{
+    Position = LabelPosition.Top,
+    LabelAlignment = LabelAlignment.Left
+};
+inspector.Add(title, notes);
+var workspace = new Split(&quot;300,*&quot;) { Name = &quot;Workspace&quot; };
+workspace.Add(inspector, new Caption(&quot;Preview&quot;));
+workspace.Sizes = &quot;360,*&quot;;
+title.LabelWidth = null; // Inherit 140 again.
+</code></pre>
+<ul>
+<li>Set <code>Name</code> when constructing a widget. Keep the C# reference for later mutations. Names map to native names and do not create a global lookup dictionary.</li>
+<li>Use <code>Width</code>, <code>Height</code> and their minimum and maximum properties to constrain widgets. Set <code>Stack.Horizontal</code> for orientation. <code>Stack.Gap</code> writes the local gap override. Set it to null to inherit spacing again.</li>
+<li><code>Split.Sizes</code> accepts fixed, proportional and Auto tracks on the original axis. Supply one slot per child. Resizing preserves existing tracks’ native minimum and maximum constraints. The developer owns panel sizes and order. No draggable divider is added.</li>
+<li>Direct children inherit their container’s label settings. Defaults are a 110-pixel label column on the left and left-aligned text. A field can independently set or clear <code>LabelWidth</code>, <code>Position</code> and <code>LabelAlignment</code> (Left, Center or Right). Top labels span the row and reuse the width setting when moved back to the left. Nested containers manage their own defaults.</li>
+<li>Changing a layout does not recreate fields. Remove a widget before adding it elsewhere. Dispose detached widgets when no longer needed.</li>
+</ul>
+<p>The regression cases (repository reference: <code>../EditorKit.Tests/StyleTests.cs</code>) cover fallback, disposal, reparenting and layout updates. Desktop rendering, focus and platform behavior still need manual checks.</p>
+</article>
+<article id="collections"><h1 id="milestone-8-nested-trees-shared-editing-and-large-views">Milestone 8 · Nested trees, shared editing and large views</h1>
+<p><a href="#editing">Portfolio walkthrough and sample data</a> · <a href="#audit">Specification audit</a> · Regression cases (repository reference: <code>../EditorKit.Tests/CollectionEditingTests.cs</code>)</p>
+<h2 id="try-portfolio">Try Portfolio</h2>
+<p>After building, run <code>dotnet run --project Portfolio --no-build</code>. Open a disposable portfolio with several systems, some repeated first systems and a mix of poster references. The <a href="#editing">dataset instructions</a> also cover large collections and bulk failures.</p>
+<ol>
+<li><strong>Tree</strong> groups by first system and then by whether a poster reference is set. Select projects under two systems. Collapse one <strong>Without poster</strong> branch. The identically named branch under the other system should stay open. Hidden selections still count. Filter and clear the search, then reopen the parent and check its child state.</li>
+<li><strong>Grid</strong> shows a loading message while a poster decodes. Scroll quickly, change the window width and toggle selection. Check that late images stay with their original project. A blank reference shows <strong>No poster</strong> and a failed decode shows <strong>Poster unavailable</strong>.</li>
+<li><strong>Bulk inspector</strong> shows common values or <strong>Mixed</strong>. Systems are displayed as names. Enter a proposal and switch operations. The proposal should clear. Choose <strong>AppendSummary</strong> and apply a suffix. Check each original prefix, name, poster and system list. Undo once. Repeat with <strong>AddSystem</strong> and check the readable preview under <strong>ConfirmPartial</strong>.</li>
+<li><strong>Cross-view check</strong> sorts Table, filters Grid, edits a project and revisits List and Tree. Check selection, source order and edits after scrolling away and back. With the large dataset, compare typing and scrolling in source order with filtered, sorted and grouped views. Check memory after scrolling past many posters. No timing or memory measurements have been made for this release.</li>
+</ol>
+<h2 id="define-a-tree">Define a tree</h2>
+<p>RecordView (repository reference: <code>../EditorKit/RecordView.cs</code>) accepts one branch path per record. Each segment is a separate label. An empty path places a record at the root. Omitting <code>TreePath</code> preserves the single-level <code>Group</code> API.</p>
+<pre><code class="language-csharp">var tree = new RecordView&lt;Asset&gt;(Presentation.Tree, a =&gt; a.Name, Inspect, selection)
+{
+    TreePath = a =&gt; [a.Team, a.Category, a.Folder],
+    Sort = (a, b) =&gt; StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name)
+};
+tree.Load(assets);
+tree.SetCollapsed([&quot;Design&quot;, &quot;Icons&quot;], true);
+</code></pre>
+<p>Search and filters apply to records before grouping. Sort determines record order and the first appearance of sibling branches. Each node shows its direct records before subbranches. Branch identity uses the complete, case-sensitive path. A slash inside a label is literal. Collapsing a parent preserves its descendants’ expansion state. Use <code>ResetExpansion()</code> followed by <code>Refresh()</code> or <code>Load(...)</code> when switching datasets.</p>
+<p>The source stays flat and in its original order. Each record is a selectable leaf. Branches are headings. Keep one stable object per record and share a <code>Selection&lt;T&gt;</code> between views that should follow the same selection.</p>
+<h2 id="edit-one-shared-property">Edit one shared property</h2>
+<p>SharedProperty and SharedEditor (repository reference: <code>../EditorKit/SharedEditor.cs</code>) accept a typed getter, setter, optional display formatter and an unbound proposal field. Define properties explicitly so a tool exposes only values it can safely change.</p>
+<pre><code class="language-csharp">var quantity = new SharedProperty&lt;Item, int&gt;(&quot;Quantity&quot;,
+    item =&gt; item.Quantity, (item, value) =&gt; item.Quantity = value);
+var input = new NumberField&lt;int&gt;(&quot;New quantity&quot;, 1);
+input.ValidateWith(Rules.Range(1, 100));
+var editor = new SharedEditor&lt;Item, int&gt;(selection.Snapshot(), quantity, input);
+inspector.Add(editor);
+
+// In the apply handler, after the user enters a valid proposal
+var plan = await editor.PrepareAsync((_, value, _) =&gt;
+    Task.FromResult(value &lt;= 100 ? Check.Valid : Check.Invalid(&quot;Over limit&quot;)));
+if (plan.CanCommit) plan.Commit(history);
+editor.Refresh();
+</code></pre>
+<ul>
+<li>Supply a nonempty selection. Targets are captured once and deduplicated by reference. Call <code>SetTargets</code> or rebuild the editor when selection changes. The editor cancels its own plans on proposal change, target replacement and disposal. Cancel explicitly when the tool changes policies or operations. Portfolio (repository reference: <code>../Portfolio/BulkInspector.cs</code>) shows this lifecycle.</li>
+<li><code>TryGetCommon</code> compares original values with default typed equality. <code>IsMixed</code> reports differences independently of display text. Use immutable snapshots with value equality for collections. A literal value of “Mixed” is quoted so it remains distinguishable from the indicator.</li>
+<li>The proposal starts with the field’s own value. No write happens until commit. Invalid or pending input blocks preparation. Pass <code>transform: (before, proposal) =&gt; before + proposal</code> for relative edits. The validator receives the resulting value for each target. Pass <code>validationVersion</code> to capture relevant dependent values, such as a quantity limit, and invalidate a plan if they change before confirmation.</li>
+<li>Only the chosen setter runs. Use the same <a href="#editing">bulk policies</a> for validation, confirmation, rollback and one-step history. Call <code>Refresh()</code> on the shared editor after commit or replay to update the current-value caption.</li>
+</ul>
+<h2 id="refresh-only-what-changed">Refresh only what changed</h2>
+<table>
+<thead>
+<tr>
+<th>RecordView method</th>
+<th>When to call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Load(items)</code></td>
+<td>New dataset or changed membership. Reconciles retained editors with the source.</td>
+</tr>
+<tr>
+<td><code>Refresh()</code></td>
+<td>Full projection and row rebuild, including template changes or external file changes.</td>
+</tr>
+<tr>
+<td><code>RefreshChanges()</code></td>
+<td>Same source membership. Recompute search, filtering, sorting and grouping while reusing unchanged rows.</td>
+</tr>
+<tr>
+<td><code>RefreshRows()</code></td>
+<td>Same records, order, grouping and visibility. Update realized rows without scanning the source.</td>
+</tr>
+</tbody>
+</table>
+<p>Set <code>RowVersion</code> to an immutable value containing everything that affects the row and its template. For example, Portfolio grid rows use the project name and poster path. Reuse requires the same slot, record reference, depth, row kind, expansion state and equal version. Without a version the incremental methods rebuild visible rows. A file replaced at the same path needs a full refresh. Selection changes update just the selection buttons.</p>
+<p>The viewport uses configurable logical sizes. Defaults are <code>RowHeight = 44</code>, <code>DetailHeight = 120</code>, <code>CardWidth = 210</code> (target column width) and <code>CardHeight = 180</code> (minimum 88). Set sizes before loading or refresh afterward. Allow room for the 44-pixel grid action row and validation messages. Long content can clip. Pending and rejected editors follow the <a href="#fields">milestone 6 retention rules</a>.</p>
+<p>Picture.ShowAsync (repository reference: <code>../EditorKit/Controls.cs</code>) starts on the UI thread. Up to two images decode concurrently. Replacing or disposing a picture cancels waiting requests. An in-progress decode may finish and its stale bitmap is then disposed. Portfolio uses this for grid thumbnails. Its single inspector preview still loads synchronously.</p>
+<p>Filtering and tree construction scan the in-memory source. Sorting, file opening, bulk report generation and retained invalid editors still have costs proportional to the data involved. Use RecordView for large collections. The standalone Table and ExpandableList helpers remain eager.</p>
+</article>
+<article id="reliability"><h1 id="milestone-10-correctness-and-reliability">Milestone 10 · Correctness and reliability</h1>
+<p><a href="#audit">Specification audit</a> · <a href="#acceptance">Acceptance guide</a></p>
+<h2 id="binding-and-asynchronous-operations">Binding and asynchronous operations</h2>
+<p>Fields using the same history reread their model after an ordinary edit or replay. Fields currently committing skip their own notification. A commit snapshots the current getter value for undo and reads the actual stored value after a setter normalizes it. Redo uses the stored value. If normalization produces the original value, there is no new history step. For manual tracked property edits, use <code>history.Set(() =&gt; model.Name, value =&gt; model.Name = value, proposal)</code> when the setter may normalize. Getter-aware setters must accept and faithfully restore canonical values. Undo or redo that cannot restore the recorded value fails without moving the history cursor, and the framework attempts to restore the pre-replay value. Direct ordinary-property writes without a history or notifications still require explicit refresh.</p>
+<p>Portfolio invalidates poster picker and validation requests on replacement, Clear, selection change, draft discard or close. Poster validation checks a supported signature, a 64 MiB file-size limit, and thumbnail decoding on a worker. Native decoder support differs by platform. A successful thumbnail decode confirms that preview-sized decoding succeeds.</p>
+<p>Synchronous validators that throw surface an Unavailable result. A failed bound write attempts to restore the previous value, and rollback failures are reported as an aggregate error. History observers are invoked independently after the outcome is established. Inspect <code>History.NotificationErrors</code> or subscribe to <code>NotificationFailed</code>, and inspect <code>Field.CallbackErrors</code> for exceptions from accepted-value callbacks. Custom commands still own rollback of their own arbitrary side effects.</p>
+<p>QuestEditor also guards Open, Save, Import and Export using the quest identity and an operation revision. Replacing the quest, editing it, selecting another objective, starting a newer operation or closing the window invalidates older requests. Native dialog behavior still requires desktop checks.</p>
+<p>SharedEditor owns cancellation for its current proposal. A new proposal, rejected input, target replacement, editor disposal, or another preparation invalidates the previous plan. Use SetTargets when selection changes, and Cancel when the tool changes operation or policy. BulkPlan remains usable independently. For validators that read related properties, supply a <code>validationVersion</code> function returning an immutable snapshot of every relevant dependency (or a monotonic version covering them). The plan compares these snapshots after validation and before committing, and throws if any changed. Without this function, callers must invalidate plans when their dependencies change.</p>
+<pre><code class="language-csharp">var plan = await editor.PrepareAsync(
+    (item, proposed, _) =&gt; Task.FromResult(proposed &lt;= item.Capacity
+        ? Check.Valid : Check.Invalid(&quot;Over capacity&quot;)),
+    BulkPolicy.ConfirmPartial,
+    validationVersion: item =&gt; item.Capacity);
+// Confirm only after showing the proposed results.
+plan.Commit(history, confirmed: true);
+</code></pre>
+<h2 id="layout-and-ownership">Layout and ownership</h2>
+<p>RecordView supports RowHeight, DetailHeight (default 120), and CardHeight (minimum 88). List detail offsets are calculated separately from heading offsets. Set a sufficient height for the template, or compose a scrollable Section for unusually long content. Details remain fixed at the configured height. Section now tracks its body and detaches it if the body is explicitly disposed. A widget can have only one container or section owner. A disposed expandable body leaves the heading intact, and ExpandableList refresh replaces the empty section with a fresh template for the record.</p>
+<h2 id="draft-asset-staging">Draft asset staging</h2>
+<p>Use the session's Assets to snapshot a replacement while the draft is open.</p>
+<pre><code class="language-csharp">var snapshot = session.Assets.Stage(&quot;poster&quot;, FileAsset.FromPath(path));
+session.Draft.Poster = snapshot;
+</code></pre>
+<p>Stage replaces an earlier snapshot for the same key. Get retrieves it, Remove releases the registry reference, and Apply or Discard disposes the registry. The returned FileAsset is independent of the original file. A model retaining a snapshot can transfer it on Apply and write or package it explicitly on Save. Supply copy and equivalence rules for your model. Staging uses memory, so tools should set appropriate limits for large assets. Portfolio continues to store relative poster references.</p>
+<h2 id="package-dependency-discovery">Package dependency discovery</h2>
+<p>SetDocument accepts an optional typed discoverReferences callback alongside explicit requiredAssets. Return every asset identifier used by the document. MissingAssets reports unresolved identifiers and export fails until all are embedded. Names must be valid package identifiers. QuestEditor supplies its terrain identifier using this API. Arbitrary JSON cannot identify which strings represent file references without a schema, so the caller defines the discovery rule.</p>
+<h2 id="multi-file-save-recovery">Multi-file save recovery</h2>
+<p>Portfolio validates and checks conflicts before saving. It records prior file bytes, replaces files individually with the index last, and publishes its new in-memory snapshots only after completion. If a later replacement fails, it attempts to restore previous bytes or remove files created by the failing save, in reverse order. It checks that each file still contains the data it wrote before restoring it. Restoration failures are reported with the affected errors. A failed restore requires manual reconciliation and reopening.</p>
+<p>This is in-process recovery. A power loss or process crash between replacements can still require restoration from backup, and concurrent writers can race filesystem conflict checks. Avoid concurrent external edits.</p>
+<h2 id="source-generation">Source generation</h2>
+<p>The generator now handles generic partial classes, nested classes inside partial containing classes, and base classes derived from ObservableModel. Unrelated base classes, records, static models, file-local declarations and unsupported fields still use manual binding. Diagnostics report unsupported declarations.</p>
+<h2 id="manual-regression-checks">Manual regression checks</h2>
+<p>Windows verification with .NET SDK 10.0.402 passed all four test configurations (105 tests in the default configuration). The cases exercised canonical setters, peer refresh, exception handling, dependent-plan invalidation, draft snapshots, section disposal, dependency discovery, generic model generation and later-file save rollback and retry. Desktop poster validation accepted and saved a valid PNG and rejected both a truncated PNG and a valid-signature file larger than 64 MiB while preserving the accepted reference. The saved reference reopened successfully. Native dialog supersession timing and the complete cross-platform desktop checklist remain pending.</p>
+<ul>
+<li>Bind two fields to one ordinary property with a shared history. Use a trimming setter, enter padded text, edit each field in turn, undo twice and redo twice. Check both visible values and callbacks. Try a throwing synchronous rule, a setter that throws after writing, and a throwing history observer. Check rollback, error feedback and independent notifications.</li>
+<li>Start a poster check or picker and supersede it or close the window. Verify stale results do not update the active record. Choose a valid PNG, then a truncated PNG and an oversized file.</li>
+<li>Expand a list with a multi-field detail editor. Increase DetailHeight, then scroll away during a rejected or pending edit and come back.</li>
+<li>Prepare a shared plan, change its proposal or targets, and check that the old plan cannot commit. Repeat with a related capacity property captured by validationVersion, change capacity before confirmation and verify zero writes.</li>
+<li>Create two projects in a disposable directory. Force the later save to fail by creating a directory at its expected new project filename. Verify the earlier file and index are restored, remove the temporary directory and retry.</li>
+<li>Stage a local file, change the source, discard the draft, then repeat with Apply and explicitly save the retained snapshot.</li>
+<li>Dispose the body of an expandable list item and refresh the same item. Check that its heading and replacement editor still work.</li>
+<li>In QuestEditor, exercise closing or superseding Open, Save, Import and Export dialogs before their results return, where the platform allows it. Confirm stale operations have no effect.</li>
+<li>Export a package with a discovered dependency missing, embed it, retry and reopen.</li>
+<li>Compile a nested generic observable model with a compatible base and check notifications and history.</li>
+<li>Complete the <a href="#acceptance">A1–A9 acceptance checklist</a>. Runtime and performance results remain pending.</li>
+</ul>
+</article>
+<article id="acceptance"><h1 id="milestone-9-acceptance-guide">Milestone 9 · Acceptance guide</h1>
+<p><a href="#specification">Specification §8</a> · <a href="#audit">Audit</a> · <a href="#framework">Build and sample setup</a></p>
+<p>The code review and compilation checks cover both Portfolio model modes and both QuestEditor packaging modes. Follow the additional <a href="#reliability">Milestone 10 regression exercises</a> for the later reliability changes. No application or test was run in this milestone. All runtime results below start as <strong>pending</strong>. Record the OS, build flags, actual outcome and any reproduction steps when you run them.</p>
+<h3 id="milestone-10-verification-on-windows">Milestone 10 verification on Windows</h3>
+<p>On Windows 11 (build 26100) with .NET SDK 10.0.402, all four Release test configurations passed with no failures or skips. The default Debug solution build also passed with warnings treated as errors. The wing-2 source path was supplied through EDITORKIT_WING2, so the Ascension JSON preservation case ran in every configuration.</p>
+<table>
+<thead>
+<tr>
+<th>EnableGeneration</th>
+<th>EnablePackaging</th>
+<th style="text-align: right;">Passed tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>false</td>
+<td>false</td>
+<td style="text-align: right;">91</td>
+</tr>
+<tr>
+<td>false</td>
+<td>true</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr>
+<td>true</td>
+<td>false</td>
+<td style="text-align: right;">96</td>
+</tr>
+<tr>
+<td>true</td>
+<td>true</td>
+<td style="text-align: right;">105</td>
+</tr>
+</tbody>
+</table>
+<p>The desktop Quality lifecycle exercise (A4) passed, including theme switching, layout changes, reparenting, hidden and disabled history replay, and disposal. The A9 filename exercise passed two undo and redo steps in both configurations, including a repeated no-op filename assignment in generated mode. Both saved project JSON files were byte-identical before the subsequent poster exercise. Both configurations reopened through the native picker with the expected filename and cleared history. Generated draft filename edits also passed discard, apply and one-step undo without changing the disk.</p>
+<p>The automated acceptance cases and earlier milestone desktop runs cover parts of A1–A3 and A5–A8. Their full desktop exercises were not repeated on this release. macOS and Linux remain pending.</p>
+<h2 id="prepare-a-disposable-workspace">Prepare a disposable workspace</h2>
+<p>Use the solution root with the .NET 10 SDK. Keep sample edits in new folders. The <a href="#framework">wing-2 copy instructions</a> and <a href="#editing">100-record generator</a> create separate working copies. Use the normal Portfolio window for the file and bulk scenarios. Use the in-memory fields window for A4.</p>
+<pre><code class="language-powershell">dotnet build EditorKit.slnx
+dotnet run --project Portfolio --no-build
+dotnet run --project Portfolio --no-build -- --fields
+dotnet run --project QuestEditor --no-build
+</code></pre>
+<p>Close one window before starting the next command. After changing build flags, rebuild the desired configuration before using <code>--no-build</code>.</p>
+<h2 id="desktop-checklist">Desktop checklist</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Exercise</th>
+<th>What to check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Run the same Portfolio source on Windows, macOS and Linux. Use New in an empty folder, add a project, edit its name, save and reopen.</td>
+<td>Record each OS separately. Check file dialogs, text input, persistence and reopening.</td>
+<td>Windows pending · macOS pending · Linux pending</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>On a copy of wing-2, change Ascension’s name, summary, systems and poster. Save and reopen.</td>
+<td>Compare parsed JSON. Only the intended values change. Check emblem geometry, palette, links, other media fields, settings, other projects and order.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>Create another project, choose an image in a subfolder with spaces, save twice and reopen.</td>
+<td>One index entry. The poster path uses forward slashes, resolves from the settings directory and displays the chosen image.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>In <strong>--fields</strong>, set Quality to High. Click <strong>Move Quality</strong>, <strong>Hide</strong>, <strong>Undo</strong>, <strong>Show disabled</strong>, <strong>Redo</strong>, <strong>Restore</strong>, then <strong>Align labels</strong>. Finally click <strong>Dispose Quality</strong> and <strong>Undo</strong>.</td>
+<td>The top label follows the alternate container. Disabled Quality shows Normal after Undo and High after Redo. Its restored label keeps width 75. After disposal the status still follows history and the field stays gone. Reopen the example to repeat.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Follow the <a href="#editing">draft exercise</a>. Change a system and poster in a draft. Discard. Repeat and apply. Make a separate live edit. Undo twice and redo twice.</td>
+<td>Discard leaves live values intact. Apply is one live step. Compare disk contents before Save.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Use the <a href="#collections">large view walkthrough</a>. Sort Table, filter Grid, edit a selected project in List and revisit Tree. Scroll away, resize and return.</td>
+<td>Selection follows identity. Each view retains its own filters and ordering. Edited values and images stay with the correct record. Check pending and rejected quantities separately in <strong>--fields</strong>.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Use the matrix below with fresh original values for each run.</td>
+<td>Verify exact counts, report reasons, hidden targets, untouched values and one undo per committed batch.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Import harbor terrain, save a package and move only the package to another directory. Reopen it, export JSON, then use the <a href="#packages">packaging-disabled build</a> to reopen and export the JSON again.</td>
+<td>Map and objectives survive the move. The plain build can open and save without the original terrain or package.</td>
+<td>Pending</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Repeat <a href="#generation">the same workflow in both models</a>. Append a single character to Name, click <strong>Use file name</strong>, undo twice, redo twice, save and reopen.</td>
+<td>Two separate history steps in both modes. Each accepted text change is a step. Generated direct assignment updates the field once. Ordinary mode uses explicit history and refresh.</td>
+<td>Pending</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a7-bulk-policy-matrix">A7 · Bulk policy matrix</h2>
+<p>Use <strong>Select visible</strong> on all 100 generated projects with no active filters. For the three-failure run, use <strong>AppendSummary</strong> with <code>!</code>. The first three summaries are already at the limit. For the all-valid run, use <strong>SetSummary</strong> with a new nonempty value. Undo or reopen unsaved data between attempts. Compare names, systems and posters against their original per-record values.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Three failures</th>
+<th>All valid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Atomic</td>
+<td>0 updates, 3 failures, no history entry</td>
+<td>100 updates</td>
+</tr>
+<tr>
+<td>ValidOnly</td>
+<td>97 updates, 3 skipped with reasons</td>
+<td>100 updates</td>
+</tr>
+<tr>
+<td>ConfirmPartial</td>
+<td>97 updates only after confirmation</td>
+<td>100 updates only after confirmation</td>
+</tr>
+</tbody>
+</table>
+<p>Cancel a confirmation before committing and verify all originals remain. Repeat with a filter that hides some selected targets. Portfolio should disclose the hidden count and request confirmation even for an otherwise automatic commit. No-op proposals should add no history.</p>
+<h2 id="optional-automated-checks">Optional automated checks</h2>
+<p>Run these separately when ready. The final build restores the default sample configuration.</p>
+<pre><code class="language-powershell">dotnet test EditorKit.Tests -p:EnableGeneration=false -p:EnablePackaging=false
+dotnet test EditorKit.Tests -p:EnableGeneration=false
+dotnet test EditorKit.Tests -p:EnablePackaging=false
+dotnet test EditorKit.Tests
+dotnet build EditorKit.slnx
+</code></pre>
+<p>The Portfolio cases (repository reference: <code>../EditorKit.Tests/PortfolioAcceptanceTests.cs</code>) look for the sibling <code>../portfolio/wing-2</code> directory under the standard Debug or Release output layout. For another location, set <code>$env:EDITORKIT_WING2</code> to the absolute directory containing <code>settings.json</code> before running tests. Missing settings skip the fixture case. A skip leaves A2 pending. Only the index and its sibling project JSON files are copied to a temporary directory. The relative poster case uses its own temporary image.</p>
+<p>Collection cases (repository reference: <code>../EditorKit.Tests/CollectionEditingTests.cs</code>) simulate viewport changes and exercise all three bulk policies. Field cases (repository reference: <code>../EditorKit.Tests/FieldTests.cs</code>) check callbacks and subscription cleanup. The packaging-disabled configuration excludes package-specific cases. The ordinary model configuration excludes generated-only notification cases. The shared Portfolio workflow compiles in both modes.</p>
+<p>A passing automated run still leaves native dialogs, focus, image decoding, real scrolling and cross-platform behavior to inspect. When a defect is found, record its reproduction, add a regression case where practical and update the affected guide and <a href="#audit">audit</a> alongside the fix.</p>
+</article>
+<article id="specification"><h1 id="net-desktop-editor-framework">.NET desktop editor framework</h1>
+<p><strong>Functional specification · Draft 0.1 · EditorKit is a working name</strong></p>
+<h2 id="purpose">Purpose</h2>
+<p>How can a C# developer build a desktop tool that lets designers create, inspect and edit structured data without hand-editing files or learning the storage format?</p>
+<p>The developer defines the model, composes the window and decides how data reaches disk. The designer works with readable fields, previews and collections. The framework supplies the reusable editing behavior. A portfolio editor is the first example. No project-specific fields belong in the framework.</p>
+<p><strong>Decision status.</strong> Sections 1–5 specify the agreed capabilities. Section 6 proposes detailed behavior where decisions are still needed. Section 7 proposes delivery order. Section 8 defines acceptance scenarios for the full framework. API names and examples are illustrative.</p>
+<h2 id="application-and-controls">1. Application and controls</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI-1</td>
+<td>Support Windows, macOS and Linux using Avalonia. A developer can build and launch a complete app in C# without writing XAML or learning Avalonia APIs. Allow direct access to native Avalonia controls when needed.</td>
+</tr>
+<tr>
+<td>UI-2</td>
+<td>Developers construct named containers, set properties and add children explicitly. The developer controls panel layout. Designers cannot dock, rearrange or resize panels. Code can add, insert, remove, reorder, hide, show, disable and enable controls at runtime.</td>
+</tr>
+<tr>
+<td>UI-3</td>
+<td>Provide reusable typed inputs for text, multiline text, numbers, booleans, choices and files. Support nested objects, image previews and collection editors. Developers can compose controls or draw custom visuals. Custom fields participate in the same value, binding, event and validation mechanisms as built-in fields.</td>
+</tr>
+<tr>
+<td>UI-4</td>
+<td>Removing a control detaches it for reuse with its state intact. Clearing a container detaches its children. Explicit disposal releases resources and subscriptions. Hiding or disabling a control preserves its value.</td>
+</tr>
+<tr>
+<td>UI-5</td>
+<td>Provide a compact Unity Editor-inspired default theme, global themes, reusable styles and individual overrides. A local override takes precedence over a reusable style, which takes precedence over the theme.</td>
+</tr>
+<tr>
+<td>UI-6</td>
+<td>Default to horizontal property rows with labels on the left. Containers provide shared label alignment and width. A field can override either property independently.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="example-of-the-intended-c-experience">Example of the intended C# experience</h3>
+<pre><code class="language-csharp">var inspector = new VerticalLayout();
+inspector.LabelWidth = 140;
+
+var title = new StringField(&quot;Title&quot;);
+title.Bind(project, p =&gt; p.Name);
+
+var summary = new TextArea(&quot;Description&quot;);
+summary.LabelPosition = LabelPosition.Top;
+summary.Bind(project, p =&gt; p.Summary);
+
+var poster = new FileField(&quot;Poster&quot;);
+poster.Value = LoadPoster(project);
+poster.OnChanged += PreviewPoster;
+
+inspector.Add(title);
+inspector.Add(summary);
+inspector.Add(poster);
+window.Add(inspector);
+</code></pre>
+<p>The tool supplies the project, window and poster callbacks. It can change how posters are stored without replacing the text controls.</p>
+<h2 id="editing-and-history">2. Editing and history</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED-1</td>
+<td>Support manual value access, change callbacks and optional two-way binding. Bound fields can also run developer callbacks. Ordinary C# models work without attributes or generated code.</td>
+</tr>
+<tr>
+<td>ED-2</td>
+<td>With live binding, accepted edits update the model immediately. An optional edit session isolates a draft, including editable nested values and collections. Apply transfers changes to the model. Discard leaves the original values intact. The tool controls persistence separately.</td>
+</tr>
+<tr>
+<td>ED-3</td>
+<td>Provide automatic history for framework-mediated edits, manual tracking and custom undoable commands. Undo and redo work with both live models and edit sessions.</td>
+</tr>
+<tr>
+<td>ED-4</td>
+<td>Offer optional attributes and source generation for property change notifications and automatic tracking. Direct assignments to ordinary properties without notifications require explicit tracking or refresh.</td>
+</tr>
+<tr>
+<td>ED-5</td>
+<td>Support built-in rules such as required fields, length limits and ranges, plus developer-defined synchronous and asynchronous validators. Surface validation feedback on the relevant field or record.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="collections-and-selection">3. Collections and selection</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>COL-1</td>
+<td>Provide expandable collections by default, with developer-defined item templates. Tables, thumbnail grids and trees can present the same underlying records. Tools define how records map to tree nodes and thumbnails.</td>
+</tr>
+<tr>
+<td>COL-2</td>
+<td>Each view independently supports customizable search, filtering, sorting and virtualization. Changing the view order leaves the source order intact. Recycling a visual must preserve edits and prevent state leaking into another row.</td>
+</tr>
+<tr>
+<td>COL-3</td>
+<td>Allow independent selection, an optional shared selection model and manual selection events or commands. Selection follows records across views regardless of row order.</td>
+</tr>
+<tr>
+<td>COL-4</td>
+<td>Multi-object editing exposes shared editable properties. Show a mixed state when values differ. Changing one shared property preserves all untouched values, including other mixed properties.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="bulk-edits">4. Bulk edits</h2>
+<p>The default policy is <strong>Atomic</strong>. A developer can select a different policy. For a proposed change to 100 records where 3 fail validation, the outcomes are as follows.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Atomic</code></td>
+<td>Apply zero changes. Identify the three failures. If all records pass, apply the change to all 100.</td>
+</tr>
+<tr>
+<td><code>ValidOnly</code></td>
+<td>Update the 97 valid records and report the three skipped records and reasons.</td>
+</tr>
+<tr>
+<td><code>ConfirmPartial</code></td>
+<td>Show the proposed 97 updates and three failures before changing anything. Confirmation applies the valid changes. Cancellation changes nothing.</td>
+</tr>
+</tbody>
+</table>
+<p>Atomicity covers the model or draft being edited. A tool that writes files or invokes external services must define how it handles those side effects separately.</p>
+<h2 id="files-and-persistence">5. Files and persistence</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IO-1</td>
+<td>A unified file asset represents a path, bytes, stream or embedded resource. Expose available metadata and helpers for streams, bytes, text, images and typed JSON. Allow a referenced file to be embedded explicitly.</td>
+</tr>
+<tr>
+<td>IO-2</td>
+<td>Allow developer-defined converters for custom formats alongside built-in conversions. Tools can choose the converter for a particular operation.</td>
+</tr>
+<tr>
+<td>IO-3</td>
+<td>Provide path-based file operations and serialization helpers for text, binary data and JSON. Each tool decides when to read, copy, embed, reference or write an asset.</td>
+</tr>
+<tr>
+<td>IO-4</td>
+<td>Offer an optional portable package containing named structured data and embedded assets. A tool can use its own packaging or plain files without depending on this module.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proposed-behavior-and-open-questions">6. Proposed behavior and open questions</h2>
+<p>These recommendations still need confirmation before they become API guarantees.</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Recommended starting point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What happens during asynchronous validation?</td>
+<td>Capture the target records and proposed value. Wait for current results before committing. Ignore stale responses. Distinguish an unavailable check from invalid input and allow retry.</td>
+</tr>
+<tr>
+<td>How should bulk undo work?</td>
+<td>Record one history entry per committed operation, retaining each changed record's original value. Failed or cancelled operations add no entry. Restore prior values if an atomic update fails midway.</td>
+</tr>
+<tr>
+<td>What if filtering hides a selected record?</td>
+<td>Preserve selection by identity and disclose hidden targets before applying bulk changes.</td>
+</tr>
+<tr>
+<td>Who owns detached controls?</td>
+<td>A window disposes its attached controls on close. The caller owns detached controls until reattachment or disposal. Keep bindings active while detached.</td>
+</tr>
+<tr>
+<td>How should draft files behave?</td>
+<td>Stage replacement assets until explicit save. Discard releases temporary assets. Tools supply copy rules for mutable custom values.</td>
+</tr>
+<tr>
+<td>How are converters and packages resolved?</td>
+<td>Prefer an explicitly chosen converter. Report ambiguous matches. Prototype a versioned ZIP manifest and flag unresolved external references before portable export.</td>
+</tr>
+<tr>
+<td>What protects project files?</td>
+<td>Report failed writes without destroying the existing file. Reject package paths outside the chosen destination. Define overwrite behavior and import limits before shipping.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="proposed-first-release">7. Proposed first release</h2>
+<p><strong>First milestone.</strong> Build a small portfolio editor using ordinary C# models. Include fixed containers, an expandable project list, a table, a bound inspector, a manual poster preview, basic validation, live undo and JSON save/reopen. Include nested values and a list in this milestone because flat fields alone cannot demonstrate structured editing.</p>
+<p><strong>Second milestone.</strong> Add draft sessions, asynchronous checks, shared selection, bulk policies, custom commands and the remaining collection views. Test virtualization with large collections and independent filters.</p>
+<p><strong>Later milestones.</strong> Exercise custom drawing and converters in a second tool, then deliver optional packaging and source generation. These capabilities remain in scope for the full framework.</p>
+<p><strong>Deferred from the first release.</strong> A visual form builder would shift layout ownership away from C# developers. Docking would conflict with fixed panels. A mandatory project format would restrict tools that already have a storage format.</p>
+<h3 id="assumptions-to-validate">Assumptions to validate</h3>
+<ul>
+<li>A developer can build a useful editor without Avalonia knowledge. Review the first sample for framework-specific setup leaking into tool code.</li>
+<li>The abstractions generalize beyond portfolio data. Build a second sample with nested quest objectives and a custom asset reader without modifying the core.</li>
+<li>Designers can work safely across views. Observe a designer filtering, editing mixed values and undoing a bulk change without inspecting JSON.</li>
+</ul>
+<h2 id="acceptance-scenarios">8. Acceptance scenarios</h2>
+<p>Run file tests on disposable copies. These are future verification criteria, not completed implementation tests.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Exercise</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Launch the same pure C# sample on Windows, macOS and Linux.</td>
+<td>Each opens the editor and supports editing and reopening a record without XAML.</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Using settings.json (repository reference: <code>../portfolio/wing-2/settings.json</code>) and ascension.json (repository reference: <code>../portfolio/wing-2/ascension.json</code>), edit <code>name</code>, <code>summary</code>, <code>systems</code> and <code>media.poster</code>. Save and reopen.</td>
+<td>Edited values round-trip. Existing emblem geometry, palette, links, unrelated settings and project order remain semantically unchanged.</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>Create a project, choose an image and save it with the sample tool's relative-path policy.</td>
+<td>The project appears once in the project index after reopening. The stored poster resolves to the chosen image.</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Move a bound field between containers, hide it, disable it, restore it and dispose of it.</td>
+<td>Its value survives reuse. Local label overrides win. Disposal ends callbacks and releases subscriptions.</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Edit nested values in a draft and discard. Repeat with Apply. Then edit live with undo and redo.</td>
+<td>Discard preserves the original. Apply updates it. Live history works independently. No implicit disk writes occur.</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Sort a table, filter a grid and edit a record shared with a list and tree. Scroll it offscreen and back.</td>
+<td>Views show the same edited data with independent ordering and filters. Recycled rows display the correct values and selection.</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Run all three policies with 100 selected records, mixed original values and three failures. Repeat with all valid.</td>
+<td>Counts match section 4. Cancellation leaves all originals intact. Unrelated properties never change.</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Read a custom asset from disk and from an embedded package using a developer converter. Reopen the package after moving it away from the original files.</td>
+<td>Embedded content remains readable. The same tool can export plain files with packaging disabled.</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Run the same editing workflow with ordinary models and then with generated observable properties.</td>
+<td>Framework edits support history in both runs. Explicitly tracked changes work without generation. Generated properties additionally report direct assignments.</td>
+</tr>
+</tbody>
+</table>
+</article>
+<article id="audit"><h1 id="editorkit-specification-audit-after-milestone-10">EditorKit specification audit after milestone 10</h1>
+<h2 id="distribution-follow-up">Distribution follow-up</h2>
+<p>EditorKit 0.1.0 is distributed as three local NuGet packages with an optional generator and packaging module, alongside direct DLLs and an offline HTML developer guide. A core-only starter, an independent consumer using all three packages, and a consumer referencing the DLLs directly compiled in Release mode with zero warnings and errors. The compile checks used the local package feed and cached dependencies. See the <a href="#distribution">distribution guide</a>. Desktop runtime acceptance remains pending.</p>
+<p>This audit compares the six projects with <a href="#specification">Draft 0.1</a>. The ten milestones and five post-milestone fixes have source implementations. The final change set compiled in all four generation and packaging combinations on Windows with zero warnings and errors. Regression cases compiled only. No applications, tests or benchmarks were run. Runtime acceptance remains separate.</p>
+<h2 id="final-post-milestone-fixes">Final post-milestone fixes</h2>
+<p>All five findings from the final review have implementation changes. See <a href="#reliability">Milestone 10</a> for API details and manual regression exercises.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Earlier finding</th>
+<th>Correction and remaining check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED-1, ED-3, ED-5</td>
+<td>A normalizing setter left its initiating field stale.</td>
+<td>Editing (repository reference: <code>../EditorKit/Editing.cs</code>) uses getter-aware history and reads back the canonical stored value. A canonical no-op creates no undo step and callbacks report the accepted value. Verify with the two-field trimming and replay regression case.</td>
+</tr>
+<tr>
+<td>ED-5, ED-3, Section 4</td>
+<td>Synchronous validator, setter and observer exceptions could escape and blur the edit outcome.</td>
+<td>Synchronous rule exceptions appear as unavailable feedback. Failed bound writes attempt rollback and only successful changed writes enter history. History dispatches each observer independently and exposes NotificationErrors and NotificationFailed. Field callbacks expose CallbackErrors separately. Setters must restore canonical values and custom commands remain responsible for their arbitrary side effects. Verify throwing rules, partial setters and observers. Editing (repository reference: <code>../EditorKit/Editing.cs</code>)</td>
+</tr>
+<tr>
+<td>UI-4, COL-1</td>
+<td>Disposing an expandable body removed its heading and broke refresh.</td>
+<td>Section (repository reference: <code>../EditorKit/Controls.cs</code>) preserves the expander while its body detaches. ExpandableList (repository reference: <code>../EditorKit/Collections.cs</code>) disposes empty sections and rebuilds their templates on refresh. Verify same-record refresh and heading updates.</td>
+</tr>
+<tr>
+<td>ED-5, COL-4, Section 4</td>
+<td>Validation dependent on other properties could become stale.</td>
+<td>BulkPlan (repository reference: <code>../EditorKit/Transactions.cs</code>) and SharedEditor (repository reference: <code>../EditorKit/SharedEditor.cs</code>) accept a validationVersion callback, capture immutable dependency snapshots before checks and compare after checks and at commit. A mismatch requires a fresh plan. Callers define their dependency snapshots or explicitly invalidate plans. Verify quantity/capacity change before confirmation.</td>
+</tr>
+<tr>
+<td>UI-1, IO-3, A8</td>
+<td>QuestEditor picker results lacked operation guards.</td>
+<td>QuestEditor (repository reference: <code>../QuestEditor/Program.cs</code>) captures quest identity and operation revision, invalidates stale results on edits, replacement, selection changes, superseding operations and close, and guards deferred terrain confirmation. Verify native picker timing on each platform.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="scope-and-release-recommendation">Scope and release recommendation</h3>
+<p>The existing ten milestones are sufficient for feature coverage. All five follow-up issues have source corrections. The remaining work is to execute the acceptance checklist and reproduce the regression scenarios.</p>
+<p>The following boundaries are deliberate or depend on the tool's policy. They are not additional missing features under Draft 0.1.</p>
+<ul>
+<li>Ordinary untracked property writes require explicit refresh. Generated models and shared-history bindings support notifications and tracked edits.</li>
+<li>Draft transfer and deep copy are explicit, including the lifetime of model-held staged asset snapshots. A tool must finish or cancel outstanding input before closing a draft; Portfolio coordinates this for its inspector. The generic EditSession cannot infer the validators attached to arbitrary widgets.</li>
+<li>RecordView is the virtualized choice for large lists, tables, grids and trees. Table and ExpandableList are eager convenience APIs. Configured row heights and caller-controlled templates are intentional; variable-height measurement is not specified.</li>
+<li>Package reference discovery depends on the document schema, so the tool declares or discovers asset identifiers. Package limits, explicit overwrite policy and in-process recovery are implemented. Crash-safe multi-file transactions are not an agreed requirement.</li>
+<li>Generator restrictions on unrelated base classes and records are supported by manual binding and do not remove ordinary C# model support.</li>
+<li>The visual form builder, designer-owned docking and mandatory project format are explicitly deferred.</li>
+</ul>
+<p>Runtime acceptance is still the largest outstanding part of release readiness. Run A1–A9 and the updated milestone 10 regression cases. In particular, real desktop focus, picker modality, image decoder behavior, scrolling, designer usability and memory/performance have no recorded pass results. A successful compile does not establish these outcomes.</p>
+<h2 id="milestone-10-follow-up">Milestone 10 follow-up</h2>
+<p>The second post-milestone audit identified eight issues and three proposed file-handling capabilities. The following software changes address them. See <a href="#reliability">Milestone 10</a> for APIs, constraints and manual regression exercises.</p>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Implementation and remaining runtime check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ED-1, ED-2, ED-3: ordinary peer fields and undo</td>
+<td>Editing (repository reference: <code>../EditorKit/Editing.cs</code>) notifies peer fields after every committed history edit and replay. Commits snapshot the current getter. Check the added two-field regression case. Direct untracked ordinary assignments still need explicit refresh.</td>
+</tr>
+<tr>
+<td>ED-5: pending validation lifetime</td>
+<td>Portfolio (repository reference: <code>../Portfolio/Program.cs</code>) begins a poster token before opening its dialog and cancels checks on close, discard and inspector changes. Stale open dialog results are guarded by revision and window state. Exercise native dialogs and asynchronous timing.</td>
+</tr>
+<tr>
+<td>ED-5: corrupted poster validation</td>
+<td>Workspace (repository reference: <code>../Portfolio/Workspace.cs</code>) checks file signature, size and thumbnail decoding on a worker. Native decoder support and actual previews require runtime testing.</td>
+</tr>
+<tr>
+<td>COL-1, COL-2: expanded detail layout</td>
+<td>RecordView (repository reference: <code>../EditorKit/RecordView.cs</code>) adds separate detail sizing and offsets and enforces a minimum card height. Configured heights remain fixed. Long templates may still require scrolling or larger heights.</td>
+</tr>
+<tr>
+<td>COL-4: stale bulk plans</td>
+<td>SharedEditor (repository reference: <code>../EditorKit/SharedEditor.cs</code>) owns a linked cancellation source and invalidates plans on input change, target replacement, new preparation and disposal. Tools provide new targets or cancel when their policies change.</td>
+</tr>
+<tr>
+<td>IO-3: partial save</td>
+<td>PortfolioData (repository reference: <code>../Portfolio/PortfolioData.cs</code>) records prior bytes and rolls back normally failed multi-file saves in reverse order. In-memory snapshots advance only on completion. Restoration reports failures. Crash recovery and concurrent file modification remain limitations.</td>
+</tr>
+<tr>
+<td>UI-4: Section ownership</td>
+<td>Controls (repository reference: <code>../EditorKit/Controls.cs</code>) tracks section ownership, rejects attached bodies and detaches disposed children. Check native reparenting and focus.</td>
+</tr>
+<tr>
+<td>ED-4: generator restrictions</td>
+<td>Generator (repository reference: <code>../EditorKit.Generators/ObservablePropertyGenerator.cs</code>) supports nested and generic partial classes and ObservableModel-derived base hierarchies. Unrelated base classes and records remain intentionally unsupported, with ordinary models as the supported alternative.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="proposed-behavior-from-section-6">Proposed behavior from section 6</h3>
+<ul>
+<li>DraftAssets (repository reference: <code>../EditorKit/DraftAssets.cs</code>) provides an in-memory snapshot registry owned by each edit session. Apply or Discard releases registry references. A model may retain a snapshot for explicit save.</li>
+<li>PortablePackage (repository reference: <code>../EditorKit.Packaging/PortablePackage.cs</code>) accepts typed dependency discovery when setting a document and checks discovered and declared asset IDs before export. The schema-specific callback is supplied by the tool. QuestEditor uses it for its terrain reference.</li>
+<li>Portfolio has in-process save rollback and reporting. Per-file replacement remains subject to external races and interruption. Package limits and explicit overwrite rules remain in place.</li>
+<li>Visual form building, docking and a mandatory project format are deferred by the specification.</li>
+</ul>
+<h3 id="release-assessment">Release assessment</h3>
+<p>All ten milestones have implementations. Runtime acceptance remains pending, including platform behavior, performance, native rendering and the new regression cases. The remaining documented design limits are fixed configured row heights, developer-defined package and validation dependency discovery and model copy rules, and recovery from crashes or concurrent filesystem edits.</p>
+<h2 id="spec">Spec</h2>
+<h3 id="milestone-9-follow-up">Milestone 9 follow-up</h3>
+<p>The <a href="#acceptance">acceptance guide</a> maps the nine scenarios to reproducible steps, expected outcomes and optional automated commands. Regression cases were added for fixture preservation, relative images, cross-view editing, mixed batches and both model modes. All A1–A9 runtime outcomes are pending. A compiled case carries no pass result.</p>
+<h3 id="milestone-8-follow-up">Milestone 8 follow-up</h3>
+<p>COL-1, COL-2 and COL-4 now have source implementations. The <a href="#collections">milestone guide</a> explains branch paths, typed proposals, redraw choices and manual checks. The new regression cases compiled only. Runtime performance and acceptance remain open.</p>
+<h3 id="milestone-7-follow-up">Milestone 7 follow-up</h3>
+<p>UI-2, UI-5 and UI-6 now have source implementations. The <a href="#styling">milestone guide</a> covers the style hierarchy, layout settings and manual checks. The field example (repository reference: <code>../Portfolio/FieldExamples.cs</code>) exercises live changes without portfolio files. Native input states remain with Fluent and custom drawings choose their own colors.</p>
+<h3 id="milestone-6-follow-up">Milestone 6 follow-up</h3>
+<p>All four correctness findings from the previous audit have implementation changes and regression cases. See the <a href="#fields">milestone guide</a> for usage, tradeoffs and manual exercises.</p>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Change in source</th>
+<th>Remaining check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reordered headings could point to the wrong editor</td>
+<td>ExpandableList (repository reference: <code>../EditorKit/Collections.cs#L51</code>) matches sections by record identity, including additions and removals.</td>
+<td>Reverse expanded rows and check the visible editor and expansion state.</td>
+</tr>
+<tr>
+<td>Standalone string-list undo could leave stale indices</td>
+<td>StringListEditor (repository reference: <code>../EditorKit/Collections.cs</code>) now listens for structural changes and disposes obsolete rows. Fields refresh changed values after replay.</td>
+<td>Exercise edit, remove, undo and redo in the example window.</td>
+</tr>
+<tr>
+<td>Apply could discard edits made outside history</td>
+<td>EditSession (repository reference: <code>../EditorKit/Transactions.cs#L10</code>) transfers by default and returns a result. Portfolio (repository reference: <code>../Portfolio/Workspace.cs#L7</code>) supplies an equivalence function to skip no-op transfers.</td>
+<td>Compare changed, discarded and fully undone drafts in both builds.</td>
+</tr>
+<tr>
+<td>Offscreen rows could lose pending or rejected input</td>
+<td>RecordView (repository reference: <code>../EditorKit/RecordView.cs</code>) retains uncommitted templates by record reference and disposes them on source removal or view disposal.</td>
+<td>Exercise real scrolling, pending validation, focus and memory use with many invalid rows.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="requirements-matrix">Requirements matrix</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Status</th>
+<th>Evidence and remaining work</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UI-1</td>
+<td>Present in source</td>
+<td>Desktop host (repository reference: <code>../EditorKit/Controls.cs#L13</code>) uses Avalonia platform detection and exposes native controls. Verify launch and editing on all three operating systems.</td>
+</tr>
+<tr>
+<td>UI-2</td>
+<td>Present in source</td>
+<td>Controls (repository reference: <code>../EditorKit/Controls.cs</code>) expose names at construction, dimension limits, stack direction and spacing, split track sizes and runtime child operations. Check panel sizing at different window widths.</td>
+</tr>
+<tr>
+<td>UI-3</td>
+<td>Present in source</td>
+<td>Typed inputs (repository reference: <code>../EditorKit/TypedFields.cs</code>), choices (repository reference: <code>../EditorKit/Choice.cs</code>), text, multiline, nested composition, lists, previews and custom drawing (repository reference: <code>../EditorKit/Drawing.cs</code>) are available. Check local file dialogs and numeric entry on each platform.</td>
+</tr>
+<tr>
+<td>UI-4</td>
+<td>Present in source</td>
+<td>Remove and Clear detach. Disposal releases subscriptions. Sections preserve expandable headings and refresh replaces bodyless sections. Field tests (repository reference: <code>../EditorKit.Tests/FieldTests.cs</code>) include moving a bound field and checking disposal. Visual behavior still needs A4.</td>
+</tr>
+<tr>
+<td>UI-5</td>
+<td>Present in source</td>
+<td>Styling (repository reference: <code>../EditorKit/Styling.cs</code>) combines compact Fluent, dark and light themes, reusable styles and individual overrides per property. Check contrast, selection, validation and live changes in the <a href="#styling">demo</a>.</td>
+</tr>
+<tr>
+<td>UI-6</td>
+<td>Present in source</td>
+<td>Field layout (repository reference: <code>../EditorKit/Editing.cs</code>) inherits label position, width and text alignment independently from the immediate container. Each local setting can be cleared. Check horizontal and top rows after moving fields.</td>
+</tr>
+<tr>
+<td>ED-1</td>
+<td>Present in source</td>
+<td>Manual values, callbacks, delegate binding and notification-aware binding are available. Peer and initiating fields use actual model values after commit and replay.</td>
+</tr>
+<tr>
+<td>ED-2</td>
+<td>Present in source</td>
+<td>Live edits, deep-copy drafts, Apply and Discard are implemented. Tools provide copy and transfer rules. Supply an equivalence function to avoid empty history steps.</td>
+</tr>
+<tr>
+<td>ED-3</td>
+<td>Present in source</td>
+<td>History (repository reference: <code>../EditorKit/Editing.cs#L9</code>) covers commands, undo and redo. Bound fields reread changes on commit and replay and capture the current getter value for undo.</td>
+</tr>
+<tr>
+<td>ED-4</td>
+<td>Present</td>
+<td>Generator (repository reference: <code>../EditorKit.Generators/ObservablePropertyGenerator.cs</code>) and tracking (repository reference: <code>../EditorKit/ObservableModel.cs</code>) support optional notifications. Mutable list operations still require explicit commands.</td>
+</tr>
+<tr>
+<td>ED-5</td>
+<td>Present in source</td>
+<td>Rules (repository reference: <code>../EditorKit/Editing.cs</code>) provides Required, MaxLength and inclusive numeric Range. Custom synchronous and asynchronous validation, retry and cancellation are available. Synchronous exceptions surface as unavailable feedback. Sample cancellation and thumbnail validation have been implemented.</td>
+</tr>
+<tr>
+<td>COL-1</td>
+<td>Present in source</td>
+<td>RecordView (repository reference: <code>../EditorKit/RecordView.cs</code>) supports list details, columns, grid thumbnails and developer-defined paths with independent branch collapse. Portfolio (repository reference: <code>../Portfolio/Workspace.cs</code>) groups by first system and poster reference.</td>
+</tr>
+<tr>
+<td>COL-2</td>
+<td>Present in source, performance unmeasured</td>
+<td>Independent projections, configurable fixed-size virtualization, retained edits, selection button updates, versioned refresh and background thumbnails (repository reference: <code>../EditorKit/Controls.cs</code>) are implemented. Expanded details have independent sizing and cards have a minimum height. Check scrolling and memory at scale.</td>
+</tr>
+<tr>
+<td>COL-3</td>
+<td>Present</td>
+<td>Selection (repository reference: <code>../EditorKit/RecordView.cs#L8</code>) supports independent or shared instances and a Changed event. Identity is by object reference.</td>
+</tr>
+<tr>
+<td>COL-4</td>
+<td>Present in source</td>
+<td>SharedEditor and SharedProperty (repository reference: <code>../EditorKit/SharedEditor.cs</code>) capture selected records, expose common or mixed values and prepare one typed property using BulkPlan. Portfolio (repository reference: <code>../Portfolio/BulkInspector.cs</code>) supplies project-specific operations and validation.</td>
+</tr>
+<tr>
+<td>Section 4</td>
+<td>Present in source</td>
+<td>BulkPlan (repository reference: <code>../EditorKit/Transactions.cs#L68</code>) implements all three policies, confirmation, original-value checks, rollback and one history entry. The caller supplies reversible setters.</td>
+</tr>
+<tr>
+<td>IO-1 to IO-3</td>
+<td>Present in source</td>
+<td>Assets (repository reference: <code>../EditorKit/Assets.cs</code>) covers four sources, metadata, snapshots, conversions and path-based reads and writes. Tools choose persistence policy.</td>
+</tr>
+<tr>
+<td>IO-4</td>
+<td>Present in source</td>
+<td>Optional package library (repository reference: <code>../EditorKit.Packaging/PortablePackage.cs</code>) and quest integration (repository reference: <code>../QuestEditor/QuestPackage.cs</code>) cover named documents, declared dependencies, embedded assets and plain-file alternatives.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="acceptance-coverage">Acceptance coverage</h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Evidence and checks still needed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>Portfolio (repository reference: <code>../Portfolio/Program.cs</code>) and QuestEditor (repository reference: <code>../QuestEditor/Program.cs</code>) compile in the Windows workspace. Launch, edit, save and reopen separately on Windows, macOS and Linux.</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>Portfolio cases (repository reference: <code>../EditorKit.Tests/PortfolioAcceptanceTests.cs</code>) copy the wing-2 index and project JSON into a temporary folder and compare complete parsed documents after changing four fields. The fixture case skips if the index is absent. Check actual sample editing and preservation.</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>Portfolio cases (repository reference: <code>../EditorKit.Tests/PortfolioAcceptanceTests.cs</code>) create a project, save twice, reopen and check relative image resolution. Check the native picker, decoding and visible preview.</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>Field cases (repository reference: <code>../EditorKit.Tests/FieldTests.cs</code>) cover binding, callbacks after disposal and model notifications. Style cases (repository reference: <code>../EditorKit.Tests/StyleTests.cs</code>) cover local alignment. Try the new Quality lifecycle controls (repository reference: <code>../Portfolio/FieldExamples.cs</code>) for focus, state and layout.</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Draft cases (repository reference: <code>../EditorKit.Tests/DraftTests.cs</code>) cover nested changes, discard, transfer, undo, redo and delayed writes. Check live and draft controls in Portfolio.</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>Collection cases (repository reference: <code>../EditorKit.Tests/CollectionEditingTests.cs</code>) combine all four views, independent ordering, filtering, grid recycling, selection and undo. They also count builds and scans for 10,000 records. Field cases (repository reference: <code>../EditorKit.Tests/FieldTests.cs</code>) cover pending input. Check real scrolling, resizing, thumbnail timing and memory.</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>Bulk cases (repository reference: <code>../EditorKit.Tests/BulkTests.cs</code>) cover rollback and stale originals. Shared editor cases (repository reference: <code>../EditorKit.Tests/CollectionEditingTests.cs</code>) cover both 97/100 and 100/100 for every policy, including unchanged unrelated labels, cancellation and undo. Check reports and hidden selection confirmation.</td>
+</tr>
+<tr>
+<td>A8</td>
+<td>Package cases (repository reference: <code>../EditorKit.Tests/PackageTests.cs</code>) cover moving a package and exporting JSON. Plain quest cases (repository reference: <code>../EditorKit.Tests/QuestTests.cs</code>) compile with packaging disabled. Reopen the exported JSON in that build and save it again.</td>
+</tr>
+<tr>
+<td>A9</td>
+<td>Portfolio cases (repository reference: <code>../EditorKit.Tests/PortfolioAcceptanceTests.cs</code>) compile the same bound edit, filename change, replay and persistence workflow in both modes. Observable cases (repository reference: <code>../EditorKit.Tests/ObservableTests.cs</code>) cover direct assignments. Compare both windows manually.</td>
+</tr>
+</tbody>
+</table>
+<p>Section 6 proposals now have the staging, dependency-discovery and in-process save recovery APIs described above. Section 4 scopes atomicity to memory. Docking, a visual form builder and a mandatory project format are explicitly deferred.</p>
+<h2 id="standards">Standards</h2>
+<p>No separate contributor standard was found. These are maintainability observations.</p>
+<ul>
+<li>BulkInspector (repository reference: <code>../Portfolio/BulkInspector.cs</code>) formats systems as readable names while retaining immutable snapshots for undo. Very large reports still build one text block.</li>
+<li>Portfolio refresh (repository reference: <code>../Portfolio/Workspace.cs</code>) limits ordinary source-order edits to realized rows. Grouped or filtered views still scan the source. Measure these separately in A6.</li>
+<li>The eager list and virtualized views now use reference identity for records. Their rendering and refresh costs still differ.</li>
+</ul>
+<h2 id="remaining-acceptance-work">Remaining acceptance work</h2>
+<p>Run the <a href="#acceptance">desktop checklist</a> and record actual outcomes by platform and build mode. Exercise the automated cases separately and record any skipped fixtures. Reproduce failures on disposable data, then update the affected guide and regression cases with each fix.</p>
+</article>
+
+</main></div><footer>EditorKit 0.1.0 · Repository documentation and specification · Runtime acceptance remains pending.</footer>
+</body></html>

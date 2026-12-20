@@ -1,0 +1,164 @@
+@font-face {
+  font-family: Raleway;
+  src: url("../assets/journey-v2/fonts/raleway.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  margin: 0;
+  color: #f3f7ff;
+  background: #060810;
+  font-family: Raleway, sans-serif;
+}
+::selection { background: #65ffeb; color: #060810; }
+#home {
+  overflow: clip;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse 47% 50% at 50% 42%, #0c222a, transparent);
+}
+#home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("dust.svg") center / 760px 540px;
+  mask-image: linear-gradient(black 52%, transparent 78%, #0009);
+}
+.guides, .wing {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.guides {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(#c7e6ef20 0 0) var(--x) 0 / 1px 100% no-repeat,
+    linear-gradient(#c7e6ef20 0 0) 0 var(--y) / 100% 1px no-repeat;
+}
+.guides::after {
+  position: absolute;
+  content: "";
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  background: white;
+  border-radius: 50%;
+}
+.guides span {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: .07em;
+  color: #a0b3bf;
+  text-shadow: 0 1px 3px #060810;
+  white-space: nowrap;
+}
+.x { bottom: 7px; left: clamp(8px, var(--x) + 7px, 100% - 64px); }
+.y { left: 7px; top: clamp(6px, var(--y) + 6px, 100% - 28px); }
+.guides.corner .y { top: calc(100% - 48px); }
+.wing {
+  position: relative;
+  width: min(100%, 76svh, 58rem);
+  aspect-ratio: 10 / 7;
+
+
+}
+.wing img, .wing canvas, .smoke { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wing img { filter: drop-shadow(0 0 16px #36e4dd55); }
+.wing.live .body img { visibility: hidden; }
+h1 {
+  margin: 0 4vw;
+  font-size: clamp(1.55rem, min(4.7vw, 7svh), 5rem);
+  letter-spacing: -.04em;
+  line-height: 1.09;
+  font-weight: 620;
+  text-wrap: balance;
+}
+h1 > span:not(.glyph) { white-space: nowrap; }
+#home p {
+  margin: clamp(12px, 2.4svh, 28px) 0 3svh;
+  font-size: clamp(.9rem, 1.25vw, 1.25rem);
+  letter-spacing: .055em;
+  font-weight: 500;
+  color: #bdcbe1;
+}
+#home b { margin: 0 .65em; color: #65ffeb; }
+@media (max-width: 760px) and (orientation: portrait) {
+  h1 { font-size: 8.1vw; }
+  h1 > span:not(.glyph) { display: block; }
+  .wing { margin-bottom: 4svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glyph::after {
+    content: "";
+    position: absolute;
+    width: .055em;
+    height: .96em;
+    margin: .08em 0 0 .09em;
+    background: #65ffeb;
+    opacity: 0;
+    animation: cursor .038s step-end;
+    animation-delay: inherit;
+  }
+  .glyph { animation: type .01s step-end backwards; }
+
+  h1 > span:last-child .glyph:last-child::after { animation: blink .6s 1s steps(2) 5; }
+  @keyframes cursor { from { opacity: 1; } }
+  @keyframes type { from { opacity: 0; } }
+  @keyframes blink { from { opacity: 1; } to { opacity: 0; } }
+}
+
+/* 800 × 560 stage, with the actor and each echo centered on the path. */
+.actor, .wing i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+}
+.actor { width: 45%; }
+.body { position: absolute; inset: 0; }
+.gun {
+  width: 78%;
+  height: 28.08%;
+  inset: 35.96% auto auto 23.48%;
+  transform-origin: 34% 50%;
+  transform: rotate(22deg);
+  filter: drop-shadow(0 0 1px #7bcdda);
+}
+.wing i { width: 19%; background: #62eeec; opacity: .32; transform: translate(-45%,45%) rotate(24deg); }
+.wing i:nth-child(2) { width: 13%; opacity: .23; transform: translate(-115%,110%) rotate(20deg); }
+.wing i:nth-child(3) { width: 8%; opacity: .16; transform: translate(-250%,235%) rotate(16deg); }
+.wing i:nth-child(4) { width: 4%; opacity: .11; transform: translate(-590%,550%) rotate(12deg); }
+.smoke, .ring {
+  position: fixed;
+  pointer-events: none;
+  z-index: 12;
+  left: 0;
+  top: 0;
+}
+.smoke { mix-blend-mode: screen; }
+.ring {
+  width: 32px;
+  height: 32px;
+  background: #eff6f6;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.tracking { cursor: none; }
+body:not(.tracking) :is(.guides, .ring) { visibility: hidden; }
+@media (max-height: 500px) {
+  .wing { width: min(100%, 53svh); }
+}

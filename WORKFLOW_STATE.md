@@ -2332,3 +2332,234 @@
 
 - Rationale: matches recent Conventional Commit style and leads with the user-visible pagination fix; the body records the transition, dialog fallback, cleanup, and regression coverage.
 - Handoff: no commit created.
+
+## Codex skill installation
+
+- Installed all skills for Codex at project scope with `npx.cmd --yes skills add jakubkrehel/skills --agent codex --skill '*' --yes` (17, exit 0) and `npx.cmd --yes skills@latest add emilkowalski/skills --agent codex --skill '*' --yes` (23, exit 0).
+- Verified 40 skill directories each contain `SKILL.md` under `.agents/skills/`. No portfolio code changes or tests were needed.
+- Handoff: installer reported Snyk Critical for `upskill` and High for `viewport-audit`. These are installer findings.
+
+## Wing hero preview
+- Scope and acceptance — /wing/ only. One triangular wing, responsive name and role, pointer response, bloom and outline. Keep index.html intact pending visual review.
+- Critique — avoid a loading gate, continuous GPU work and placeholder navigation. Render SVG first.
+- Design — centered rising wing above Raleway identity. Ink #060810, mint #65ffeb, blue #3377ff and violet #9866ff. Miro cursor guides and typed caret. Balance name on phones, scale art by height in landscape.
+- Context7, Serena and .codex/agents/designer.md unavailable. Used local Three r180, .opencode/agents/designer.md and frontend-design. Next implement preview.
+- Implemented wing/index.html, hero.css, hero.js, wing.svg and dust.svg. Reuse local assets only. Single Three.js draw combines mip bloom and outline. CSS tilt, pointer light, static motion fallback. Review caught and fixed texture size on mobile and desktop.
+- Tests — node tests/wing.browser.mjs (JOURNEY_PLAYWRIGHT_MODULE=file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs, localhost 4186) passed 9 cases. Desktop/viewport-audit/portfolio-2026-12-19/report.md. SwiftShader only.
+- Security review — no remote requests, form input or HTML injection added. node --check wing/hero.js and git diff --check passed. No root lint/build/type scripts.
+- Upskill record review — 78 commits, 28 fix subjects, no fixes among last month’s 6 commits. Oct 25 phone landscape fix supports reusing browser tests. No private session, PR or CI history audit. No hooks installed.
+- Suggested commit — feat(portfolio): preview a pointer-responsive geometric wing
+- Open Questions — approve the wing direction before homepage integration, modes and remaining sections. Next agent planner after user review.
+
+## Square hero follow-up
+- User recording 3.15s — cyan square, dark game rifle, trailing translucent squares. Use original SVG and staggered trails, preserve wing via shape button. Fine-pointer smoke fades to idle and ring follows button bounds. Retain native touch and reduced motion.
+- Check live switching, keyboard, mobile overflow, trail decay and ring geometry. Reference site inaccessible via web tool.
+- Implemented wing/square.svg, wing/cursor.js and updated wing/index.html, hero.css, hero.js, tests/wing.browser.mjs. Local data only. Fixed incomplete fractional canvas clearing at 390px.
+- node tests/wing.browser.mjs (same Playwright module and port as above) passed 9/9 including ring position, smoke clearing, keyboard and reduced motion. node --check wing/hero.js, node --check wing/cursor.js and git diff --check passed.
+- Suggested commit — feat(portfolio): add square hero and morphing smoke cursor
+- Next — user review of /wing/ before homepage changes.
+
+## Continuous square motion
+- Scope — remove switch, solid cursor, looping square with delayed copies, independent gun aim even when mouse rests.
+- Design — sample one figure-eight path at staggered times. Align barrel with pointer from moving origin. Keep motion off for reduced motion and preserve smoke. Test all aim quadrants and overflow.
+- Implemented in wing/{index.html,hero.css,hero.js,cursor.js,square.svg,gun.svg}. Local SVG layers, no new external input. Solid 24px cursor, four delayed echoes.
+- node tests/wing.browser.mjs with prior module and port passed 9/9, including four aim quadrants, delayed movement, cursor fill and smoke clearing. node --check wing/hero.js and node --check wing/cursor.js passed.
+- Suggested commit — feat(portfolio): float the square and aim from its moving center
+- Next — user review at /wing/.
+
+## Velocity-sensitive smoke
+- Scope — faint slow trail, denser fast sweeps, brief expansion after stopping. Avoid accumulating particles from tiny moves. Preserve aim, cursor and motion preferences.
+- Verify equal-distance sweeps at different speeds and full decay.
+- Updated wing/cursor.js and tests/wing.browser.mjs. Bounded local particles only. node tests/wing.browser.mjs (same Playwright module and port) passed 9/9. Equal 240px sweeps produced summed opacity 7399 slow and 71902 fast. Full decay verified. node --check wing/cursor.js and git diff --check passed.
+- Suggested commit — feat(portfolio): vary smoke density with cursor speed
+- Next — review motion in /wing/.
+
+## Independent smoke motion and coordinates
+- Recording at 1.4s supersedes speed-based density. Keep actual pointer at crosshair, ease the solid cursor after it, give smoke its own drifting velocity. X at bottom, Y at left, four digits in viewport CSS pixels.
+- Verify independent motion after stopping, edge clamping, no layout overflow and eventual fade.
+- Updated wing/cursor.js, hero.js, hero.css, index.html and tests/wing.browser.mjs. Local canvas with 420-wisp limit, numeric labels via textContent. No network or persistence.
+- node tests/wing.browser.mjs (same Playwright module and port) passed 9/9. Trail center moved after stop at both widths, then cleared. Coordinate values and bounds checked. node --check wing/cursor.js, node --check wing/hero.js and git diff --check passed.
+- Suggested commit — feat(portfolio): give smoke independent motion and label cursor guides
+- Next — review /wing/ against recording.
+
+## Selection on decorative layers
+- Recording at 2.4s shows selection over coordinates and artwork. wing/hero.css disables text selection on .guides and .wing only.
+- Playwright Chrome keyboard.press('Control+a') on /wing/ selected only name and role. CSS only. Next review preview.
+- Suggested commit — fix(portfolio): exclude cursor guides and artwork from selection
+
+## Smoke texture refinement
+- Replace repetitive round puffs with curled wisps and diffuse vapor. Preserve independent movement, coordinates, cursor and reduced motion. Cache textures, bound particle count and check Chrome renders.
+- wing/cursor.js now uses three locally generated textures with varying spin and width. No new inputs or dependencies. Inspected 390 and 1280px screenshots.
+- node tests/wing.browser.mjs (same Playwright module and port) passed 9/9 including drift and decay. node --check wing/cursor.js and git diff --check passed.
+- Suggested commit — refine cursor smoke with layered, curling wisps
+- Next — visual review at /wing/.
+
+## Fluid wake
+- Replace stamped particles with advected density and localized rotating flows. Avoid full-resolution work and stop after decay. Preserve guides, native fallback and gun aim.
+- Verify drift, spreading, performance and cleanup in Chrome.
+- wing/smoke.js carries dye on a bounded grid with irregular local vortices. wing/cursor.js schedules until decay. No external inputs or dependencies. tests/wing.browser.mjs samples three regions to avoid cancellation.
+- node tests/wing.browser.mjs (prior Playwright module and port) passed 9/9. node --check wing/cursor.js and node --check wing/smoke.js passed. Chrome 1280×800 synthetic 150 sweeps, median smoke update 4.1ms, p95 8.1ms, excluding page compositing.
+- Suggested commit — feat(portfolio): advect cursor smoke through drifting eddies
+- Next — user review at /wing/.
+
+## GrillMe — next portfolio section
+- User moved on before further smoke changes. No new implementation. Current manifest lists Driftwake only.
+- Open Questions — audience priority, how visitors reach projects, preview interaction. Await user decisions before implementation.
+
+## GrillMe — round 1 confirmed
+- User chose 1AC, 2B, 3B, 4B. Prioritize Unity engineering and artistic identity. The square becomes the first emblem on scroll. Use a project list with cursor-following gameplay and click expansion. Code-style navigation and headings, plain descriptions.
+- CONTEXT.md records the vocabulary. Repository review found only sample Driftwake content (Godot/C++), no verified Unity title or play link.
+- Open Questions — featured games and order, detail presentation and touch behavior. Next round before implementation.
+
+## GrillMe — round 2 confirmed
+- Three placeholders for now. Fullscreen expansion and return to prior position. Active project controls emblem, cursor and smoke palette. JSON-editable properties. One muted mobile preview in view, tap to open. Optional UI sounds, muted initially.
+- .github/workflows/update-manifest.yml generates projects.json from projects/*/index.json on main. Preserve authored settings separately. CONTEXT.md updated.
+- Open Questions — JSON customization depth, placeholder media, preview rollout. Next round before implementation.
+
+## GrillMe — round 3 confirmed
+- 10C, 11C, 12 yes, 13A. Global JSON covers animation, smoke, bloom, transitions and audio. Each project controls content, media, links, palette and emblem with JSON primitives or SVG.
+- Original labeled animated mockups — Squarefall (cyan fragmented square, arena shooter), Ascension (violet wing, action platformer), Overdrive (orange chevrons, arcade racer). Keep preview in /wing/ and homepage untouched.
+- Existing index.html links GitHub RewriteSG and placeholder hi@example.dev. Open Questions — mode scope, remaining copy and public contact links. Next confirm final scope.
+
+## Full redesign — approved for build
+- Round 4 confirmed. Apply modes to geometric art only. Developer profile with animated object, configured contact links only, fixed nav with mode and muted sound. Earlier rounds retained. Build /wing/ only.
+- Critique — preserve native scroll, focus/escape and no-hover access. Keep unverified games labeled and omit missing links. Static reduced-motion previews. No changes to generated project manifest.
+- Design — Raleway, ink, cyan syntax and project accents. One large transforming emblem beside ruled project rows, expanding preview, then airy profile and links. Two-line header on small screens. Existing frontend-design and Impeccable guidance. Serena/Context7 unavailable.
+- Built wing/index.html, hero.*, portfolio.*, art.js, config.js, media.js, cursor.js, smoke.js, three project JSON files, settings.json and README.md. Longer, wider smoke now fades over 2350ms. Hero transition dims behind copy. Static mode fallback canvas fixed.
+- Security review — local content via textContent, links restricted to HTTP(S) and mailto, no external embeds or new packages. Existing GitHub only. No email or game links invented.
+- Tests — node tests/wing.browser.mjs passed 9/9 and node tests/portfolio.browser.mjs passed 15/15 with JOURNEY_PLAYWRIGHT_MODULE=file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs and port 4186. Additional Chrome Enter/Escape and focus return passed on all three. No physical device or audio-output verification.
+- node --check on all wing/*.js passed. PowerShell ConvertFrom-Json for wing/*.json passed. git diff --check passed with existing CRLF warning. No root build, lint or type scripts.
+- Suggested commit — feat(portfolio): build a configurable geometric game showcase
+- Next — review /wing/ before publishing. Open Questions — real projects and optional contact URLs pending. No changes to root homepage.
+
+## Hero to projects — scroll fragments
+- Goal — replace the dimmed square handoff with triangles that break apart and settle into the first project's JSON emblem. Preserve normal scroll, reverse motion, modes and static fallback.
+- Design critique — use one scroll position for all fragments, hold the hero pose during separation, keep text legible. Check intermediate frames, resize, reversal and landing on phone and desktop.
+- Implemented wing/fragments.js, hero.js, hero.css, config.js, portfolio.js and README.md. Uses shared local project data and a bounded canvas, no new dependencies. Eight fragments land on Squarefall. SVG/mixed artwork falls back to the previous transition.
+- Inspected six positions at 1024px and 390px. Corrected header overlap and softened fragments behind copy. tests/portfolio.browser.mjs compares forward and reverse coverage and center, plus completed handoff.
+- node tests/portfolio.browser.mjs 15/15 and node tests/wing.browser.mjs 9/9 passed with prior Playwright module and port. node --check on all four changed JavaScript modules and git diff --check passed.
+- Suggested commit — feat(portfolio): split the hero square into scroll-driven emblem fragments
+- Next — review scroll feel on /wing/. No homepage changes.
+
+## Wing local launcher
+- Added wing/run.bat; it changes to the repository root and serves the site on http://127.0.0.1:4186 using Python's py -m http.server.
+- Run wing/run.bat to launch. Stop with Ctrl+C.
+- Next — open http://127.0.0.1:4186/wing/ in a browser.
+
+## Showcase revision
+- Planning only. Recording informs media-led Showcase above the project index. Proposed Rooms as index reference and combat image for About. Await screenshot mapping confirmation. No application changes.
+
+## Approved showcase build
+- Confirmed media gallery, full-width Rooms-style index, intact hero exit, eased wheel and anchors, shooting scene. Use existing frontend-design guidance, keyboard access, native touch and reduced motion. Serena and Context7 unavailable.
+- Test responsive gallery, wheel reversal, hero exit, dialog return and animation visibility.
+- Implemented wing/index.html, portfolio.js/css, config.js, settings.json, media.js, hero.js/css, scroll.js, art.js and README.md. Removed obsolete wing/fragments.js. Static mode canvas waits for image decode. Upper-right exit, offset previews, full-width index, silent shooting loop. Local assets and textContent only.
+- node tests/portfolio.browser.mjs passed 15/15 and node tests/wing.browser.mjs passed 9/9 using JOURNEY_PLAYWRIGHT_MODULE=file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs on port 4186. Additional Chrome wheel reversal and Enter/Escape focus return passed for both entry points. node --check on wing/*.js and git diff --check passed.
+- Suggested commit — feat(portfolio): add staggered gameplay showcase and scrollable project index
+- Next — review /wing/ with placeholders. Mobile checks used browser emulation.
+
+## Impeccable review of wing/index.html
+- Critique only, 21/36. Keep hero and gallery. Next — compare systems in index, expose details and emblems. Before launch add verified footage, contact and destinations.
+- impeccable.cmd detect --json wing and impeccable.cmd detect --json http://127.0.0.1:4186/wing/ --viewport 390x844 and 1440x900 returned two style warnings each, exit 1. Headless Chrome showed no overflow or console errors. No site changes.
+
+## Wing 2
+- Current status — approved 1A, 2A, 3B. Keep /wing/ intact. Accept when samples, recovery, keyboard and responsive flows work in /wing-2/.
+- Design notes — keep staggered gameplay previews. Pair compact SVG silhouettes with titles, align engineering systems in the index, stack on phones. Keep focus visible. Avoid duplicate metadata and unverified links.
+- Used .opencode/agents/designer.md because .codex/agents/designer.md is absent. Context7 and Serena unavailable. No new dependencies.
+- Next agent — implementor, wing-2/ HTML, CSS, JS and project JSON.
+- Implemented wing-2/index.html, hero.css, portfolio.css/js, cursor.js, config.js, media.js, README.md and four JSON files. Reviewed internal arrows, local SVG creation, textContent and allowed link schemes. No new dependencies.
+- Chrome with JOURNEY_PLAYWRIGHT_MODULE=file:///C:/Users/Hazwan/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs on port 4186. (Get-Content tests/portfolio.browser.mjs -Raw).Replace('/wing/','/wing-2/') | node --input-type=module passed 15/15. (Get-Content tests/wing.browser.mjs -Raw).Replace('/wing/','/wing-2/') | node --input-type=module passed 9/9.
+- Injected full/partial JSON outages, retry, keyboard focus return, store links and broken video. Fixed reduced-motion media metadata and retest passed. node --check per JS file, ConvertFrom-Json per JSON and git diff --check passed. Mobile emulated.
+- Suggested commit — feat(portfolio): add wing-2 gameplay showcase and engineering index with project emblems
+- Next — review /wing-2/. Open Questions — verified contact and game URLs, real projects and media remain pending.
+- Cursor follow-up — wing-2/cursor.js keeps tracking during scroll and updates docking against the element under the last mouse position. Smoke continues its existing decay. Suggested commit — fix(portfolio): preserve cursor tracking during scroll
+- Cursor verification — inline Playwright Chrome test via node --input-type=module on /wing-2/. Eight wheel-scroll samples retained the circle and X/Y guides at the same coordinates. Smoke canvas opacity declined to zero and the mode control expanded the ring before it returned to 32px. Passed.
+- Cursor size — wing-2/settings.json cursor.diameterPx defaults to 18. CSS uses this value when undocked. node --check wing-2/cursor.js, JSON parsing and git diff --check passed.
+- Restored /wing/ smoke opacity, project-button cursor docking, pointer-relative hover previews, original mode label and footer target on /wing-2/. Kept scroll tracking and configurable diameter. node --check for cursor.js and portfolio.js and git diff --check passed.
+- Changed the /wing-2/ resting cursor to a hollow 1px ring in hero.css and portfolio.css. Kept configurable diameter and hover docking. Suggested commit — style(portfolio): use hollow cursor ring.
+- /wing-2/ cursor.thicknessPx defaults to 1. Smoke uses a page-sized absolute canvas with capped simulation resolution and document-coordinate emission. JS syntax, JSON parsing and git diff --check passed. Browser verification pending.
+- Reproduced offset smoke in ChatGPT in-app browser. Cached viewport-size smoke module rendered into the page-size canvas. Versioned the hero, cursor and smoke module URLs. Reloaded and visually verified pointer alignment, document anchoring during scroll and fade with the ring and guides still visible.
+- /wing-2/ hover preview now uses a rounded frame and a title bar with three decorative dots. Raised it above cursor outlines. node --check wing-2/portfolio.js and git diff --check passed.
+- Darkened the hover preview frame and title-bar background in wing-2/portfolio.css and set both colors to 90% alpha. git diff --check passed.
+- Showcase planning — intermittent encounters on gameplay preview edges in /wing-2/. Open Questions — enemy identities, movement and timing. GrillMe interview pending before implementation.
+- Approved five enemy types and intermittent platform encounters. Added wing-2/encounters.js, settings.json, portfolio.js/css and index.html. Decorative canvas under cards, muted by default, skipped with reduced motion. Heavy gunner has two red rectangles with a gap.
+- Chrome inline Playwright via node --input-type=module checked /wing-2/ at 25 widths 320–1920 including 844 landscape. No horizontal overflow. Fixed dialog cleanup and slime movement, retested. Forced variants and shortened cooldowns during tests. node --check wing-2/encounters.js and portfolio.js and JSON parse passed. Next — review pacing. Suggested commit — feat(portfolio): stage intermittent Showcase encounters
+- Showcase testing interval — wing-2/settings.json sets encounters.pauseMs to [2000, 3000] temporarily. Previous range was [15000, 30000].
+- Added placeholder Linktree, LinkedIn, Instagram and Email in wing-2/settings.json. Contact links use geometric hover and keyboard-focus animations, disabled by reduced motion. node --check wing-2/portfolio.js, JSON parse and git diff --check passed. Suggested commit — feat(portfolio): animate Showcase contact links.
+- Replaced Contact icon hover motion with shared Showcase encounters staged above the links. Preserved placeholders. node --check for portfolio.js and encounters.js and git diff --check passed. Inline Playwright Chrome verified active animation, five links, pointer-events none and reduced-motion clearing at 390px and 1280px. Suggested commit — feat(portfolio): stage encounters above contact links.
+- Implemented five rotating survival waves in wing-2/encounters.js and settings.json, updated portfolio.js and index.html imports. Contact starts two waves ahead. Hero HP and all enemy HP including pending spawns decide outcomes. Earlier retreat and time limits retired.
+- Checked node --check wing-2/encounters.js and portfolio.js, JSON parse, git diff --check. Inline Node simulation 30 rounds per wave reached terminal outcomes, including defeats and wins. Playwright Chrome at 1280 Showcase and 390 Contact measured 2852ms and 2858ms to next fight. Next — review balance. Suggested commit — feat(portfolio): run five survival waves in Showcase and Contact
+
+## .NET designer editor idea
+- GrillMe discovery only. No .NET project found. Context7 and Serena unavailable.
+- Candidate acceptance test - edit wing-2/ascension.json name, summary and media.poster while preserving emblem geometry.
+- Open Questions - field ownership, first workflow, window customization and asset storage.
+- Next - refine with user before drafting a one-pager or implementing.
+- Confirmed - developer defines C# fields, composes windows from reusable controls and chooses file handling per tool. Designers create and edit structured records. Portfolio is one example.
+- Open Questions - which editor responsibilities should be shared, especially draft state and nested collections? Next - compare interaction models with user.
+- Confirmed hybrid binding - optional automatic property synchronization, manual values and change callbacks. Open Questions - live model versus editable draft and discard behavior.
+- Confirmed - each tool chooses direct live binding or an optional edit session. Open Questions - handling pending file changes on Apply and Discard.
+- Confirmed - typed custom fields support composition and fully custom visuals, sharing standard binding and events. Open Questions - target platforms and host for the first tool.
+- Confirmed - Avalonia standard controls plus custom rendering for Windows, macOS and Linux. Open Questions - how tool developers mix framework fields with Avalonia controls.
+- Confirmed - entire tools must be buildable in pure C# without XAML or Avalonia knowledge. Direct Avalonia access remains optional. Next - define first end-to-end editing test including nested data.
+- Layout preference - A, named containers with properties and Add calls for readability. Runtime layout manipulation remains open.
+- Confirmed layout A - named containers, properties and Add calls. Runtime add, remove, reorder, hide and disable required. Open Questions - lifecycle and bindings after removal.
+- Confirmed lifecycle C - Remove detaches for reuse with state intact. Dispose explicitly releases resources. Open Questions - should detached bindings keep synchronizing?
+- Confirmed - unified file abstraction for paths, bytes and embedded resources with developer-defined converters. Open Questions - converter selection and ambiguity handling.
+- Confirmed - built-in serialization helpers, optional portable project module, and independent custom packaging. Open Questions - how to handle external asset references in portable exports.
+- Confirmed - built-in validation rules plus custom synchronous and asynchronous validators. Open Questions - Save behavior while validation is pending or unavailable.
+- Confirmed - automatic undo/redo and custom commands, available in live editing and edit sessions. Open Questions - tracking direct C# model changes outside bound controls.
+- Confirmed - optional attributes and source generation for observable properties. Preserve ordinary C# models and manual history. Next - confirm first milestone and whether to save the GrillMe brief.
+- Confirmed - global themes, reusable styles and per-control overrides. Default appearance inspired by Unity Editor. Proposed first test - edit nested records and lists in two tools. Next - confirm scope and permission to save brief.
+- Confirmed - fixed developer-defined layouts. No designer-driven panel resizing, docking or rearrangement. Runtime C# control changes remain supported. Next - confirm first editor scope and whether to save the brief.
+- Confirmed - Unity-style horizontal property labels by default. Containers and individual controls can set label alignment and width. Next - confirm first editor acceptance test and whether to save the idea brief.
+- Confirmed - developer-defined item templates and expandable collections by default. Tables, thumbnail grids and trees share underlying data. Proposed first test - list and table agree after editing and undo. Await brief approval.
+- Confirmed - built-in search, filtering, sorting and virtualization, each customizable per view. Proposed test - sort and filter independently, edit a shared item, scroll away and back, then undo. Next - confirm first milestone and permission to save the brief.
+- Confirmed - optional shared selection, manual selection handling and Unity-style multi-object editing of shared properties. Open Questions - atomic versus partial application when a selected record fails validation.
+- Confirmed Atomic default, ValidOnly and ConfirmPartial. User approved specification. Saved docs/ideas/editor-framework.md with requirements, proposed milestones and nine future acceptance scenarios. No runtime changes.
+- Review - sample links resolve locally but wing-2/ is untracked. Open Questions in section 6. Next - review first milestone before implementation.
+- Inline PowerShell structure, Test-Path links and ConvertFrom-Json fixture checks passed. git -c safe.directory=D:/Github/GitHub/Github/portfolio diff --check -- WORKFLOW_STATE.md passed with line ending warning. Suggested commit - docs: specify cross-platform .NET editor framework
+
+## Wing-2 Project Editor discovery
+- Request - create a local editor in `Tools/Project Editor` for projects, settings and all page text in `/wing-2/`. GrillMe discovery in progress.
+- Existing inputs - `wing-2/settings.json` holds project order, featured order, animation, encounters, cursor, smoke, visuals, audio, profile and contacts. Three project JSONs hold project metadata, media, palette and emblem geometry. `wing-2/index.html` and scripts contain additional hardcoded labels and copy.
+- Found `Tools/Project Editor/EditorKit-0.1.0` with .NET 10 starter, local package and documentation. Runtime and platform checks of framework remain pending. Serena and Context7 tools unavailable.
+- Open Questions - confirm EditorKit desktop host, edit/save/preview workflow, scope of project and text fields. Next - continue GrillMe interview before implementation.
+- Confirmed Round 1 - use EditorKit .NET desktop host; explicit Save and Discard for actual wing-2 files; live preview including unsaved changes; externalize all hardcoded page text and metadata. User wants everything editable from the tool.
+- Open Questions (round 2) - boundaries for currently hardcoded visual/layout constants, asset import and project file management, emblem editing experience. Preview embedding is not described by the bundled EditorKit guide; custom integration needs validation.
+- Confirmed Round 2 - expose colors, fonts, sizes, spacing and animation parameters, with current page sections fixed for now. Asset browser with file import, drag-and-drop, image/video preview and local copies. Support imported SVG emblems and visual polygon/color editing. Global undo/redo using EditorKit history. Embedded preview with desktop/tablet/mobile presets.
+- Open Questions (round 3) - editor layout, draft asset deletion/import behavior, preview refresh and external disk-edit handling. Next - settle these choices and confirm final scope.
+- Confirmed Round 3 - Unity-inspired three-panel editor, click-to-select content in optional preview editing mode, draft imports and deletions until Save, property/group reset to original defaults, future portfolio-folder support with first release dedicated to wing-2.
+- Acceptance candidate - draft a new project with local video/poster, feature and reorder it, change hero text and styling, draw an emblem, tune encounters, preview at three sizes, undo/redo and Save; verify the actual wing-2 page matches. Discard must restore last saved content and staged assets. Existing page remains usable without the editor.
+- Next - present consolidated scope for final approval and save the specification when confirmed. No implementation during GrillMe discovery.
+- User selected `Tools/Project Editor` as specification location. Saved `Tools/Project Editor/PROJECT_EDITOR_SPEC.md` with agreed scope, draft/file contract, acceptance criteria and implementation sequence. Next - implementation workflow begins with EditorKit runtime and preview feasibility verification.
+
+## Project Editor implementation
+- Scope and acceptance follow Tools/Project Editor/PROJECT_EDITOR_SPEC.md scenarios 1–9. Context7, Serena and .codex/agents/designer.md unavailable. Use local SDK, package docs and source.
+- Review risk areas include untrusted preview content, conflicts, staged media and preserving static defaults. Use an isolated WebView2 preview and recoverable saves.
+- Design per frontend-design and spec. [Hierarchy | fitted site | inspector] under a fixed toolbar. Segoe UI, charcoal #202124, panel #303134, field #191a1c, ink #eeeeee, blue selection #356ba3. Left aligned property rows, scrolling panes, visible focus and disabled actions. Fit only preview as window narrows. Prioritize live portfolio over dashboard decoration.
+- Handoff to implementation. Preserve existing settings and record checks below.
+- Project inspector handoff - Tools/Project Editor/App/ui/projects.js provides projectInspector(root,path), asset choices and draggable SVG layers. node --check "Tools/Project Editor/App/ui/projects.js" passed. Inline node Playwright Chrome smoke with mocked host helpers passed add quadrilateral, drag one corner (one edit), recolor, reorder, remove. Next - verify integrated host.
+- Persistence handoff — Tools/Project Editor/App/Portfolio.cs loads settings and referenced records, stages media copies by opaque ID, validates references, escapes index metadata and compares SHA-256 before same-volume replacement with rollback. Reload after Save for fresh source IDs. Use Reload to accept external changes.
+- Test in temporary .NET 10 harness on a copied site — dotnet run --disable-build-servers -p:UseSharedCompilation=false -p:NuGetAudit=false passed staged SVG, save/reopen, escaped metadata, conflict detection and rollback with settings.json locked. Sandbox denied the compiler pipe, elevated run passed. No crash recovery guarantee for process termination during replacement.
+- Site handoff – wing-2/settings.json copy and appearance groups bind via config.js, hero.css, portfolio.css, index.html, cursor.js, portfolio.js and media.js. data-edit and data-project mark selections. Updated encounters.js for spawn overrides and longer sequences. See wing-2/README.md.
+- Reviewed dynamic text insertion (text nodes), allowlisted contact protocols and typed style values. HTML fallback text remains when scripting is disabled. MOV playback depends on browser codec support.
+- Get-ChildItem wing-2/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) {throw $_.Name} } passed.
+- $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs passed in headless Chrome at 1440, 768, 390 and 320 pixels. Exercised keyboard dialogs, hover, navigation, reduced motion, error retry and draft overrides. Next – editor host integration verification.
+- Integration – Tools/Project Editor/App/Program.cs hosts WebView2 in Windows Forms, using EditorKit.History and custom HTML controls under App/ui. Draft and editor origins are isolated. String-encoded JSON messages preserve contact and wave order. File references use opaque IDs. Reviewed origin checks, links, path restrictions, SVG handling, numeric limits and staged rollback.
+- From Tools/Project Editor/App, dotnet restore -p:NuGetAudit=false and dotnet build -c Release --no-restore passed with zero warnings or errors. Start-Process -FilePath ./bin/Release/net10.0-windows/ProjectEditor.exe -ArgumentList '--smoke' -PassThru -WindowStyle Hidden exited 0. Confirmed rendered draft, undo/redo, staged WebM and PNG decoding, discard and click selection. Inspected WebView2 capture.
+- dotnet run --project ../Tests/Persistence.csproj --no-restore passed on temporary site including actual video, poster, SVG, new project, rename, validation, conflict and rollback. Reran Chrome tests above after encounter limits, all four widths passed.
+- From App, Get-ChildItem ui/*.js,../../../wing-2/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) {throw $_.Name} } passed. git diff --check -- ../../../WORKFLOW_STATE.md passed with line ending warning.
+- Open Questions – none blocking. Windows only. Native picker and physical file drop remain manually unverified. See Tools/Project Editor/README.md for recovery and launch steps. Keep the previously untracked EditorKit distribution, wing-2 and tests together when committing.
+- Suggested commit – feat: add Wing-2 desktop project editor and configurable static portfolio
+- MP4 follow-up: Amalgation references assets/Recording-2026-12-20-171605.mp4 (44,384,681 bytes, AVC/AAC, moov at end). Fixed preview HTTP byte-range responses with seekable bounded MediaRangeStream; release build to App/bin/MP4Fix passed with zero warnings/errors. Actual playback verification pending. Existing editor process was left open to preserve user draft.
+
+## Wing-2 Impeccable command reference
+- Impeccable command inquiry — checked installed v4.13.8 skill and routing guidance for /wing-2/. Informational only; no UI command executed.
+
+## Wing-2 Impeccable init
+- Scope — capture product facts for /wing-2/ only. Preserve the site and other portfolio versions.
+- Impeccable context --target wing-2 found no PRODUCT.md. From wing-2, impeccable detect-csp returned no signals. Reviewed README.md, settings.json and project records. Only squarefall.json (Amalgation) is marked as real.
+- Confirmed collaborators and freelance clients, reusable Unity/C# systems and concept-to-release capability. Keep gameplay, contributions and contact. Shooter optional.
+- Repository-root PRODUCT.md scoped to /wing-2/. .impeccable/config.json sets mockup-first for showcases. .impeccable/live/config.json targets only wing-2/index.html. No UI, scripts or security policy changes.
+- Verified schema marker, web platform, Live target and insertion point with Node. `node -p "require('./.impeccable/config.json').buildPath"` returned comp. `git diff --check -- WORKFLOW_STATE.md` passed with line-ending warning.
+- Open Questions — none blocking. Next — verify placeholder contacts before publishing. Suggested commit — docs: initialize Impeccable for the Wing-2 portfolio
