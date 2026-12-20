@@ -4,10 +4,11 @@
     "ascension.json",
     "overdrive.json"
   ],
-  "featured": ["squarefall.json", "ascension.json", "overdrive.json"],
+  "showPlaceholders": false,
+  "featured": ["squarefall.json"],
   "encounters": {
     "enabled": true,
-    "firstDelayMs": 900,
+    "firstDelayMs": 440,
     "pauseMs": [2000, 3000],
     "hero": { "size": 24, "jump": 2.1, "speed": 1, "spawn": 0.39, "shots": 3, "health": 4 },
     "waves": {
@@ -32,7 +33,7 @@
   "animation": {
     "floatPeriodMs": 9425,
     "transitionMs": 420,
-    "typingMs": 38,
+    "typingMs": 0,
     "enabled": true
   },
   "cursor": {
@@ -41,9 +42,9 @@
   },
   "smoke": {
     "enabled": true,
-    "lifetimeMs": 2350,
+    "lifetimeMs": 900,
     "radius": 38,
-    "opacity": 0.24
+    "opacity": 0.16
   },
   "visuals": {
     "mode": "Normal",
@@ -57,22 +58,22 @@
     "frequency": 440
   },
   "profile": {
-    "bio": "I like taking a mechanic apart until each piece is small enough to test, tune and reuse.",
-    "approach": "Take a shot like this one. I keep hit detection separate from the flash and knockback. That lets me change how a hit feels without touching how the weapon works."
+    "bio": "A hit still counts when you turn off the effects.",
+    "approach": "I separate hit detection from the enemy’s reaction. Raise your aim to miss, then line up a hit. Try switching off flash and knockback. The same shot still lands."
   },
   "contacts": {
-    "Linktree": "https://linktr.ee/",
-    "LinkedIn": "https://www.linkedin.com/",
-    "Instagram": "https://www.instagram.com/",
-    "Email": "mailto:hello@example.invalid",
+    "Linktree": "",
+    "LinkedIn": "",
+    "Instagram": "",
+    "Email": "",
     "GitHub": "https://github.com/RewriteSG",
     "itch.io": "",
     "Steam": ""
   },
   "copy": {
     "metadata": {
-      "title": "Muhammad Hazwan Bin Ismail | Solo Game Developer",
-      "description": "Muhammad Hazwan Bin Ismail, solo game developer building modular gameplay systems in Unity and C#."
+      "title": "Muhammad Hazwan Bin Ismail | Unity Gameplay Developer",
+      "description": "Muhammad Hazwan Bin Ismail, Unity gameplay developer building combat systems, character abilities and tools in C#."
     },
     "navigation": {
       "brand": "Hazwan",
@@ -82,12 +83,13 @@
       "projects": "Projects",
       "about": "About",
       "contact": "Contact",
-      "suffix": "()",
+      "suffix": "",
       "footer": "Back to top ↑"
     },
     "controls": {
-      "modeTip": "Cycle visual mode",
-      "modeLabel": "Visual mode: {current}. Switch to {next}",
+      "modeTip": "Switch between Normal, Posterized and Voxelized",
+      "modePrefix": "Visuals",
+      "modeLabel": "Visuals {current}. Switch to {next}",
       "normal": "Normal",
       "posterized": "Posterized",
       "voxelized": "Voxelized",
@@ -100,8 +102,8 @@
     "hero": {
       "name": "Muhammad Hazwan",
       "surname": "Bin Ismail",
-      "role": "Solo Unity Developer",
-      "intro": "I build modular gameplay systems in C#.",
+      "role": "Unity gameplay developer",
+      "intro": "I build reusable combat systems and character abilities in C#.",
       "prompt": "Watch gameplay",
       "arrow": "↓"
     },
@@ -109,17 +111,19 @@
       "showcase": "Showcase",
       "showcaseSuffix": ".Play();",
       "projects": "Projects",
-      "projectsSuffix": ".Load();",
-      "about": "Developer",
-      "aboutSuffix": ".GetInfo();",
-      "contact": "Contact",
-      "contactSuffix": ".Connect();"
+      "projectsSuffix": "",
+      "about": "How I build games",
+      "aboutSuffix": "",
+      "contact": "Let’s build a mechanic.",
+      "contactIntro": "I work solo and with teams. I’m open to freelance Unity projects and collaborations.",
+      "contactSuffix": ""
     },
     "project": {
-      "inspect": "How I built it →",
+      "inspect": "View case study →",
+      "recording": "Watch full gameplay",
       "placeholder": "Placeholder",
-      "role": "My role",
-      "built": "What I built",
+      "role": "My contribution",
+      "built": "How it works",
       "close": "Close ×",
       "sample": "Sample preview only. No playable build.",
       "unavailable": "No public build available.",
@@ -156,21 +160,25 @@
       "cursor": "#eff6f6",
       "smoke": "#dbe3eb",
       "guide": "#a0b3bf",
-      "line": "#b0c6de30"
+      "line": "#b0c6de30",
+      "prompt": "#d2deeb",
+      "guideLine": "#c7e6ef20",
+      "dustMask": "#00000099",
+      "explosion": "#ff972f"
     },
     "typography": {
       "fontFamily": "Raleway, sans-serif",
       "headerPx": 15,
       "brandPx": 22,
       "toolsPx": 14,
-      "promptPx": 14,
+      "promptPx": 17,
       "heroVw": 4.7,
       "mobileHeroVw": 8.1,
       "introVw": 1.25,
       "roleEm": 1.18,
       "headingVw": 5,
       "mobileHeadingVw": 8,
-      "projectVw": 2.5,
+      "projectVw": 2.9,
       "summaryVw": 1.2,
       "inspectPx": 16,
       "rowVw": 3.4,
@@ -186,7 +194,7 @@
       "detailWidthPx": 1500,
       "gutterVw": 5,
       "headerPx": 80,
-      "mobileHeaderPx": 104,
+      "mobileHeaderPx": 90,
       "navGapVw": 3,
       "wingSvh": 76,
       "heroPaddingPx": 68,
@@ -199,7 +207,7 @@
       "listGapVw": 6,
       "rowPaddingVw": 3,
       "previewWidthVw": 29,
-      "contactGapPx": 86,
+      "contactGapPx": 76,
       "linkGapPx": 48,
       "detailGapVw": 5
     }

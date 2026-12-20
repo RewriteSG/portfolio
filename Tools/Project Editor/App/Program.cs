@@ -214,7 +214,7 @@ internal sealed class Workspace : Form
                 var bridge = File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"ui","bridge.js"));
                 stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(html.Replace("</body>", $"<script>{bridge}</script></body>")));
             }
-            else if (Regex.IsMatch(name, @"^[\w-]+\.(js|css)$"))
+            else if (name == "raleway-variable.woff2" || Regex.IsMatch(name, @"^[\w-]+\.(js|css)$"))
                 stream = File.OpenRead(Path.Combine(root, name));
             else if (path is "/assets/journey-v2/fonts/raleway.woff2" or "/assets/journey-v2/vendor/three.module.js" or "/assets/journey-v2/vendor/three.core.js")
                 stream = File.OpenRead(Path.Combine(root, "..", path[1..]));

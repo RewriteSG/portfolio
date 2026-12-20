@@ -1,4 +1,4 @@
-export const settings = await fetch('./settings.json').then(r => r.json()).catch(() => ({}));
+export const settings = await fetch('./settings.json', { signal: AbortSignal.timeout(15000) }).then(r => r.json()).catch(() => ({}));
 export const motion = matchMedia('(prefers-reduced-motion: reduce)');
 export const limited = settings.animation?.enabled === false || navigator.connection?.saveData ||
   navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
@@ -14,9 +14,10 @@ export const pixels = Math.max(12, Math.min(96, settings.visuals?.voxelSize ?? 3
 export const levels = Math.max(2, Math.min(12, settings.visuals?.posterLevels ?? 4));
 export const bloom = settings.visuals?.bloom ?? 1;
 export const clamp = value => Math.max(0, Math.min(1, value));
+export const landingProgress = () => clamp(scrollY / (innerHeight * .68));
 
 export const projectResults = Promise.allSettled((settings.projects || []).map(async path => {
-  const response = await fetch(path);
+  const response = await fetch(path, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(path);
   const game = await response.json();
   if (!game.name || !game.media || !Array.isArray(game.palette) || game.palette.length < 2 ||
@@ -73,6 +74,8 @@ bind('nav span', 'navigation.suffix');
 bind('footer a', 'navigation.footer');
 bind('#sound', 'controls.soundLabel', 'aria-label');
 bind('#mode', 'controls.modeTip', 'title');
+bind('.mode-prefix', 'controls.modePrefix');
+bind('.invitation p', 'headings.contactIntro');
 bind('h1', 'hero.name');
 bind('h1 span', 'hero.surname');
 bind('#home b', 'hero.role');
@@ -83,4 +86,5 @@ bind('#close', 'project.close');
 bind('.detail h3:first-of-type', 'project.role');
 bind('.detail h3:last-of-type', 'project.built');
 bind('#list p', 'messages.loading');
+bind('#pending', 'messages.loading');
 bind('noscript', 'messages.noScript');

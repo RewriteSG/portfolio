@@ -1,6 +1,7 @@
+import { followScroll } from './scroll.js?v=tracking';
 import { followPointer } from './cursor.js?v=page-space';
 
-import { settings, motion, limited, mode, pixels, levels, bloom, clamp } from './config.js';
+import { settings, motion, limited, mode, pixels, levels, bloom, clamp, landingProgress } from './config.js';
 const wing = document.querySelector('.wing');
 const actor = wing.querySelector('.actor');
 const body = actor.querySelector('.body');
@@ -13,9 +14,22 @@ const period = settings.animation?.floatPeriodMs || 9425;
 let phase = 0;
 let lastTime;
 let progress = 0;
+const gallery = document.getElementById('gallery');
+let landing;
 
 function position(t) {
   return [155 * Math.sin(t), -76 * Math.sin(2 * t)];
+}
+
+// Match the floating sprite exactly when the camera takes over, including pointer aim.
+export function homePose() {
+  const [dx, dy] = position(phase);
+  const scale = bounds.width / 800;
+  const x = bounds.left + bounds.width / 2 + dx * scale;
+  const y = bounds.top + bounds.height / 2 + dy * scale;
+  const face = target && target.clientX < x ? -1 : 1;
+  const aim = target ? Math.atan2((target.clientY - y - scrollY) * face, Math.abs(target.clientX - x)) : .384;
+  return { x, y, size: bounds.width * .45 * 222 / 360, roll: 34 + 9 * Math.sin(phase * 1.4), face, aim, light: 1 };
 }
 
 function travel(delay) {
@@ -27,21 +41,31 @@ function render() {
   const scale = bounds.width / 800;
   const [x, y] = position(phase);
   const exit = travel(0);
-  const offsetX = x * scale + exit * innerWidth * .35;
-  const offsetY = y * scale - exit * bounds.height * .72;
-  actor.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
-  body.style.transform = `rotate(${9 * Math.sin(phase * 1.4)}deg)`;
+  // Move out past the name before dropping to the first combat platform.
+  const edge = landing?.x ?? innerWidth * .56;
+  const drop = landing?.y ?? innerHeight * .23;
+  const shrink = 1 - (landing?.scale ?? .15);
+  function path(x, y, t) {
+    const side = landing ? 1 - (1 - t) ** 4 : t;
+    const down = landing ? t * (.42 + .58 * t) : t;
+    return [x * scale * (1 - side) + side * edge, y * scale * (1 - down) + down * drop];
+  }
+  const [offsetX, offsetY] = path(x, y, exit);
+  actor.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${1 - exit * shrink})`;
+  body.style.transform = `rotate(${9 * Math.sin(phase * 1.4) * (1 - exit) - 34 * exit}deg)`;
   echoes.forEach((echo, index) => {
-    const [ex, ey] = position(phase - .52 * (index + 1));
     const lag = travel(.065 * (index + 1));
-    const left = ex * scale + lag * innerWidth * .35;
-    const top = ey * scale - lag * bounds.height * .72;
-    echo.style.transform = `translate(${left}px,${top}px) rotate(${24 - index * 4}deg)`;
+    const [left, top] = path(...position(phase - .52 * (index + 1)), lag);
+    echo.style.transform = `translate(${left}px,${top}px) rotate(${24 - index * 4}deg) scale(${1 - lag * shrink})`;
   });
-  if (target) {
+  if (landing && exit > .8) {
+    gun.style.transform = 'scaleX(-1)';
+  } else if (target) {
     const dx = target.clientX - bounds.left - bounds.width / 2 - offsetX;
     const dy = target.clientY - bounds.top - bounds.height / 2 - offsetY;
     gun.style.transform = `rotate(${Math.atan2(dy, dx)}rad) scaleY(${dx < 0 ? -1 : 1})`;
+  } else {
+    gun.style.transform = '';
   }
 }
 
@@ -54,7 +78,26 @@ function animate(now) {
 
 function measure() {
   bounds = wing.getBoundingClientRect();
-  progress = clamp(scrollY / (innerHeight * .62));
+  if (wing.parentElement.classList.contains('camera-route') && scrollY > 0 && !motion.matches && !limited) {
+    progress = 1;
+    cancelAnimationFrame(frame);
+    lastTime = undefined;
+    return;
+  }
+  const platform = gallery.querySelector('.feature')?.getBoundingClientRect();
+  const canLand = platform && gallery.classList.contains('single') && settings.encounters?.enabled && !motion.matches && !limited;
+  landing = null;
+  if (canLand) {
+    const size = Math.min(settings.encounters.hero.size, platform.width / 16, platform.width < 800 ? 19 : 26);
+    landing = {
+      x: platform.right - size - bounds.left - bounds.width / 2,
+      y: platform.top - size / 2 - bounds.top - bounds.height / 2,
+      scale: size / (bounds.width * .45 * 222 / 360)
+    };
+  }
+  progress = landing ? landingProgress() : clamp(scrollY / (innerHeight * .46));
+  wing.parentElement.classList.toggle('travelling', !!landing && progress > 0);
+  wing.style.visibility = landing && progress === 1 && (gallery.hasAttribute('data-away') || gallery.querySelector('[data-wave]')) ? 'hidden' : '';
   cancelAnimationFrame(frame);
   lastTime = undefined;
   if (motion.matches || limited) {
@@ -67,9 +110,12 @@ function measure() {
 }
 
 window.addEventListener('pointermove', event => { target = event; if (progress > 0 && progress < 1 && !limited && !motion.matches) render(); });
-window.addEventListener('scroll', measure, { passive: true });
+followScroll(measure);
 window.addEventListener('resize', measure);
-new ResizeObserver(measure).observe(wing);
+const geometry = new ResizeObserver(measure);
+geometry.observe(wing);
+geometry.observe(gallery);
+new MutationObserver(measure).observe(gallery, { subtree: true, attributes: true, attributeFilter: ['data-wave', 'data-away'] });
 new MutationObserver(measure).observe(document.querySelector('dialog'), { attributes: true, attributeFilter: ['open'] });
 motion.addEventListener('change', measure);
 measure();
@@ -109,7 +155,7 @@ function updateFallback() {
 window.addEventListener("visualchange", updateFallback);
 updateFallback();
 
-if (!limited && !motion.matches) {
+if (!limited && !motion.matches && settings.animation?.typingMs !== 0) {
   const heading = document.querySelector('h1');
   heading.setAttribute('aria-label', heading.textContent);
   let index = 0;
@@ -124,6 +170,8 @@ if (!limited && !motion.matches) {
     }
     node.replaceWith(fragment);
   }
+}
+if (!limited && !motion.matches) {
   enhance().catch(error => console.warn('Using static wing', error));
 }
 
@@ -193,8 +241,7 @@ async function enhance() {
   function draw() {
     frame = 0;
     const rect = actor.getBoundingClientRect();
-    const ratio = Math.min(devicePixelRatio, 1.6, 1400 / rect.width);
-    const width = Math.round(rect.width * ratio);
+    const width = Math.min(1400, Math.round(actor.offsetWidth * Math.min(devicePixelRatio, 1.6)));
     if (canvas.width !== width) renderer.setSize(width, width, false);
     if (pointer) {
       const { clientX: x, clientY: y } = pointer;

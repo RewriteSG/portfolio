@@ -139,6 +139,14 @@ export function createMedia(game) {
     draw(0);
   }
   const source = video || image;
+  const recover = document.getElementById('recover');
+  function showRetry() {
+    if (el.closest('#player')) {
+      recover.removeAttribute('aria-disabled');
+      recover.textContent = copy.messages?.retry ?? 'Retry';
+      recover.hidden = false;
+    }
+  }
   if (source) {
     const error = document.createElement('span');
     error.className = 'media-error';
@@ -146,10 +154,17 @@ export function createMedia(game) {
     source.addEventListener('error', () => {
       source.style.display = 'none';
       el.append(error);
+      showRetry();
     });
     source.addEventListener(video ? 'loadeddata' : 'load', () => {
       source.style.display = '';
       error.remove();
+      if (el.closest('#player')) {
+        const focused = document.activeElement === recover;
+        recover.hidden = true;
+        recover.removeAttribute('aria-disabled');
+        if (focused) (video || document.getElementById('close')).focus({ preventScroll: true });
+      }
     });
   }
   let frame, last = 0;
@@ -162,19 +177,45 @@ export function createMedia(game) {
   }
   return {
     el,
+    keepPaused: false,
+    retry() {
+      if (recover.hasAttribute('aria-disabled')) return;
+      recover.setAttribute('aria-disabled', 'true');
+      recover.textContent = copy.messages?.loadingMedia ?? 'Loading preview…';
+      if (video) {
+        this.keepPaused = false;
+        video.load();
+        video.play().catch(showRetry);
+      } else if (image) image.src = src;
+    },
     play(full = false) {
       if (video) {
         video.controls = full;
         if (full) video.preload = 'metadata';
       }
+      if (full && source?.error) {
+        showRetry();
+        return;
+      }
       if (still() && !full) return;
-      if (video && video.paused && !still()) video.play().catch(() => {});
+      if (video && video.paused && !still() && !this.keepPaused) {
+        video.play().catch(error => {
+          // Native controls allow manual playback when autoplay is blocked.
+          if (full && error.name === 'NotSupportedError') showRetry();
+        });
+      }
       if (draw && !frame && !still()) frame = requestAnimationFrame(tick);
     },
-    stop() {
+    stop(resetControls = false) {
       cancelAnimationFrame(frame);
       frame = 0;
-      if (video) video.pause();
+      if (video) {
+        video.pause();
+        if (resetControls) {
+          video.controls = false;
+          video.muted = true;
+        }
+      }
     }
   };
 }

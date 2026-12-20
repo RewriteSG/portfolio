@@ -81,6 +81,11 @@ export function followPointer() {
   }
 
   function updateTarget(hit) {
+    if (!hit?.closest('#home')) {
+      target = null;
+      document.body.classList.remove('tracking');
+      return;
+    }
     target = pointer;
     if (!document.body.classList.contains('tracking')) {
       ({ x, y } = target);

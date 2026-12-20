@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Muhammad Hazwan Bin Ismail | Solo Game Developer</title>
-  <meta name="description" content="Muhammad Hazwan Bin Ismail, solo game developer building modular gameplay systems in Unity and C#.">
+  <title>Muhammad Hazwan Bin Ismail | Unity Gameplay Developer</title>
+  <meta name="description" content="Muhammad Hazwan Bin Ismail, Unity gameplay developer building combat systems, character abilities and tools in C#.">
+  <link rel="preload" href="raleway-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="square.svg">
-  <link rel="stylesheet" href="hero.css">
-  <link rel="stylesheet" href="portfolio.css?v=contact-scene">
+  <link rel="stylesheet" href="hero.css?v=variable">
+  <link rel="stylesheet" href="portfolio.css?v=tracking">
 </head>
 <body>
   <div class="guides" aria-hidden="true"><span class="x"></span><span class="y"></span></div>
@@ -18,11 +19,11 @@
         <path fill="#eaffff" d="M1 25 31 4v3L1 28z"/>
       </svg>Hazwan
     </a>
-    <nav aria-label="Main"><a href="#showcase">Showcase<span>()</span></a><a href="#projects">Projects<span>()</span></a><a href="#about">About<span>()</span></a><a href="#contact">Contact<span>()</span></a></nav>
+    <nav aria-label="Main"><a href="#showcase">Showcase<span></span></a><a href="#projects">Projects<span></span></a><a href="#about">About<span></span></a><a href="#contact">Contact<span></span></a></nav>
     <div class="tools">
       <button id="mode" type="button" title="Cycle visual mode">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" aria-hidden="true"><path d="m1 5 8-4 8 4-8 4zM1 9l8 4 8-4M1 13l8 4 8-4"/></svg>
-        <span>Normal</span>
+        <span class="mode-prefix">Visuals</span><span class="mode-value">Normal</span>
       </button>
       <button id="sound" type="button" aria-pressed="false" aria-label="Interface sound">
         <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" aria-hidden="true"><path d="M2 7v4m3-7v10m4-13v16m4-12v8m3-6v4"/></svg>
@@ -40,56 +41,81 @@
         </div>
       </div>
       <h1>Muhammad Hazwan <span>Bin Ismail</span></h1>
-      <p><b>Solo Unity Developer</b> I build modular gameplay systems in C#.</p>
+      <p><b>Unity gameplay developer</b> I build combat systems and character abilities in C#.</p>
       <a class="scroll" href="#showcase">Watch gameplay <span aria-hidden="true">↓</span></a>
     </section>
     <section id="showcase" class="page">
       <h2>Showcase<span>.Play();</span></h2>
-      <div class="notice" role="status"></div>
+      <div class="notice" role="status"><span id="pending">Loading projects…</span></div>
       <div id="gallery"></div>
     </section>
     <section id="projects" class="page">
-      <h2>Projects<span>.Load();</span></h2>
+      <h2>Projects<span></span></h2>
       <div class="notice" role="status"></div>
       <div id="list"><p>Loading projects…</p></div>
       <noscript>Enable JavaScript for the interactive project previews.</noscript>
     </section>
     <section class="page" id="about">
-      <h2>Developer<span>.GetInfo();</span></h2>
+      <h2>How I build games<span></span></h2>
       <div class="profile">
         <div>
-          <p id="bio" data-edit="profile.bio">I’m Hazwan, a solo game developer. I build modular gameplay systems in Unity and C#, from the way a character moves to the visual effects that make each action feel right.</p>
+          <p id="bio" data-edit="profile.bio">I’m Hazwan, a Unity gameplay developer. I build modular gameplay systems in Unity and C#, from the way a character moves to the visual effects that make each action feel right.</p>
           <p id="approach" data-edit="profile.approach"></p>
         </div>
-        <div id="object" aria-hidden="true"></div>
+        <div class="range" role="group" aria-label="Test hit feedback">
+          <div id="object" aria-hidden="true"></div>
+          <label class="aim">Aim <input type="range" min="0" max="18" value="0" id="aim"><span id="angle" aria-hidden="true">0°</span></label>
+          <div class="range-controls">
+            <label><input type="checkbox" id="flash" checked>Flash</label>
+            <label><input type="checkbox" id="knockback" checked>Knockback</label>
+            <button type="button" id="fire">Fire <span aria-hidden="true">→</span></button>
+          </div>
+          <span id="score">Shots 0 · Hits 0 · Misses 0</span>
+          <output id="hits" aria-live="polite">Ready to fire</output>
+        </div>
       </div>
     </section>
     <section class="page" id="contact">
-      <h2>Contact<span>.Connect();</span></h2>
-      <div id="links"><a href="https://github.com/RewriteSG">GitHub ↗</a></div>
+      <div class="invitation">
+        <h2>Let’s build a mechanic.<span></span></h2>
+        <p>I work solo and with teams. I’m open to freelance Unity projects and collaborations.</p>
+      </div>
+      <div id="links"><a href="https://github.com/RewriteSG">GitHub @RewriteSG ↗</a></div>
     </section>
   </main>
   <footer><a href="#home">Back to top ↑</a></footer>
   <div id="float" aria-hidden="true">
-    <div class="preview-bar"><span class="preview-lights"><i></i><i></i><i></i></span><span id="preview-title"></span></div>
+    <div class="preview-bar"><span id="preview-title"></span></div>
     <div id="preview-media"></div>
   </div>
   <dialog aria-labelledby="title">
     <div class="bar"><button id="close" autofocus>Close ×</button></div>
     <article>
-      <div id="player"></div>
+      <div class="playback">
+        <div id="player"></div>
+        <div id="attachment" hidden>
+          <div class="stages" role="group" aria-label="Inspect ram head attachment">
+            <button type="button">Select</button>
+            <button type="button">Align</button>
+            <button type="button">Attach</button>
+            <button type="button" id="resume">Play clip</button>
+          </div>
+          <output aria-live="polite">Inspect the ram head frame by frame.</output>
+        </div>
+        <button id="recover" hidden>Retry</button>
+      </div>
       <div class="detail">
         <small id="genre"></small>
         <h2 id="title"></h2>
         <p id="description"></p>
-        <h3>My role</h3><p id="role"></p>
-        <h3>What I built</h3><p id="built"></p>
+        <h3>My contribution</h3><p id="role"></p>
+        <h3 id="built-heading">How it works</h3><div id="built"></div>
         <div id="actions"></div>
       </div>
     </article>
   </dialog>
-  <script type="module" src="scroll.js"></script>
-  <script type="module" src="hero.js?v=page-space"></script>
-  <script type="module" src="portfolio.js?v=survival"></script>
+  <script type="module" src="scroll.js?v=tracking"></script>
+  <script type="module" src="hero.js?v=tracking"></script>
+  <script type="module" src="portfolio.js?v=tracking"></script>
 </body>
 </html>

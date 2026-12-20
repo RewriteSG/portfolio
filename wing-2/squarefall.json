@@ -1,18 +1,21 @@
 {
   "name": "Amalgation",
   "systems": [
-    "Wave director",
-    "Projectile pooling"
+    "Body editor",
+    "Part attachment",
+    "Enemy behaviors"
   ],
-  "genre": "Survival game with a body editor",
-  "summary": "Survive as a tiny gerbil, defeat incoming creatures, and graft their body parts onto yourself to build an increasingly bizarre survivor.\n\nUse the body editor to upgrade your parts, but be careful as it uses the health of that part you\u0027re upgrading",
+  "genre": "Jamblers Game Jam · Team project · 5 days",
+  "contribution": "Body editor, part attachment, stats, abilities and enemy attacks.",
+  "summary": "Graft parts from defeated enemies onto a tiny gerbil. Each upgrade costs health from the part you’re changing.",
   "placeholder": false,
-  "role": "Developer \u00B7 Unity / C#",
-  "built": "A Body editor and Enemy AI. Modifiable stats and abilities and passives",
+  "role": "I built the body editor and attachment system in Unity and C#. I also programmed the stats, abilities and individual enemy attacks.",
+  "built": "## Five days to build it\nWe had five days of the eight-day jam to build and submit Amalgation, one of roughly 1,200 entries. To keep adding parts quickly, I gave each part its own stats and abilities.\n\n## How the ram head attaches\nI used `GetComponentInChildren` to find the body part component. The attachment system reads the position I set on that component and snaps the ram head into place.\n\n## The tradeoff\nWe positioned each part by hand in Unity. That took time for every new part, but the same attachment code worked across all of them.",
   "media": {
     "demo": "",
-    "src": "assets/Recording-2026-12-20-171605.mp4",
-    "poster": ""
+    "src": "assets/amalgation-highlight.mp4",
+    "full": "assets/Recording-2026-12-20-171605.mp4",
+    "poster": "assets/amalgation-editor.jpg"
   },
   "links": {
     "Play": "",

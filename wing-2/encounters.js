@@ -1,9 +1,10 @@
-import { settings, motion, still, bloom, clamp, mode } from './config.js';
+import { settings, motion, still, bloom, clamp, mode, landingProgress } from './config.js';
 
 const cyan = settings.appearance?.colors?.accent || '#65ffeb';
 const colors = { heavy: '#ff343c', grunt: '#ff8879', flyer: '#ef3148', barrel: '#e83334', slime: '#93fa30' };
 const arc = t => 4 * clamp(t) * (1 - clamp(t));
 const ease = t => 1 - (1 - clamp(t)) ** 3;
+const rifle = document.querySelector('#home .gun');
 
 export function encounters(gallery, tone, { contact = false } = {}) {
   const cfg = settings.encounters;
@@ -23,6 +24,17 @@ export function encounters(gallery, tone, { contact = false } = {}) {
   const dialog = document.querySelector('dialog');
   const header = document.querySelector('header');
   let timer, frame, due = 0;
+  let opening = true;
+  let away = false;
+  const dock = {
+    x: contact ? 0 : 1, y: 0, face: contact ? 1 : -1, size: contact ? 18 : cfg.hero.size,
+    get active() { return !!frame; },
+    leave(value) {
+      if (away === value) return;
+      away = value;
+      sync();
+    }
+  };
 
   function clear() {
     ctx.save();
@@ -32,6 +44,7 @@ export function encounters(gallery, tone, { contact = false } = {}) {
   }
 
   function platforms() {
+    if (!contact && gallery.classList.contains('single') && landingProgress() < 1) return [];
     const top = header.offsetHeight;
     const edges = contact ? [gallery.getBoundingClientRect()] : cards.map(card => card.getBoundingClientRect());
     return edges
@@ -39,7 +52,7 @@ export function encounters(gallery, tone, { contact = false } = {}) {
   }
 
   function sync() {
-    if (still() || dialog.open || document.hidden || !platforms().length) {
+    if (away || still() || dialog.open || document.hidden || !platforms().length) {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
       if (frame) clear();
@@ -47,14 +60,15 @@ export function encounters(gallery, tone, { contact = false } = {}) {
       return;
     }
     if (!frame && !timer) {
-      timer = setTimeout(start, Math.max(cfg.firstDelayMs, due - performance.now()));
+      const delay = opening && !contact && innerWidth <= 760 ? Math.max(2400, cfg.firstDelayMs) : cfg.firstDelayMs;
+      timer = setTimeout(start, Math.max(delay, due - performance.now()));
     }
   }
 
   function start() {
     timer = 0;
     const edges = platforms();
-    if (!edges.length) return;
+    if (away || !edges.length) return;
     const wave = waves[waveIndex];
     canvas.dataset.wave = wave.name;
     delete canvas.dataset.result;
@@ -64,17 +78,34 @@ export function encounters(gallery, tone, { contact = false } = {}) {
     const size = Math.min(cfg.hero.size, target.width / 16, contact ? 18 : bounds.width < 800 ? 19 : 26);
     const padding = Math.ceil(size * 3.9);
     const height = padding + target.top - origin.top + 1;
-    const scale = mode === 2 ? .38 : Math.min(devicePixelRatio, 1.5);
     canvas.style.top = origin.top - bounds.top - padding + 'px';
     canvas.style.height = height + 'px';
-    canvas.style.imageRendering = mode === 2 ? 'pixelated' : 'auto';
-    canvas.style.filter = mode === 1 ? 'contrast(1.5) saturate(1.3)' : '';
-    canvas.width = Math.ceil(bounds.width * scale);
-    canvas.height = Math.ceil(height * scale);
-    ctx.setTransform(scale, 0, 0, scale, target.left - bounds.left, height - 1);
-    const from = origin === target ? 0 : origin.right - target.left - size;
-    const draw = scene(ctx, cfg, wave, target.width, size, from, origin.top - target.top, tone);
+    let renderedMode;
+    function configureCanvas() {
+      renderedMode = mode;
+      const scale = mode === 2 ? .38 : Math.min(devicePixelRatio, 1.5);
+      canvas.style.imageRendering = mode === 2 ? 'pixelated' : 'auto';
+      canvas.style.filter = mode === 1 ? 'contrast(1.5) saturate(1.3)' : '';
+      canvas.width = Math.ceil(bounds.width * scale);
+      canvas.height = Math.ceil(height * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.translate(target.left - bounds.left, height - 1);
+    }
+    const handoff = opening && !contact && gallery.classList.contains('single');
+    const samePlatform = origin === target;
+    const mirror = handoff || (samePlatform && (opening ? !contact : Math.random() < .5));
+    let from = samePlatform ? 0 : origin.right - target.left - size;
+    const carry = contact || gallery.classList.contains('single');
+    if (carry) {
+      // Pick up the resting character, also when a formation enters mirrored.
+      const resting = Math.max(size, Math.min(target.width - size, dock.x * target.width));
+      from = mirror ? target.width - resting : resting;
+    }
+    const draw = scene(ctx, cfg, wave, target.width, size, from, origin.top - target.top + (carry ? dock.y : 0), tone, mirror);
+    opening = false;
     const begin = performance.now();
+    dock.size = size;
+
     let last = -Infinity, finish;
     function tick(now) {
       if (now - last < 1000 / 45) {
@@ -82,24 +113,36 @@ export function encounters(gallery, tone, { contact = false } = {}) {
         return;
       }
       last = now;
+      if (renderedMode !== mode) configureCanvas();
       clear();
-      const result = draw((now - begin) / 1000);
+      const result = draw(Math.max(0, now - begin) / 1000);
+      dock.x = mirror ? 1 - draw.player.x / target.width : draw.player.x / target.width;
+      dock.y = draw.player.y;
+      dock.face = draw.player.facing * (mirror ? -1 : 1);
       if (result && !canvas.dataset.result) {
         canvas.dataset.result = result;
         finish = now + 500;
         waveIndex = (waveIndex + 1) % waves.length;
         const [min, max] = cfg.pauseMs;
         due = now + min + Math.random() * (max - min);
+        // Leave room for one uninterrupted highlight between gallery waves.
+        const clip = gallery.querySelector('.feature video:not([hidden])');
+        if (clip && !clip.paused && Number.isFinite(clip.duration)) {
+          due = Math.max(due, finish + Math.min(clip.duration, 15) * 1000);
+        }
       }
       if (result && now >= finish) {
         clear();
         frame = 0;
+        dock.y = 0;
+        window.dispatchEvent(new Event('winghandoff'));
         sync();
       } else {
         frame = requestAnimationFrame(tick);
       }
     }
     frame = requestAnimationFrame(tick);
+    window.dispatchEvent(new Event('winghandoff'));
   }
 
   new ResizeObserver(() => {
@@ -113,13 +156,13 @@ export function encounters(gallery, tone, { contact = false } = {}) {
   document.addEventListener('visibilitychange', sync);
   motion.addEventListener('change', sync);
   sync();
+  return dock;
 }
 
-function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
+function scene(ctx, cfg, wave, width, unit, from, drop, tone, mirror) {
   const hero = cfg.hero;
   const landing = width * hero.spawn;
   const entry = .72 / hero.speed;
-  const mirror = !from && Math.random() < .5;
   const player = {
     type: 'hero', x: from, y: drop, size: unit, hp: hero.health ?? 4,
     facing: 1, fired: -1, hurt: -1, next: entry + .32
@@ -195,9 +238,13 @@ function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
     }
     if (type !== 'barrel' && type !== 'slime') {
       const length = type === 'heavy' ? 1.18 : .82;
-      rect(0,-s*.55,s*length,s*.17,'#101728');
-      rect(s*.1,-s*.53,s*(length-.18),s*.06,'#526386');
-      rect(s*.16,-s*.4,s*.14,s*.25,'#131b2f');
+      if (type === 'hero' && rifle?.naturalWidth) {
+        ctx.drawImage(rifle, -s*.38, -s*.68, s*1.2, s*.432);
+      } else {
+        rect(0,-s*.55,s*length,s*.17,'#101728');
+        rect(s*.1,-s*.53,s*(length-.18),s*.06,'#526386');
+        rect(s*.16,-s*.4,s*.14,s*.25,'#131b2f');
+      }
       if (recoil) rect(length*s,-s*.55,recoil*s*.42,s*.15,'#fff8bb',13);
     }
     ctx.restore();
@@ -226,7 +273,7 @@ function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
     const explosive = target.type === 'barrel';
     bursts.push({
       x: target.x, y: target.y - target.size / 2, born: time, explosive,
-      color: explosive ? '#ff972f' : colors[target.type] || cyan,
+      color: explosive ? (settings.appearance?.colors?.explosion ?? '#ff972f') : colors[target.type] || cyan,
       pieces: Array.from({ length: Math.min(1000, cfg.particles) * (explosive ? 2 : 1) }, () => ({
         dx: (Math.random() - .5) * (explosive ? 10 : 5),
         dy: 1 + Math.random() * 6, size: unit * (.05 + Math.random() * .16)
@@ -335,7 +382,7 @@ function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
     ctx.restore();
   }
 
-  return elapsed => {
+  function draw(elapsed) {
     const recent = bursts.at(-1);
     const speed = !result && recent && time - recent.born < .12 ? 1 - clamp(cfg.slowMotion) * .9 : 1;
     let delta = (elapsed - last) * speed;
@@ -350,6 +397,20 @@ function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
     const shake = bursts.length ? cfg.shake * clamp(1 - (time - bursts.at(-1).born) / .15) : 0;
     ctx.translate(shake * Math.sin(time * 93), -shake * Math.abs(Math.cos(time * 76)));
     ctx.globalAlpha = result ? clamp(1 - (time - ended) * 2) : clamp(time * 6);
+    if (time < entry) {
+      // Repeat the hero's fading square trail during each landing.
+      ctx.save();
+      for (let i = 1; i <= 4; i++) {
+        const t = (time / entry) - i * .055;
+        if (t < 0) break;
+        const size = unit * (.72 - i * .12);
+        ctx.globalAlpha = (1 - time / entry) * (.5 - i * .09);
+        const x = from + (landing - from) * t;
+        const y = drop * (1 - t * t) - unit * hero.jump * arc(t);
+        rect(x - size / 2, y - unit / 2 - size / 2, size, size, cyan);
+      }
+      ctx.restore();
+    }
     for (const body of [player, ...enemies]) {
       if (body.hp <= 0 || time < body.start) continue;
       const tint = time - body.hurt < .09 ? '#ffffff' : colors[body.type] || cyan;
@@ -366,5 +427,7 @@ function scene(ctx, cfg, wave, width, unit, from, drop, tone) {
     for (const burst of bursts) if (time - burst.born < .5) drawBurst(burst);
     ctx.restore();
     return result;
-  };
+  }
+  draw.player = player;
+  return draw;
 }
