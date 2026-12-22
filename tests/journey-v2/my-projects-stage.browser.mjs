@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { buildScrollMetrics, progressAtScroll, scrollAtProgress } from '../../assets/journey-v2/project-layout.js';
 
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:4173/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:4173/Outdated/';
 const browser = await chromium.launch({channel:'chrome', headless:true, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const fixture = count => Array.from({length:count}, (_, index) => ({
   id:`Catalog_${index}`,

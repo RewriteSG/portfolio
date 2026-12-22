@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({channel:'chrome', headless:true, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/Outdated/';
 const manifest = {projects:Array.from({length:64}, (_, index) => ({
   id:`Scroll_${index}`,
   name:`Scroll study ${index + 1}`,

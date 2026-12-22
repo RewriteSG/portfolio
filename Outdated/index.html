@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080e1e">
+  <meta name="description" content="Programmer building across games, software and apps.">
+  <title>RewriteSG — Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080e1e'/%3E%3Cpath d='M9 8v16M23 8v16M9 16h14' fill='none' stroke='%23e9f1e8' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/journey-v2/styles.css">
+  <link rel="stylesheet" href="../assets/journey-v2/project-pages.css">
+</head>
+<body class="preflight-pending">
+  <section id="journey-startup-gate" class="startup-gate" tabindex="-1" aria-busy="true" aria-labelledby="startup-status">
+    <div class="startup-gate-content">
+      <p id="startup-status" role="status" aria-live="polite">Checking portfolio settings and projects…</p>
+      <p id="startup-error" role="alert" aria-live="assertive" hidden></p>
+      <button id="startup-retry" class="project-view-more" type="button" hidden>Retry startup check</button>
+    </div>
+  </section>
+  <div class="journey-shell">
+  <a class="skip-link" href="#about">Skip to about me</a>
+  <div id="world" aria-hidden="true"></div>
+  <div class="scene-shade" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a class="wordmark" href="#hello" aria-label="Hazwan, back to the beginning"><svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v24M21 2v24M3 14h18"/></svg><span>Hazwan<span class="identity-caption">Programmer, building across games, software, apps &amp; the web.</span></span></a>
+    <nav class="main-nav" aria-label="Portfolio navigation">
+      <a href="#about">About</a><a href="#background">Background</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="more-menu" aria-label="More options"><span></span><span></span></button>
+    </nav>
+    <div id="more-menu" class="more-menu" hidden><button type="button" id="reading-toggle">Read as a page</button></div>
+  </header>
+
+  <p id="render-note" class="render-note" role="status" hidden>The visual journey is unavailable. The complete portfolio is here to read.</p>
+  <div id="journey-track" class="journey-track" aria-hidden="true"></div>
+
+  <main id="portfolio">
+    <section id="hello" class="scene-panel hello-panel" data-start="0" data-end="0.10" aria-labelledby="hello-heading" tabindex="-1">
+      <div class="hello-center"><p class="intro-name">A little perspective, by Hazwan</p><h1 id="hello-heading">Hello<span class="hello-period">.</span></h1><p class="hello-line">A working record of shipped projects — from indie game prototypes to production software, native apps and the odd stubborn website.</p></div>
+      <div class="hello-footnote"><p>Programmer, building across games, software, apps &amp; the web.</p><span>From Singapore,<br>with a wider view.</span></div>
+    </section>
+
+    <section id="about" class="scene-panel about-panel" data-start="0.22" data-end="0.48" aria-labelledby="about-heading" tabindex="-1">
+      <div class="about-copy"><p class="section-label">A little about me</p><h2 id="about-heading">Ten years turning ideas into working software.</h2><p class="standfirst">Programmer, building across games, software, apps &amp; the web.</p><div class="body-copy"><p>I've spent the last eight years moving between disciplines that don't usually share a desk — game engines, backend services, native apps, and the occasional client website. I like the parts of programming that feel like carpentry: cutting a problem down until only the necessary joints are left. Currently based remote, shipping solo and in small teams.</p><p>Outside of client work I keep a running log of side projects — most don't ship, a few do. Driftwake, on the work tab, is the one I'm proudest of.</p><p>I work best on small teams with short feedback loops — a spec on a napkin beats a spec in a doc most days. If a project needs a second set of hands, I've got a short list of collaborators for design, audio and QA.</p></div><ul class="disciplines" aria-label="Disciplines"><li>C++ / Rust</li><li>Godot / Unity</li><li>TypeScript</li></ul></div>
+      <p class="world-annotation">A little structure.<br>Room to explore.</p>
+    </section>
+
+    <section id="background" class="scene-panel background-panel" data-layout="deep-field" data-start="0.48" data-end="0.565" data-fade="0.003" aria-labelledby="background-heading" tabindex="-1">
+      <div class="background-content">
+        <h2 id="background-heading">Education &amp; experience</h2>
+        <fieldset id="background-layout" class="background-layout-picker" hidden>
+          <legend>Choose a scene</legend>
+          <div class="background-layout-options">
+            <label><input type="radio" name="background-layout" value="deep-field" checked><span>Deep field</span></label>
+            <label><input type="radio" name="background-layout" value="signal-trail"><span>Signal trail</span></label>
+            <label><input type="radio" name="background-layout" value="celestial-atlas"><span>Celestial atlas</span></label>
+          </div>
+        </fieldset>
+        <div class="background-records">
+          <section class="background-record" aria-labelledby="education-heading">
+            <h3 id="education-heading">Education</h3>
+            <pre id="education-record" tabindex="0">  2014 ─┬─ High School Diploma
+        │   Lincoln Academy
+        │
+  2018 ─┼─ B.S. Computer Science
+        │   State University
+        │
+  2020 ─┴─ M.S. Computer Graphics, Real-Time Rendering
+            State University</pre>
+          </section>
+          <section class="background-record" aria-labelledby="experience-heading">
+            <h3 id="experience-heading">Experience</h3>
+            <pre id="experience-record" tabindex="0">  2023 ─┬─ now
+        │   Independent — contract software &amp; game dev
+        │
+  2020 ─┼─ 2023
+        │   Senior engineer — backend systems, mid-size startup
+        │
+  2018 ─┴─ 2020
+            App developer — iOS team, agency work</pre>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <div class="scene-panel solar-intro" data-start="0.548" data-end="0.565" aria-hidden="true"><p class="section-label">Selected studies</p><p>A few ideas.<br>A wider orbit.</p><span>Projects shaped by curiosity.</span></div>
+
+    <div id="project-mount" class="project-mount"></div>
+
+    <section id="projects" class="scene-panel project-index" data-start="0.83" data-end="0.90" aria-labelledby="projects-heading" tabindex="-1">
+      <div class="project-copy project-catalog-heading"><p class="section-label">Browse the portfolio</p><h2 id="projects-heading">My projects</h2><p class="body-copy">Explore the full project catalog. Choose a project to read its story.</p></div>
+      <div id="project-catalog" class="project-catalog">
+        <div id="project-catalog-grid" class="project-catalog-grid"></div>
+        <nav id="project-catalog-pager" class="project-catalog-pager" aria-label="Project pages" hidden>
+          <button id="project-catalog-previous" type="button" aria-label="Previous page" aria-controls="project-catalog-grid">Previous</button>
+          <span id="project-catalog-page-number" role="group" aria-label="No project pages">00 / 00</span>
+          <button id="project-catalog-next" type="button" aria-label="Next page" aria-controls="project-catalog-grid">Next</button>
+        </nav>
+        <p id="project-catalog-page-status" class="project-catalog-page-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </section>
+
+    <div class="scene-panel return-message" data-start="0.91" data-end="0.94" aria-hidden="true"><p>Back to earth.</p><span>Every good conversation starts somewhere.</span></div>
+
+    <section id="contact" class="scene-panel contact-panel" data-start="0.94" data-end="1" aria-labelledby="contact-heading" tabindex="-1">
+      <div class="contact-copy"><p class="section-label">A new conversation</p><h2 id="contact-heading">Let's build something.</h2><p class="contact-intro">Open to freelance work and interesting collaborations. Reach out directly.</p><a class="contact-email" href="mailto:hi@example.dev">hi@example.dev<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M3 3h14v14"/></svg></a><nav class="contact-socials" aria-label="Social links"><a href="https://github.com/RewriteSG" target="_blank" rel="noopener noreferrer">github.com/RewriteSG</a></nav><p class="contact-signoff">available for freelance, Q4 2026 · usually within 24h, GMT+8</p><a class="back-to-start" href="#hello">Back to the beginning <span>↑</span></a></div>
+      <p class="city-annotation">Big ideas.<br>Human scale.</p>
+    </section>
+  </main>
+
+  <nav id="orbit-control" class="orbit-control" aria-label="Project navigation" hidden>
+    <div class="orbit-label"><span class="orbit-selection"><span id="project-number">01</span><span id="project-count"> / 00</span></span><span id="orbit-stops" class="orbit-stops"></span></div>
+  </nav>
+  <section id="project-detail" class="project-detail-mount" aria-label="Project details" hidden></section>
+
+  <footer class="journey-footer"><span class="footer-place"><i></i> Singapore <span>1°17′ N · 103°51′ E</span></span><span id="scene-label" class="scene-label">A little perspective</span><a id="scroll-cue" class="scroll-cue" href="#about"><span id="scroll-cue-text">Scroll to explore</span><svg viewBox="0 0 15 24" aria-hidden="true"><path d="M7.5 1v21M2 16.5 7.5 22l5.5-5.5"/></svg></a></footer>
+  <div class="page-progress" aria-hidden="true"><span id="page-progress-fill"></span></div>
+  <noscript><style>body.preflight-pending{overflow-x:hidden;overflow-y:auto}body.preflight-pending .journey-shell{visibility:visible;pointer-events:auto}#journey-startup-gate{display:none!important}#world,.scene-shade,.journey-track,.orbit-control,.journey-footer,.page-progress,.menu-toggle{display:none}</style><p class="projects-no-script">Projects are unavailable without JavaScript. Enable JavaScript to see project details. About, Education &amp; Experience, and Contact remain available here.</p></noscript>
+  </div>
+  <script src="../assets/info.js"></script>
+  <script type="module" src="../assets/journey-v2/app.js"></script>
+</body>
+</html>

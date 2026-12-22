@@ -730,7 +730,7 @@ function reportStartupFailure(error) {
 
 async function fetchStartupData() {
   const [settingsResponse, manifest] = await Promise.all([
-    fetch('./assets/journey-v2/settings.json'),
+    fetch(new URL('./settings.json', import.meta.url)),
     loadPortfolioProjects(),
   ]);
   if (!settingsResponse.ok) throw new Error(`Settings request failed with HTTP ${settingsResponse.status}.`);

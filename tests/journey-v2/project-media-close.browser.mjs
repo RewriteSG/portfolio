@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 // normal package resolver or JOURNEY_PLAYWRIGHT_MODULE (an ESM module URL).
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({channel:'chrome', headless:true, args:['--disable-webgl']});
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/Outdated/';
 const manifest = {projects:[{
   id:'Media', name:'Media fixture',
   media:[{type:'video', src:'./synthetic.webm'}, {type:'embed', src:'https://www.youtube.com/embed/fixture'}],

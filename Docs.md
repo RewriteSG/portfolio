@@ -1,7 +1,8 @@
-# Portfolio
+# Archived Journey V2 portfolio
 
-A GitHub Pages portfolio whose production interface lives in
-`assets/journey-v2/`. It discovers project data from `projects/` and renders
+A guide to the previous portfolio at `Outdated/index.html`. The current root
+site is documented in `PORTFOLIO.md`. Journey V2 uses
+`assets/journey-v2/`, discovers project data from `projects/` and renders
 the Journey experience client-side. No frameworks or build step are required
 for the app; a GitHub Action regenerates `projects.json` whenever
 `projects/**` changes on `main`.
@@ -16,16 +17,16 @@ for the app; a GitHub Action regenerates `projects.json` whenever
   `.github/workflows/update-manifest.yml` walks all `projects/*/index.json`
   files, merges them into a single `projects.json` at the repo root (adding
   the folder name as `id`), and commits it back.
-- Root `index.html` loads the Journey V2 production modules and fetches
-  `./projects.json`. The Journey contains Hello, About, Projects, and Contact
+- `Outdated/index.html` loads Journey V2 modules and fetches
+  the shared root `projects.json`. The Journey contains Hello, About, Projects, and Contact
   sections; project detail links use `#project=<id>` and the project index
   uses `#projects`.
-- `project.html?id=<id>` remains a compatibility redirect. Safe IDs redirect
-  to `./index.html#project=<id>`; missing or invalid IDs go to
-  `./index.html#projects`.
+- `project.html?id=<id>` remains a compatibility redirect to the archive. Safe IDs redirect
+  to `Outdated/index.html#project=<id>`; missing or invalid IDs go to
+  `Outdated/index.html#projects`.
 - The original Journey under `overwrite-design/dist/journey/` and the
   pre-V2 root files `assets/app.js`, `assets/style.css`, and
-  `bundled-backup.html` are preserved as references. The production page
+  `Outdated/bundled-backup.html` are preserved as references. The archived page
   loads Journey V2 from `assets/journey-v2/`.
 
 `projects.json` is generated — don't hand-edit it. Edits will be
@@ -39,7 +40,7 @@ blocks the page until the setting is corrected and the page is reloaded.
 
 ## Customizing production copy — `assets/info.js`
 
-Root `index.html` loads this file before the Journey V2 app. The production
+`Outdated/index.html` loads this file before the Journey V2 app. The archived
 app reads these `window.SITE_INFO` fields:
 
 - `meta.title`, `meta.description`, and `name` set the browser metadata and

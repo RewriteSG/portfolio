@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 // Keep focus modality, reader framing, and the scene's continued visibility in one browser regression.
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/Outdated/';
 const fixture = {projects:[
   {id:'Reader_One',name:'Reader One',description:'A detailed reader layout fixture.',subhead:'A concise project premise.',long:'Long form project copy for verifying the reader column.',media:[{type:'image',src:'reader-preview.svg',alt:'Reader layout preview'}]},
   {id:'Reader_Two',name:'Reader Two',description:'A second project.',long:'Second project copy.'},

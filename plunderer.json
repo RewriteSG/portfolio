@@ -1,0 +1,33 @@
+{
+  "name": "Plunderer",
+  "systems": [
+    "Tank combat"
+  ],
+  "genre": "Third-person tank shooter · Unity",
+  "summary": "Reach checkpoints and beat the “PLUNDER” level to win.",
+  "placeholder": false,
+  "role": "",
+  "built": "Made using Unity.",
+  "media": {
+    "demo": "",
+    "src": "assets/plunderer-01-video-poster.jpg",
+    "poster": "assets/plunderer-01-video-poster.jpg",
+    "gallery": [
+      "assets/plunderer-02-image_2023-02-26_143622847.png",
+      "assets/plunderer-03-image_2023-02-26_143552803.png",
+      "assets/plunderer-04-image_2023-02-26_143605897.png",
+      "assets/plunderer-05-image_2023-02-26_143536522.png",
+      "assets/plunderer-06-image_2023-02-26_143517841.png",
+      "assets/plunderer-07-image_2023-02-26_143432289.png"
+    ]
+  },
+  "links": {
+    "Play": "https://mhazwan112gmailcom.itch.io/plunderer",
+    "Watch on YouTube": "https://youtu.be/C1ytKektZsM"
+  },
+  "palette": [
+    "#52602c",
+    "#20244a",
+    "#fff7e9"
+  ]
+}

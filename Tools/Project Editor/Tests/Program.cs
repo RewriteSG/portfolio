@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-var source = Path.GetFullPath("../../../../../../wing-2",AppContext.BaseDirectory);
+var source = Path.GetFullPath("../../../../../..",AppContext.BaseDirectory);
 var temp = Directory.CreateTempSubdirectory("portfolio-test-");
 string FileAt(string path) => Path.Combine(temp.FullName,path);
 var document = new Portfolio(temp.FullName);
@@ -12,6 +12,9 @@ try
 {
     foreach (var path in Directory.GetFiles(source))
         File.Copy(path,FileAt(Path.GetFileName(path)));
+    Directory.CreateDirectory(FileAt("assets"));
+    foreach (var path in Directory.GetFiles(Path.Combine(source,"assets")))
+        File.Copy(path,FileAt(Path.Combine("assets",Path.GetFileName(path))));
     var draft = document.Load();
     var settings = draft["settings"]!;
     var original = File.ReadAllText(FileAt("settings.json"));
@@ -22,7 +25,7 @@ try
     settings["copy"]!["metadata"]!["title"] = "<Test & preview>";
     foreach (var file in new[]{"preview.webm","thumbnail.png","square.svg"})
     {
-        string path = file == "square.svg" ? FileAt(file) : Path.Combine(source,"..","projects","Driftwake",file);
+        string path = file == "square.svg" ? FileAt(file) : Path.Combine(source,"projects","Driftwake",file);
         draft["assets"]!["assets/"+file] = document.Stage(path);
         Check(!File.Exists(FileAt("assets/"+file)),"Import wrote through");
     }

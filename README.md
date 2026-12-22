@@ -21,15 +21,17 @@ This repository stores its specialist role prompts in `.codex/agents/` and share
 
 ## Portfolio production app
 
-The published portfolio starts at `index.html` and loads its production
-interface from `assets/journey-v2/`. Project content is authored in
+The published portfolio is the former Wing 2 site at `index.html`. Its
+`settings.json` controls the project order and Showcase, and individual
+project JSON files and media under `assets/` supply the content. See
+`PORTFOLIO.md` for editing and local preview instructions.
+
+The previous Journey V2 interface is archived at `Outdated/index.html` and
+continues to use `assets/journey-v2/`. Its project content is authored in
 `projects/<id>/index.json`; `.github/workflows/update-manifest.yml` generates
-the root `projects.json` manifest from those records. Keep editing the source
-JSON rather than the generated manifest. The original Journey in
-`overwrite-design/dist/journey/` and the pre-V2 root assets `assets/app.js`,
-`assets/style.css`, and `bundled-backup.html` are preserved references;
-Journey V2 is the production app. See `Docs.md` for the project schema and
-local preview instructions.
+the root `projects.json` manifest from those records. The original Journey in
+`overwrite-design/dist/journey/`, `assets/app.js`, `assets/style.css`, and
+`Outdated/bundled-backup.html` remain available. See `Docs.md` for the archive's schema.
 
 Open `preview/index.html` through the same local server to try the gallery design.
 Journey and the gallery share the content loaders in `assets/portfolio-data/`.

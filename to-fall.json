@@ -1,0 +1,30 @@
+{
+  "name": "To Fall",
+  "systems": [
+    "Maze puzzles"
+  ],
+  "genre": "Top-down maze puzzle · Unity",
+  "summary": "Collect key fragments and solve the door puzzle to escape the dungeon.",
+  "placeholder": false,
+  "role": "",
+  "built": "Made using Unity.",
+  "media": {
+    "demo": "",
+    "src": "assets/to-fall-01-image_2023-06-29_210816497.png",
+    "poster": "assets/to-fall-01-image_2023-06-29_210816497.png",
+    "gallery": [
+      "assets/to-fall-02-image_2023-06-29_210842467.png",
+      "assets/to-fall-03-image_2023-06-29_210836834.png",
+      "assets/to-fall-04-image_2023-06-29_210830882.png",
+      "assets/to-fall-05-image_2023-06-29_210824012.png"
+    ]
+  },
+  "links": {
+    "Play": "https://mhazwan112gmailcom.itch.io/to-fall"
+  },
+  "palette": [
+    "#58659b",
+    "#20244a",
+    "#fff7e9"
+  ]
+}

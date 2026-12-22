@@ -12,7 +12,7 @@ const referenceRoot = path.resolve(process.env.JOURNEY_REFERENCE_ROOT || project
 const referenceFiles = Object.keys(fixture).sort();
 const sha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const read = file => readFileSync(path.join(projectRoot, file), 'utf8');
-const legacyRedirectScript = read('project.html').match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
+const legacyRedirectScript = read('Outdated/project.html').match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 
 function sectionBetween(source, startHeading, endHeading) {
   const start = source.indexOf(startHeading);
@@ -50,19 +50,19 @@ test('reference fixture covers every immutable Journey and shared source file', 
   assert.equal(sha256(path.join(projectRoot, 'assets/journey-v2/vendor/three.core.js')), fixture['overwrite-design/dist/vendor/three.core.js'], 'the copied Three.js core must match its immutable source');
 });
 
-test('root HTML loads only the Journey V2 production shell in the required order', () => {
-  const html = read('index.html');
-  assert.match(html, /<script\s+src=["']\.\/assets\/info\.js["']\s*><\/script>/i);
-  assert.match(html, /<link\s+rel=["']stylesheet["']\s+href=["']\.\/assets\/journey-v2\/styles\.css["']/i);
-  assert.match(html, /<link\s+rel=["']stylesheet["']\s+href=["']\.\/assets\/journey-v2\/project-pages\.css["']/i);
-  assert.match(html, /<script\s+type=["']module["']\s+src=["']\.\/assets\/journey-v2\/app\.js["']\s*><\/script>/i);
-  assert.ok(html.indexOf('./assets/info.js') < html.indexOf('./assets/journey-v2/app.js'), 'info.js must load before the V2 module');
+test('archived HTML loads only the Journey V2 shell in the required order', () => {
+  const html = read('Outdated/index.html');
+  assert.match(html, /<script\s+src=["']\.\.\/assets\/info\.js["']\s*><\/script>/i);
+  assert.match(html, /<link\s+rel=["']stylesheet["']\s+href=["']\.\.\/assets\/journey-v2\/styles\.css["']/i);
+  assert.match(html, /<link\s+rel=["']stylesheet["']\s+href=["']\.\.\/assets\/journey-v2\/project-pages\.css["']/i);
+  assert.match(html, /<script\s+type=["']module["']\s+src=["']\.\.\/assets\/journey-v2\/app\.js["']\s*><\/script>/i);
+  assert.ok(html.indexOf('../assets/info.js') < html.indexOf('../assets/journey-v2/app.js'), 'info.js must load before the V2 module');
   const stylesheets = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]).sort();
-  assert.deepEqual(stylesheets, ['./assets/journey-v2/project-pages.css', './assets/journey-v2/styles.css'].sort());
+  assert.deepEqual(stylesheets, ['../assets/journey-v2/project-pages.css', '../assets/journey-v2/styles.css'].sort());
   const scripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(match => match[1]).sort();
-  assert.deepEqual(scripts, ['./assets/info.js', './assets/journey-v2/app.js'].sort());
+  assert.deepEqual(scripts, ['../assets/info.js', '../assets/journey-v2/app.js'].sort());
   assert.doesNotMatch(html, /overwrite-design\//i);
-  for (const asset of ['./assets/style.css', './assets/app.js']) {
+  for (const asset of ['../assets/style.css', '../assets/app.js']) {
     assert.ok(!html.includes(asset), `legacy rollback asset referenced: ${asset}`);
   }
 });
@@ -122,7 +122,7 @@ test('production scene contains no prototype project identities or fixed project
 });
 
 test('static Journey shell has identity, About, Contact, mounts, and no prototype project studies', () => {
-  const html = read('index.html');
+  const html = read('Outdated/index.html');
   for (const id of ['hello', 'about', 'contact', 'world', 'journey-track', 'orbit-control', 'project-detail']) {
     assert.match(html, new RegExp(`id=["']${id}["']`), `missing ${id} mount/section`);
   }
@@ -132,7 +132,7 @@ test('static Journey shell has identity, About, Contact, mounts, and no prototyp
 });
 
 test('static fallback contains current identity, biography, contact, and skip navigation', () => {
-  const html = read('index.html');
+  const html = read('Outdated/index.html');
   assert.match(html, /class="skip-link" href="#about"/);
   assert.match(html, /Programmer, building across games, software, apps &amp; the web\./);
   assert.match(html, /Ten years turning ideas into working software\./);
@@ -156,7 +156,7 @@ test('legacy project links redirect safe IDs and route missing or unsafe IDs to 
 test('README and Docs describe the production boundary and keep project JSON authoring guidance', () => {
   for (const file of ['README.md', 'Docs.md']) {
     const documentation = read(file);
-    assert.match(documentation, /assets\/journey-v2[\s\S]{0,160}production|production[\s\S]{0,160}assets\/journey-v2/i, `${file} must identify Journey V2 as production`);
+    assert.match(documentation, /assets\/journey-v2/, `${file} must identify Journey V2 assets`);
     assert.match(documentation, /overwrite-design\/dist\/journey\//, `${file} must identify the original Journey reference`);
     assert.match(documentation, /assets\/app\.js/, `${file} must identify the legacy app reference`);
     assert.match(documentation, /assets\/style\.css/, `${file} must identify the legacy stylesheet reference`);

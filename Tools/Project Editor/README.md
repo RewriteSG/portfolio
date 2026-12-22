@@ -12,7 +12,7 @@ The editor uses EditorKit 0.1.0 history, a Windows Forms host and custom web con
 - Click a polygon to select it, drag its handles or enter coordinates, and choose a palette swatch. A drag is one undo step. The reset arrows in settings restore the original values in `App/defaults.json`.
 - Use Ctrl+S, Ctrl+Z and Ctrl+Y with the editor focused. Save validates the draft, applies file changes, then reloads and clears history. Discard returns to the last loaded state and drops staged imports. Reload disk replaces the draft with the current files.
 - If a file changed outside the editor, Save stops. Preserve the external version separately and restore the original before retrying, or copy out any draft edits you need before using Reload disk. There is no automatic merge.
-- The editor stages replacements in a temporary folder under wing-2 and rolls them back on write errors. A process or power failure during replacement can leave a partial save. Keep backups and inspect any remaining `.save-*` directory before retrying.
+- The editor stages replacements in a temporary folder under the repository root and rolls them back on write errors. A process or power failure during replacement can leave a partial save. Keep backups and inspect any remaining `.save-*` directory before retrying.
 
 ## Checks
 
@@ -23,4 +23,4 @@ dotnet run --project Tests/Persistence.csproj
 dotnet run --configuration Release --project App/ProjectEditor.csproj -- --smoke
 ```
 
-The persistence harness uses a temporary site copy. The WebView2 smoke test runs with Save disabled and closes automatically. It expects the original three-project sample and the Driftwake media fixtures. From the repository root, run `node tests/wing-2.browser.mjs` with Playwright and Chrome installed for responsive site checks.
+The persistence harness uses a temporary copy of the root site. The WebView2 smoke test runs with Save disabled and closes automatically. It uses the configured project catalog and the Driftwake media fixtures. From the repository root, run `node tests/wing-2.browser.mjs` with Playwright and Chrome installed for responsive site checks.

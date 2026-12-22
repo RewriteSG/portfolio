@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:8769/Outdated/';
 const output = process.env.JOURNEY_SCREENSHOT_DIR ? pathToFileURL(`${process.env.JOURNEY_SCREENSHOT_DIR.replaceAll('\\','/').replace(/\/$/,'')}/`) : new URL('../../output/playwright/task-5/', import.meta.url);
 await mkdir(output, {recursive:true});
 const fixture = count => ({projects:Array.from({length:count}, (_, i) => ({id:`Access_${i}`, name:`Project ${i}: A deliberately long project title that wraps clearly`, description:'A readable project description.', order:count-i, media:[]}))});

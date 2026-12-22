@@ -1,0 +1,33 @@
+{
+  "name": "Quicc Maff Tower Defense",
+  "systems": [
+    "Quick math",
+    "Tower defense"
+  ],
+  "genre": "Educational action · Unity",
+  "summary": "Solve quick math problems and destroy incoming missiles before they hit the base.",
+  "placeholder": false,
+  "role": "",
+  "built": "A side-view educational game made using Unity.",
+  "media": {
+    "demo": "",
+    "src": "assets/quicc-maff-tower-defense-01-qmtd-trailer.mp4",
+    "poster": "assets/quicc-maff-tower-defense-01-video-poster.jpg",
+    "gallery": [
+      "assets/quicc-maff-tower-defense-02-image_2022-12-08_234020792.png",
+      "assets/quicc-maff-tower-defense-03-image_2022-12-08_233041969.png",
+      "assets/quicc-maff-tower-defense-04-image_2022-12-08_233030163.png",
+      "assets/quicc-maff-tower-defense-05-image_2022-12-08_233012790.png",
+      "assets/quicc-maff-tower-defense-06-image_2022-12-08_232940336.png",
+      "assets/quicc-maff-tower-defense-section-background.png"
+    ]
+  },
+  "links": {
+    "Play": "https://mhazwan112gmailcom.itch.io/quicc-math-tower-defense"
+  },
+  "palette": [
+    "#ab342c",
+    "#20244a",
+    "#fff7e9"
+  ]
+}

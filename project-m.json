@@ -1,0 +1,32 @@
+{
+  "name": "Project. M",
+  "systems": [
+    "Top-down action"
+  ],
+  "genre": "Top-down action · Construct 3",
+  "summary": "Defeat all enemies in my first published game.",
+  "placeholder": false,
+  "role": "",
+  "built": "Made using Construct 3.",
+  "media": {
+    "demo": "",
+    "src": "assets/project-m-02-assignmentvid5.mp4",
+    "poster": "assets/project-m-02-video-poster.jpg",
+    "gallery": [
+      "assets/project-m-01-video-poster.jpg",
+      "assets/project-m-03-image_2022-12-08_224407111.png",
+      "assets/project-m-04-image_2022-12-08_224320449.png",
+      "assets/project-m-05-image_2022-12-08_224311943.png",
+      "assets/project-m-06-image_2022-12-08_224251729.png"
+    ]
+  },
+  "links": {
+    "Play": "https://mhazwan112gmailcom.itch.io/projectm",
+    "Watch on YouTube": "https://youtu.be/6eP0yzLSWE0"
+  },
+  "palette": [
+    "#744687",
+    "#20244a",
+    "#fff7e9"
+  ]
+}

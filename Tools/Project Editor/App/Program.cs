@@ -35,7 +35,7 @@ internal sealed class Workspace : Form
         var location = new DirectoryInfo(AppContext.BaseDirectory);
         while (location.Parent != null && !File.Exists(Path.Combine(location.FullName,"PROJECT_EDITOR_SPEC.md")))
             location = location.Parent;
-        root = Path.GetFullPath("../../wing-2", location.FullName);
+        root = Path.GetFullPath("../..", location.FullName);
         portfolio = new Portfolio(root);
         Shown += Start;
         FormClosing += (_, e) => e.Cancel = !smoke && history.HasChanges &&
@@ -55,7 +55,7 @@ internal sealed class Workspace : Form
             Browser.SetVirtualHostNameToFolderMapping("editor.invalid", Path.Combine(AppContext.BaseDirectory,"ui"),
                 CoreWebView2HostResourceAccessKind.Deny);
             Browser.NavigationStarting += (_, e) => e.Cancel = e.Uri != Editor;
-            Browser.FrameNavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith("https://preview.invalid/wing-2/index.html") && e.Uri != "about:blank";
+            Browser.FrameNavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith("https://preview.invalid/index.html") && e.Uri != "about:blank";
             Browser.NewWindowRequested += (_, e) => e.Handled = true;
             Browser.AddWebResourceRequestedFilter("https://preview.invalid/*", CoreWebView2WebResourceContext.All,
                 CoreWebView2WebResourceRequestSourceKinds.All);
@@ -142,7 +142,7 @@ internal sealed class Workspace : Form
                 case "save" when !smoke:
                     portfolio.Save(draft);
                     Reload();
-                    Send(message:"Saved to wing-2");
+                    Send(message:"Saved to portfolio");
                     return;
                 case "drop":
                     Import(e.AdditionalObjects.OfType<CoreWebView2File>().Select(file => file.Path));
@@ -175,7 +175,7 @@ internal sealed class Workspace : Form
                     BeginInvoke(Close);
                     return;
                 case "fixtures" when smoke:
-                    var fixture = Path.Combine(root,"..","projects","Driftwake");
+                    var fixture = Path.Combine(root,"projects","Driftwake");
                     Import([Path.Combine(fixture,"preview.webm"),Path.Combine(fixture,"thumbnail.png")]);
                     return;
                 default: return;
@@ -202,7 +202,7 @@ internal sealed class Workspace : Form
         try
         {
             var path = new Uri(e.Request.Uri).AbsolutePath;
-            var name = path.StartsWith("/wing-2/") ? path[8..] : "";
+            var name = path.StartsWith("/") ? path[1..] : "";
             var json = name == "settings.json" ? draft["settings"] : draft["projects"]?[name];
             Stream stream;
             if (json != null) stream = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(json));
@@ -217,7 +217,7 @@ internal sealed class Workspace : Form
             else if (name == "raleway-variable.woff2" || Regex.IsMatch(name, @"^[\w-]+\.(js|css)$"))
                 stream = File.OpenRead(Path.Combine(root, name));
             else if (path is "/assets/journey-v2/fonts/raleway.woff2" or "/assets/journey-v2/vendor/three.module.js" or "/assets/journey-v2/vendor/three.core.js")
-                stream = File.OpenRead(Path.Combine(root, "..", path[1..]));
+                stream = File.OpenRead(Path.Combine(root, path[1..]));
             else throw new FileNotFoundException();
 
             string mime = Path.GetExtension(path).ToLowerInvariant() switch {

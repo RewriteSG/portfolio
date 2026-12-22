@@ -1,0 +1,251 @@
+{
+  "projects": ["squarefall.json", "hazone.json", "lkyta.json", "project-m.json", "quicc-maff-tower-defense.json", "plunderer.json", "to-fall.json", "ascension.json", "overdrive.json"],
+  "showPlaceholders": false,
+  "featured": ["squarefall.json", "quicc-maff-tower-defense.json"],
+  "encounters": {
+    "enabled": true,
+    "firstDelayMs": 440,
+    "pauseMs": [2000, 3000],
+    "hero": {
+      "size": 24,
+      "jump": 2.1,
+      "speed": 1,
+      "spawn": 0.39,
+      "shots": 3,
+      "health": 4
+    },
+    "waves": {
+      "Crossfire": ["grunt", "heavy", "grunt"],
+      "Air Raid": ["flyer", "grunt", "flyer"],
+      "Chain Reaction": ["barrel", "grunt", "grunt", "heavy"],
+      "Slime Rush": ["slime", "slime", "slime", "grunt"],
+      "Last Stand": ["heavy", "flyer", "grunt", "slime"]
+    },
+    "particles": 26,
+    "shake": 2,
+    "slowMotion": 0.4,
+    "flash": 0.7,
+    "enemies": {
+      "heavy": {
+        "size": 1.45,
+        "spawn": 0.82,
+        "speed": 0.7,
+        "pellets": 5,
+        "weight": 1
+      },
+      "grunt": {
+        "size": 0.94,
+        "spawn": 0.88,
+        "speed": 1.4,
+        "pellets": 1,
+        "weight": 1
+      },
+      "flyer": {
+        "size": 0.86,
+        "spawn": 0.75,
+        "speed": 1.8,
+        "pellets": 2,
+        "weight": 1
+      },
+      "barrel": {
+        "size": 1.2,
+        "spawn": 0.78,
+        "speed": 0,
+        "pellets": 0,
+        "weight": 1
+      },
+      "slime": {
+        "size": 1.16,
+        "spawn": 0.85,
+        "speed": 1.3,
+        "pellets": 0,
+        "weight": 1
+      }
+    }
+  },
+  "scroll": {
+    "wheelMultiplier": 0.4,
+    "wheelGlideMs": 340,
+    "transitionDistance": 1,
+    "navigationMs": 2100,
+    "directNavigationMs": 2250
+  },
+  "animation": {
+    "floatPeriodMs": 9425,
+    "transitionMs": 420,
+    "typingMs": 0,
+    "enabled": true
+  },
+  "cursor": {
+    "diameterPx": 18,
+    "thicknessPx": 1
+  },
+  "smoke": {
+    "enabled": true,
+    "lifetimeMs": 900,
+    "radius": 38,
+    "opacity": 0.16
+  },
+  "visuals": {
+    "bloom": 1
+  },
+  "audio": {
+    "enabled": true,
+    "volume": 0.04,
+    "frequency": 440
+  },
+  "profile": {
+    "bio": "I love making things, and code is my medium.",
+    "approach": "I’m studying Game Development & Technology at Nanyang Polytechnic in Singapore. My favourite part of building a game is seeing someone have fun playing it."
+  },
+  "contacts": {
+    "Linktree": "",
+    "LinkedIn": "",
+    "Instagram": "",
+    "Email": "",
+    "GitHub": "https://github.com/RewriteSG",
+    "itch.io": "",
+    "Steam": ""
+  },
+  "copy": {
+    "metadata": {
+      "title": "Muhammad Hazwan Bin Ismail | Unity Gameplay Developer",
+      "description": "Muhammad Hazwan Bin Ismail, Unity gameplay developer building combat systems, character abilities and tools in C#."
+    },
+    "navigation": {
+      "brand": "Hazwan",
+      "homeLabel": "Hazwan, home",
+      "menuLabel": "Main",
+      "showcase": "Showcase",
+      "projects": "Projects",
+      "about": "About",
+      "contact": "Contact",
+      "suffix": "",
+      "footer": "Back to top ↑"
+    },
+    "controls": {
+      "soundLabel": "Interface sound",
+      "soundOff": "Sound off",
+      "soundOn": "Sound on",
+      "xLabel": "X",
+      "yLabel": "Y"
+    },
+    "hero": {
+      "name": "Muhammad Hazwan",
+      "surname": "Bin Ismail",
+      "role": "Unity gameplay developer",
+      "intro": "I build combat systems in C#, from the moment a shot lands to how far it knocks an enemy back.",
+      "prompt": "Watch gameplay",
+      "arrow": "↓"
+    },
+    "headings": {
+      "showcase": "Showcase",
+      "showcaseSuffix": "",
+      "projects": "Projects",
+      "projectsSuffix": "",
+      "about": "Hey, I’m Hazwan.",
+      "aboutSuffix": "",
+      "contact": "Let’s build a mechanic.",
+      "contactIntro": "I work solo and with teams. I’m open to freelance Unity projects and collaborations.",
+      "contactSuffix": ""
+    },
+    "project": {
+      "inspect": "View case study →",
+      "recording": "Watch full gameplay",
+      "placeholder": "Placeholder",
+      "role": "My contribution",
+      "built": "How it works",
+      "close": "Close ×",
+      "sample": "Sample preview only. No playable build.",
+      "unavailable": "No public build available.",
+      "gameplay": "{name} gameplay",
+      "externalArrow": "↗",
+      "rowArrow": "→",
+      "separator": " · "
+    },
+    "messages": {
+      "loading": "Loading projects…",
+      "retry": "Retry",
+      "failed": "Projects couldn’t load.",
+      "partial": "Some projects couldn’t load.",
+      "empty": "No projects yet.",
+      "noFeatures": "No featured projects yet.",
+      "mediaError": "Gameplay preview unavailable",
+      "noScript": "Enable JavaScript for the interactive project previews."
+    }
+  },
+  "appearance": {
+    "colors": {
+      "background": "#20244a",
+      "paper": "#fff7e9",
+      "ink": "#20244a",
+      "paperAccent": "#ab342c",
+      "paperMuted": "#535674",
+      "paperText": "#383d62",
+      "text": "#fff7e9",
+      "accent": "#ffdb78",
+      "muted": "#bbc1e2",
+      "heroGlow": "#553455",
+      "intro": "#dce0ff",
+      "secondary": "#dce0ff",
+      "detail": "#383d62",
+      "media": "#161937",
+      "echo": "#ff846b",
+      "brand": "#ff846b",
+      "brandHighlight": "#fff7e9",
+      "cursor": "#fff7e9",
+      "smoke": "#ffcfaf",
+      "guide": "#bbc1e2",
+      "line": "#c3c7ff40",
+      "prompt": "#ffdb78",
+      "guideLine": "#ffdb7829",
+      "dustMask": "#00000099",
+      "explosion": "#ffb447"
+    },
+    "typography": {
+      "fontFamily": "Raleway, sans-serif",
+      "headerPx": 15,
+      "brandPx": 22,
+      "toolsPx": 14,
+      "promptPx": 18,
+      "heroVw": 7.25,
+      "mobileHeroVw": 8.3,
+      "introVw": 1.5625,
+      "roleEm": 1.18,
+      "headingVw": 5,
+      "mobileHeadingVw": 8,
+      "projectVw": 2.9,
+      "summaryVw": 1.2,
+      "inspectPx": 16,
+      "rowVw": 3.4,
+      "smallVw": 1.1,
+      "bioVw": 2,
+      "approachVw": 1.35,
+      "contactVw": 3,
+      "detailVw": 1.25,
+      "closePx": 18
+    },
+    "layout": {
+      "contentWidthPx": 1380,
+      "detailWidthPx": 1500,
+      "gutterVw": 5,
+      "headerPx": 80,
+      "mobileHeaderPx": 90,
+      "navGapVw": 3,
+      "wingSvh": 76,
+      "heroPaddingPx": 68,
+      "promptSvh": 3,
+      "sectionSvh": 9,
+      "profileGapVw": 6,
+      "galleryGapVw": 8,
+      "mobileGalleryGapPx": 90,
+      "galleryOffsetVw": 16,
+      "listGapVw": 6,
+      "rowPaddingVw": 3,
+      "previewWidthVw": 29,
+      "contactGapPx": 76,
+      "linkGapPx": 48,
+      "detailGapVw": 5
+    }
+  }
+}

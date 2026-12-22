@@ -1,0 +1,30 @@
+{
+  "name": "Hazone",
+  "systems": [
+    "Action platformer"
+  ],
+  "genre": "Action hack-and-slash platformer · GameMaker",
+  "summary": "Defeat enemies and take down the boss.",
+  "placeholder": false,
+  "role": "",
+  "built": "Made using GameMaker.",
+  "media": {
+    "demo": "",
+    "src": "assets/hazone-01-projectvid.mp4",
+    "poster": "assets/hazone-01-video-poster.jpg",
+    "gallery": [
+      "assets/hazone-02-dash.gif",
+      "assets/hazone-03-block.gif",
+      "assets/hazone-04-ezgif-com-gif-maker-8.gif",
+      "assets/hazone-05-ezgif-com-gif-maker-7.gif",
+      "assets/hazone-06-ezgif-com-gif-maker-6.gif",
+      "assets/hazone-07-slash.gif"
+    ]
+  },
+  "links": {},
+  "palette": [
+    "#ab342c",
+    "#20244a",
+    "#fff7e9"
+  ]
+}

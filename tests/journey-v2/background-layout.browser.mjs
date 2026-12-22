@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 
 const {chromium} = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
-const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:4173/';
+const base = process.env.JOURNEY_BASE_URL || 'http://127.0.0.1:4173/Outdated/';
 const output = process.env.JOURNEY_SCREENSHOT_DIR || join(tmpdir(), 'journey-v2-taste-drafts');
 const browser = await chromium.launch({channel:'chrome', headless:true, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const modes = ['deep-field','signal-trail','celestial-atlas'];

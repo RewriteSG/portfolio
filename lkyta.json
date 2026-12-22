@@ -1,0 +1,29 @@
+{
+  "name": "LKYTA Project",
+  "systems": [
+    "Cybersecurity",
+    "Augmented reality"
+  ],
+  "genre": "LKYTA 2022 group project · Augmented reality",
+  "summary": "Explore map nodes and solve cybersecurity scenarios.",
+  "placeholder": false,
+  "role": "",
+  "built": "Visit nodes to encounter scenarios such as a disabled firewall or an antivirus warning.",
+  "media": {
+    "demo": "",
+    "src": "assets/lkyta-01-1080p-lkyta-2022.mp4",
+    "poster": "assets/lkyta-01-video-poster.jpg",
+    "gallery": [
+      "assets/lkyta-02-image_2023-04-20_173639880.png",
+      "assets/lkyta-03-image_2023-04-21_201044953.png",
+      "assets/lkyta-04-image_2023-04-21_201049704.png",
+      "assets/lkyta-section-background.jpg"
+    ]
+  },
+  "links": {},
+  "palette": [
+    "#286268",
+    "#20244a",
+    "#fff7e9"
+  ]
+}
