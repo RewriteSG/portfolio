@@ -23,3 +23,6 @@ _Avoid_ — preview, project page
 **Placeholder project**
 A temporary example used to test the portfolio before Hazwan supplies a real game.
 _Avoid_ — shipped title, released game
+
+**Wing-2 dive**
+The square winds up under scroll control, then carries the visitor to Showcase or About. Reversing interrupts the landing. The separate shot to Contact stays scroll-controlled.

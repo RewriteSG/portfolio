@@ -3,14 +3,36 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const { chromium } = await import(process.env.JOURNEY_PLAYWRIGHT_MODULE || 'playwright');
+
+function playerOnRange() {
+  const canvas = document.querySelector('#object canvas');
+  const [red, green, blue, alpha] = canvas.getContext('2d').getImageData(
+    canvas.width * .1, canvas.height * .75, 1, 1
+  ).data;
+  return document.querySelector('.flight').hidden &&
+    red === 255 && green === 132 && blue === 107 && alpha === 255;
+}
+
 const mime = { mp4:'video/mp4', jpg:'image/jpeg', html:'text/html', css:'text/css', js:'text/javascript', json:'application/json', svg:'image/svg+xml', woff2:'font/woff2' };
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   try {
-    if (!/^\/(wing-2|assets\/journey-v2)\/[\w./-]*$/.test(path)) throw Error();
-    const file = path === '/wing-2/' ? path + 'index.html' : path;
+    if (!/^\/(?:[\w.-]+|assets\/[\w./-]+)?$/.test(path)) throw Error();
+    const file = path === '/' ? path + 'index.html' : path;
     res.setHeader('Content-Type', mime[file.split('.').at(-1)] || 'application/octet-stream');
-    res.end(await readFile(new URL('..' + file, import.meta.url)));
+    const contents = await readFile(new URL('..' + file, import.meta.url));
+    if (file === '/settings.json') {
+      const json = JSON.parse(contents);
+      // Exercise the original single-game and placeholder scenarios independently of the live catalog.
+      if (!req.url.includes('catalog=live')) {
+        json.projects = ['squarefall.json', 'ascension.json', 'overdrive.json'];
+        json.featured = ['squarefall.json'];
+      }
+      json.scroll = { ...json.scroll, wheelMultiplier: .8 };
+      res.end(JSON.stringify(json));
+    } else {
+      res.end(contents);
+    }
   } catch {
     res.writeHead(404).end();
   }
@@ -18,7 +40,39 @@ const server = createServer(async (req, res) => {
 const browser = await chromium.launch({ channel:'chrome', args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const url = 'http://127.0.0.1:' + server.address().port + '/wing-2/';
+  const url = 'http://127.0.0.1:' + server.address().port + '/';
+  const custom = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await custom.route('**/settings.json', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.scroll = { wheelMultiplier: .5, wheelGlideMs: 120, transitionDistance: 1.5 };
+    await route.fulfill({ response, json });
+  });
+  await custom.goto(url);
+  await custom.waitForSelector('#home.camera-route');
+  assert.equal(await custom.locator('#home').evaluate(el => getComputedStyle(el).marginBottom), '792px');
+  await custom.mouse.wheel(0, 120);
+  await custom.waitForFunction(() => scrollY === 60, null, { timeout: 5000 });
+  await custom.evaluate(() => scrollTo(0, 0));
+  await custom.mouse.wheel(0, 20);
+  await custom.waitForFunction(() => scrollY === 10);
+  await custom.unroute('**/settings.json');
+  await custom.route('**/settings.json', async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.scroll = { wheelMultiplier: 0 };
+    await route.fulfill({ response, json });
+  });
+  await custom.reload();
+  await custom.waitForSelector('#home.camera-route');
+  await custom.evaluate(() => scrollTo(0, 0));
+  await custom.waitForFunction(() => scrollY === 0);
+  await custom.mouse.wheel(0, 120);
+  await custom.mouse.wheel(0, 20);
+  await custom.waitForTimeout(450);
+  assert.equal(await custom.evaluate(() => scrollY), 0);
+  await custom.close();
+  console.log('Custom scroll distance and wheel multiplier passed');
   for (const width of [1440, 768, 390, 320]) {
     const page = await browser.newPage({viewport:{width,height:880}, reducedMotion:width === 1440 ? 'no-preference' : 'reduce'});
     page.setDefaultTimeout(6000);
@@ -27,6 +81,19 @@ try {
     await page.goto(url);
     await page.waitForSelector('.feature');
     await page.evaluate(() => document.fonts.ready);
+    assert.ok(await page.locator('.scroll').evaluate(link => {
+      const button = link.getBoundingClientRect();
+      return button.bottom <= innerHeight && button.top >= document.querySelector('#home p').getBoundingClientRect().bottom;
+    }));
+    // Each boundary should dissolve into the next surface in either motion mode.
+    const edges = await page.locator('.pixel-edge').evaluateAll(canvases => canvases.map(canvas => {
+      const context = canvas.getContext('2d');
+      const pixel = y => Array.from(context.getImageData(0, y, 1, 1).data);
+      return [pixel(0), pixel(canvas.height - 1)];
+    }));
+    const indigo = [32, 36, 74, 255];
+    const ivory = [255, 247, 233, 255];
+    assert.deepEqual(edges, [[indigo, ivory], [ivory, indigo], [indigo, ivory]]);
     // A static font declared as 100–900 still reports different computed weights.
     // Measure the same glyphs at each weight to catch that regression.
     const ink = await page.evaluate(async () => {
@@ -57,16 +124,35 @@ try {
     assert.equal(await page.locator('nav a[href="#projects"]').isVisible(), false);
     assert.equal(await page.locator('#links a').getAttribute('href'), 'https://github.com/RewriteSG');
     assert.match(await page.locator('.feature video').getAttribute('poster'), /amalgation-editor.jpg$/);
-    // Wheel notches ease out, while small gestures, zoom and reduced motion stay native.
+    // Wheel and fine input share interpolation; zoom stays native.
     const wheel = (deltaY, ctrlKey = false) => page.evaluate(([deltaY, ctrlKey]) =>
       document.body.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY, ctrlKey })),
       [deltaY, ctrlKey]);
-    assert.equal(await wheel(5), true);
+    assert.equal(await wheel(5), false);
+    await page.waitForFunction(() => scrollY === 4);
+    await page.evaluate(() => scrollTo(0, 0));
     assert.equal(await wheel(120, true), true);
-    assert.equal(await wheel(120), width !== 1440);
+    assert.equal(await wheel(120), false);
     if (width === 1440) {
-      await page.waitForFunction(() => scrollY > 0 && scrollY < 120);
-      await page.waitForFunction(() => scrollY === 120);
+      await page.waitForFunction(() => scrollY > 0 && scrollY < 96);
+      await page.waitForFunction(() => scrollY === 96);
+      await page.evaluate(() => scrollTo(0, 0));
+      const trace = await page.evaluate(async () => {
+        const step = deltaY => document.body.dispatchEvent(new WheelEvent('wheel',
+          { bubbles: true, cancelable: true, deltaY }));
+        const positions = [];
+        step(60);
+        for (let i = 0; i < 50; i++) {
+          await new Promise(requestAnimationFrame);
+          if (i === 3 || i === 6) step(60);
+          positions.push(scrollY);
+        }
+        return positions;
+      });
+      assert.ok(new Set(trace.filter(y => y > 0 && y < 144)).size >= 5, JSON.stringify(trace));
+      assert.ok(trace.every((y, i) => !i || y >= trace[i - 1]), JSON.stringify(trace));
+      await page.waitForFunction(() => scrollY === 144);
+      await page.evaluate(() => scrollTo(0, 96));
       await page.evaluate(() => {
         const step = deltaY => document.body.dispatchEvent(new WheelEvent('wheel',
           { bubbles: true, cancelable: true, deltaY }));
@@ -76,18 +162,12 @@ try {
       await page.waitForFunction(() => scrollY === 0);
     }
     if (width === 1440) {
-      await page.evaluate(() => scrollTo(0, innerHeight * .31));
+      await page.evaluate(() => scrollTo(0, innerHeight * .6));
       await page.waitForSelector('.tracking-flight .flight span');
       const pilot = page.locator('.flight span');
       const closeup = await pilot.boundingBox();
-      assert.ok(closeup.width > 390 && closeup.x > 0 && closeup.y > 80);
-      for (const mode of ['Posterized', 'Voxelized', 'Normal']) {
-        await page.locator('#mode').click();
-        await page.waitForFunction(expected => {
-          const canvas = document.querySelector('.flight span canvas');
-          return document.body.dataset.mode === expected && (canvas.width < 200) === (expected === 'Voxelized');
-        }, mode);
-      }
+      assert.ok(closeup.width > 0 && closeup.width <= 150 && closeup.x > 0 && closeup.y > 80);
+      assert.equal(await pilot.locator('i').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 132, 107)');
       await page.evaluate(() => scrollTo(0, 0));
       await page.waitForSelector('.flight', {state: 'hidden'});
     }
@@ -95,16 +175,10 @@ try {
     await page.waitForFunction(() => Math.abs(document.querySelector('#showcase').getBoundingClientRect().top - document.querySelector('header').offsetHeight) < 2);
     if (width === 1440) {
       await page.waitForSelector('#gallery canvas[data-wave]');
-      for (const rendering of ['Posterized', 'Voxelized', 'Normal']) {
-        await page.locator('#mode').click();
-        await page.waitForFunction(expected => {
-          const canvas = document.querySelector('#gallery .encounter');
-          if (document.body.dataset.mode !== expected ||
-            (canvas.style.imageRendering === 'pixelated') !== (expected === 'Voxelized') ||
-            !!canvas.style.filter !== (expected === 'Posterized')) return false;
-          return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(value => value);
-        }, rendering);
-      }
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('#gallery .encounter');
+        return !canvas.style.filter && canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean);
+      });
       await page.waitForFunction(() => document.querySelector('.feature video').currentTime > 0);
     } else {
       assert.ok(await page.locator('.feature video').evaluate(async video => {
@@ -188,10 +262,9 @@ try {
       document.querySelector('.feature video') !== null);
     assert.ok(await clip.evaluate(video => video === document.querySelector('.feature video') &&
       !video.controls && video.muted));
-    for (const mode of ['Posterized', 'Voxelized', 'Normal']) {
-      await page.locator('#mode').click();
-      assert.equal(await page.locator('body').getAttribute('data-mode'), mode);
-    }
+    assert.equal(await page.locator('.brand svg, #mode').count(), 0);
+    assert.equal(await page.locator('.brand').innerText(), 'Hazwan');
+    assert.equal(await page.locator('#sound').count(), 1);
 
     // Follow the same character in either scroll direction. Still mode keeps the range usable.
     const flight = page.locator('.flight');
@@ -204,11 +277,7 @@ try {
     assert.equal(await flight.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
     await page.locator('nav a[href="#about"]').click();
     await page.waitForFunction(() => Math.abs(document.querySelector('#about').getBoundingClientRect().top - document.querySelector('header').offsetHeight) < 2);
-    const rangeReady = () => page.waitForFunction(() => {
-      const canvas = document.querySelector('#object canvas');
-      const [,green,blue,alpha] = canvas.getContext('2d').getImageData(canvas.width * .1, canvas.height * .75, 1, 1).data;
-      return document.querySelector('.flight').hidden && green > 200 && blue > 180 && alpha === 255;
-    });
+    const rangeReady = () => page.waitForFunction(playerOnRange);
     await rangeReady();
     if (width === 1440) {
       await page.evaluate(y => scrollTo(0, y), midRoute);
@@ -266,17 +335,13 @@ try {
     assert.equal(await page.locator('h1').textContent(), 'Muhammad Hazwan Bin Ismail');
     assert.equal(await page.locator('#links a').count(),1);
     if (width !== 1440) assert.equal(await page.locator('.glyph').count(),0);
-    await page.locator('#mode').click();
-    assert.equal(await page.locator('body').getAttribute('data-mode'),'Posterized');
     await page.locator('nav a').nth(1).click();
     await page.waitForFunction(() => Math.abs(document.querySelector('#projects').getBoundingClientRect().top - document.querySelector('header').offsetHeight) < 2);
     const row = page.locator('.row').nth(1);
     if (width > 760) {
       await row.hover();
-      await page.waitForSelector('#float.show canvas');
-      const bounds = await row.boundingBox();
-      const preview = await page.locator('#float').boundingBox();
-      assert.ok(preview.y + preview.height <= bounds.y || preview.y >= bounds.y + bounds.height);
+      assert.equal(await page.locator('#float.show').count(), 0);
+      assert.ok(await row.locator('.media canvas').isVisible());
     }
     await row.focus();
     await page.keyboard.press('Enter');
@@ -290,6 +355,9 @@ try {
     await page.waitForFunction(() => document.activeElement.matches('.row'));
     await page.route('**/ascension.json', route => route.abort(), {times:1});
     await page.reload();
+    await page.waitForSelector('#projects .notice button');
+    await page.locator('nav a[href="#projects"]').click();
+    await page.waitForFunction(() => Math.abs(document.querySelector('#projects').getBoundingClientRect().top - document.querySelector('header').offsetHeight) < 2);
     await page.locator('#projects .notice button').click();
     await page.waitForSelector('#list .row:nth-child(3)');
     await page.route('**/settings.json', async route => {
@@ -328,19 +396,41 @@ try {
   assert.ok(await landscape.locator('#player video').evaluate(video => video.controls && document.activeElement === video));
   await landscape.keyboard.press('Escape');
   await landscape.waitForSelector('dialog', {state:'hidden'});
+  await landscape.locator('nav a[href="#contact"]').click();
+  await landscape.waitForFunction(() => Math.abs(document.querySelector('#contact').getBoundingClientRect().top -
+    document.querySelector('header').offsetHeight) < 2 && !document.body.classList.contains('tracking-flight'));
+  assert.ok(await landscape.locator('#links a').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
   await landscape.setViewportSize({width:390,height:844});
   await landscape.locator('#about').evaluate(el => el.scrollIntoView());
-  await landscape.waitForFunction(() => {
-    const canvas = document.querySelector('#object canvas');
-    return document.querySelector('.flight').hidden &&
-      canvas.getContext('2d').getImageData(canvas.width * .1, canvas.height * .75, 1, 1).data[1] > 200;
-  });
+  await landscape.waitForFunction(playerOnRange);
   await landscape.evaluate(() => scrollBy(0, -innerHeight * .4));
   await landscape.waitForSelector('.flight span');
   await landscape.emulateMedia({reducedMotion:'reduce'});
   await landscape.waitForFunction(() => document.querySelector('.flight').hidden);
   await landscape.close();
   console.log('Landscape, gallery retry, phone landing and motion preference passed');
+  for (const width of [1440, 390]) {
+    const catalog = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+    await catalog.route('**/settings.json', async route => {
+      await route.fulfill({ response: await route.fetch({ url: url + 'settings.json?catalog=live' }) });
+    });
+    await catalog.goto(url + '#projects');
+    await catalog.waitForSelector('.row:nth-child(7)');
+    assert.equal(await catalog.locator('.row').count(), 7);
+    assert.equal(await catalog.locator('.feature').count(), 2);
+    for (const project of ['hazone', 'lkyta', 'project-m', 'quicc-maff-tower-defense', 'plunderer', 'to-fall']) {
+      await catalog.locator(`.row[data-project="${project}.json"]`).click();
+      await catalog.waitForSelector('dialog[open]');
+      assert.ok(await catalog.locator('#player :is(video,img)').count());
+      await catalog.locator('#project-gallery summary').click();
+      assert.ok(await catalog.locator('#project-photos a').count() > 0);
+      assert.ok(await catalog.locator('#project-gallery').evaluate(el => el.open));
+      await catalog.keyboard.press('Escape');
+      await catalog.waitForSelector('dialog', { state: 'hidden' });
+    }
+    await catalog.close();
+    console.log(width, 'live project catalog passed');
+  }
 } finally {
   await browser.close();
   server.close();

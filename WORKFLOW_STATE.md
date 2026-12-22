@@ -2665,9 +2665,203 @@
 - Scores out of 10 — design 8.7, type 8.6, layout 8.6, animation 9.1, copy 8.8, interactions 9.0, overall 8.8, generic pattern risk 0.7. Next if authorized — prioritize Amalgation and its case-study action on short phones, clarify the recorded breakdown, reduce competing motion. Open Questions — none.
 
 ## Wing-2 cinematic scrolling
+- Slower transitions follow-up — wing-2/{config.js,portfolio.css,scroll.js} extend the camera path between sections, keep wheel and native touch response intact, and use a steady middle speed with 2.1s adjacent and 2.25s direct click targets. Updated DESIGN.md and the close-up checkpoint in tests/wing-2.browser.mjs.
+- Inline Chrome `node --input-type=module` measured 2.06–2.19s for adjacent navigation and 2.27–2.30s for Home at 1440×900, 390×844 and 568×320. Wheel and simulated touch reversed to zero with no horizontal overflow or page errors. `impeccable.cmd detect --json wing-2` returned []. Handoff — verify physical device pacing when possible. Suggested commit — fix: slow Wing-2 camera travel between sections
+- Final direction supersedes the initial depth treatment. Flat 2D square and gun, slower reversible scroll. wing-2/{scroll.js,config.js,portfolio.css,journey.js,camera.js} ease coarse wheel input at 80% distance over 340ms, lengthen native touch travel, keep the last controls available in landscape and avoid canceling navigation when the video resizes. Normal mode uses separate CSS layers. Documented the original square.svg colors and timing in DESIGN.md. No added dependencies or external requests.
+- `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs` passed desktop, tablet, phones, 568×320 landscape, Back to top, modes, reverse motion, reduced motion, direct entry, playback and firing. Inline Chrome via `node --input-type=module` sampled 120px wheel input at 96px with 6px largest observed step. Inspected desktop and mobile screenshots. SwiftShader software rendering is slower than default Chrome. Physical phone and trackpad testing unavailable.
+- `impeccable.cmd detect --json wing-2` returned []. `Get-ChildItem wing-2/*.js,tests/wing-2.browser.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) {throw $_.Name} }; git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs DESIGN.md WORKFLOW_STATE.md` passed. Open Questions — none. Handoff — verify pacing on device if available. Suggested commit — fix: slow Wing-2 camera transitions and keep navigation aligned on short screens
 - Confirmed camera direction — 60–75% close-up, layered space, dive into Showcase, lateral leap to About, follow a shot to Contact and ascend home. Preserve 2.5D square and weapon, reversible scroll, separate landing feedback, all modes and encounters. Use the actual platform bounds and leave the page in normal document flow. Guard reduced motion, focus, and input interruption. Context7 and Serena unavailable.
 - Baseline via inline Playwright `node --input-type=module` in Chrome 1440×900. At scrollY 1200, wheel delta 120 moved the page in one step. The shooter moved from (1382,481) to (981,645) one frame later. wing-2/scroll.js smooths anchors only, journey.js schedules a separate frame.
 - Confirmed both page and shooter, short reversible glide and layered scenes. Briefly hold headings in existing padding. Avoid forced section snapping, scroll locks and changes to combat geometry. Context7 and Serena unavailable.
 - wing-2/{scroll.js,hero.js,journey.js,portfolio.css,index.html,portfolio.js} synchronize scroll paints and update module URLs. Large wheel deltas glide over 235ms nominal, small or diagonal gestures pass through. Physical device type cannot be identified reliably. No new dependency, network endpoint or data handling.
 - Same wheel diagnostic showed eight scroll increments from 1200 to 1320 with shooter movement from the first increment. Playwright normal and reduced samples reviewed independently at 1000×760 with ship verdict. Fixed and rechecked a name collision at 375×667 by fading the introduction earlier.
 - `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs` passed four widths and landscape including new wheel direction, zoom and reduced motion checks in tests/wing-2.browser.mjs. `impeccable.cmd detect --json wing-2` returned []. Open Questions — none. Handoff — physical wheel and trackpad pacing still unverified. Suggested commit — feat: synchronize Wing-2 wheel glide and cinematic section transitions
+
+## Wing-2 settings and header
+- Latest annotations supersede mode switching. Text-only Hazwan link, sound, Normal renderer and flat #65ffeb hero with exterior glow in wing-2/index.html, square.svg, portfolio.css and rendering modules. Updated DESIGN.md.
+- wing-2/{settings.json,scroll.js,portfolio.css,README.md} expose bounded wheel distance, glide, camera spacing and adjacent/direct link timing. Preserve previous defaults, native touch and reduced motion. No new dependencies or data access. Serena and Context7 unavailable.
+- `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs` passed custom 1.5x spacing and 0.5 wheel multiplier, four widths and landscape. `Get-ChildItem wing-2/*.js,tests/wing-2.browser.mjs | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE) {throw $_.Name} }; git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs DESIGN.md WORKFLOW_STATE.md` passed. `impeccable.cmd detect --json wing-2` returned [].
+- Open Questions — none. Handoff — physical device feel remains unverified. Suggested commit — feat: configure Wing-2 scrolling and simplify the hero and header
+
+## Wheel multiplier correction
+- wing-2/scroll.js accepts zero and scales fine vertical wheel input and reduced-motion input without easing. config.js revalidates settings on reload. README documents range 0-3. User-selected zero retained. Serena and Context7 unavailable.
+- tests/wing-2.browser.mjs fixes baseline wheel multiplier at 0.8, verifies 0.5 with coarse and fine input and zero with both. Browser suite via node tests/wing-2.browser.mjs with JOURNEY_PLAYWRIGHT_MODULE configured passed all four widths and landscape. JS syntax and whitespace checks passed. No new dependencies or external requests. Suggested commit - fix: honor zero and fractional scroll multipliers. Open Questions - physical trackpad feel unverified.
+
+## Continuous wheel interpolation
+- wing-2/scroll.js replaces wheel pulses and the 80px delta threshold with a single bounded destination and frame-rate independent exponential interpolation. All eligible vertical wheel deltas including fine deltas and wheel over gameplay video extend the same target. Direction reversal cancels unfinished travel. Reduced motion and disabled animation remain immediate; hardware-limited rendering no longer forces instant wheel scroll. Existing link timing is retained. README describes wheelGlideMs and the shared interpolation.
+- tests/wing-2.browser.mjs samples consecutive 60px wheel impulses across animation frames and verifies monotonic intermediate positions and exact final distance, with previous reversal and zero/fractional settings checks. node tests/wing-2.browser.mjs with JOURNEY_PLAYWRIGHT_MODULE configured passed desktop, tablet, mobile and landscape. node --check wing-2/scroll.js and node --check tests/wing-2.browser.mjs passed. No new dependencies or network requests. Suggested commit - fix: interpolate consecutive wheel inputs toward a shared destination. Handoff - physical mouse wheel feel remains unverified.
+
+## Wing-2 arcade palette and introduction
+- GrillMe and Impeccable Colorize — feedback concerned the overall mood, dark colors and glow. Hazwan wants a dark arcade palette across wing-2, every effect retained and a new opening layout and copy.
+- Chrome via inline `node --input-type=module` at 1280×800 and 390×844 showed a low emphasis link separated from the hero copy. `impeccable.cmd detect --json --scope layout wing-2` returned []. Frontend-design review favored grouping the action with the introduction, giving the square a separate stage, then stacking on portrait phones.
+- Review constraints — check the hero SVG, WebGL, flight, encounters, firing range, accents in squarefall.json, and settings fallbacks together. Preserve recorded media, adjustable copy and motion settings. Verify contrast, scroll handoff, small screens and keyboard operation. Context7, Serena and .codex/agents/designer.md unavailable. No new libraries planned.
+- Confirmed B — indigo #20244a, warm white #fff7e9, lilac #dce0ff, coral player #ff846b, gold action #ffdb78. Large 860 Raleway name at left with first-person combat intro and Watch gameplay. Right stage on desktop, stacked on phones. Keep all effects, tap and keyboard states, and the existing scroll settings. The reference clip shows a scroll-linked circle at 1.5s and pixel edges at 3s and 6s.
+- Final selection — use pixel edges throughout. Alternate indigo Home and About with light Showcase and Contact. Use a dark header over both surfaces. Keep the project dialog light. Scroll in both directions, including with reduced motion. No separate mode switch.
+- Implemented in wing-2/{index.html,hero.css,portfolio.css,settings.json,squarefall.json,square.svg,gun.svg,dust.svg,hero.js,art.js,encounters.js,camera.js,cursor.js,journey.js,portfolio.js,scroll.js}. The three decorative strips draw once. The camera fades the content and leaves the pixel edges visible. Updated DESIGN.md, wing-2/README.md and tests/wing-2.browser.mjs.
+- Review — held the stacked intro clear of the square during takeoff, blended the Showcase tint at both edges and darkened bright project labels on paper. Inline Playwright via `node --input-type=module` found no remaining opening collisions or overflow at 12 sizes. Checked 35 color pairs, minimum 6.05:1 against base surfaces, and three color vision simulations. The 390px local preview first exceeded 6s. A repeat at 390×844 and 1280×800 on port 4186 verified both directions and zero position drift on returning to the first two boundaries.
+- `$env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'` followed by `node tests/wing-2.browser.mjs` passed 1440, 768, 390, 320 and 568×320, including color transitions, scroll settings, playback, history, motion preferences and the firing range.
+- Security — local drawing and existing assets only. No new dependencies, external requests or user input handlers. `impeccable.cmd detect --json wing-2` returned []. `Get-ChildItem wing-2/*.js,tests/wing-2.browser.mjs | ForEach-Object { node --check $_.FullName }`, `Get-Content wing-2/settings.json,wing-2/squarefall.json -Raw | ForEach-Object { $_ | ConvertFrom-Json -ErrorAction Stop | Out-Null }` and `git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs WORKFLOW_STATE.md DESIGN.md` passed with line ending warnings.
+- Open Questions — none. Handoff — physical phone performance remains unmeasured. Suggested commit — feat: give Wing-2 an indigo arcade hero and reversible pixel transitions
+
+## Animated pixel transitions
+- wing-2/scroll.js animates the three visible boundaries with ripples and returning chips, capped at 24 fps. Pause outside view, in dialogs and on hidden tabs. Keep still mode static. Updated module links and DESIGN.md. No new dependencies. Context7 and Serena unavailable.
+- Inline Chrome via node --input-type=module verified each canvas changed over 280ms at 1280 and 390, then stayed static under runtime reduced motion. Open Questions — none. Handoff — check feel on hardware. Suggested commit — feat: animate Wing-2 pixel transitions
+
+## Wing-2 About interview
+- Proposed moving the interactive range and its instructions below Contact. wing-2/journey.js currently uses the range as the About landing, so the move also needs a new destination. PRODUCT.md prioritizes clients and collaborators.
+- Open Questions — choose the purpose of About and the square’s landing. Handoff — confirm the direction with Hazwan before implementing per GrillMe.
+- Confirmed 1D/2D/3A — serve studios, indie collaborators and freelance clients with a developer profile and personal photograph. Open Questions — portrait source, personal motivation and experience to highlight. Proposed landing on the photo edge.
+- Confirmed 4D, 5A, 7C — pixel-reveal portrait, student or recent graduate, downloadable résumé and interactive timeline. Hazwan enjoys making things through code and seeing people have fun playing his games. Open Questions — portrait and résumé files, confirmed education dates and milestones. Amalgation contribution verified in wing-2/squarefall.json.
+- Résumé read locally with py and pypdf. Verified a 749×1124 portrait, ITE 2022–24, Unity training and simulations 2023–24, NYP 2024–27 and backend prototype May–Aug 2026. Open Questions — confirm reveal and public résumé contact details before implementation.
+
+## Wing-2 profile and portal handoff
+- Confirmed Q11 A and Q12 B. Five shots break the background to reveal the portrait. Keep the public resume layout without the phone. Original PDF unchanged.
+- Design and review — preserve pixel edges during reversible travel, land beside the portrait, replay below it, stack on mobile. Keep controls independent below Contact. Context7, Serena and .codex/agents/designer.md unavailable. Used local source and Chrome.
+- wing-2/index.html, settings.json, portfolio.js, portrait.js, journey.js, camera.js, portfolio.css, assets/, README.md, DESIGN.md and tests/wing-2.browser.mjs. Recovered CSS after encoding failure and checked desktop and mobile layouts.
+- Security — pypdf decoded objects and PDFium render checked after removal of phone and icon. No external upload.
+- Passed in PowerShell
+  - $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'
+  - node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry, landing and motion)
+  - Get-ChildItem wing-2/*.js | ForEach-Object { node --check $_.FullName }
+  - Inline node --input-type=module Chrome checks at 967 and 390 for replay, timeline, firing and reversible portal. Local preview intermittently refused script requests, retries passed.
+  - git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs WORKFLOW_STATE.md DESIGN.md
+- Open Questions — none. Handoff — physical device performance unmeasured. Suggested commit — feat: reveal Hazwan's portrait and connect Wing-2 scenes with a scroll-driven portal
+
+## Wing-2 water dive and seamless reveal
+- Confirmed water splash replaces rings. Match the reveal mask to About and retain original white photo. Keep reverse scroll, reduced motion and Contact shot.
+- Design and review — measure the moving seam and its canvas crop to align ripples and two connected splash crests on narrow and wide layouts. Context7, Serena and designer.md unavailable. Used local code and rendered Chrome checks.
+- wing-2/camera.js, scroll.js, journey.js, index.html and portrait.js. Updated DESIGN.md and wing-2/README.md. Security review found no new dependencies, network calls or personal data. Photo unmodified.
+- Passed node --check wing-2/camera.js; node --check wing-2/scroll.js; node --check wing-2/portrait.js
+- Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry, phone landing and motion)
+- Inline node --input-type=module Chrome probes checked forward and reverse positions at 967/768/390 and portrait replay at 967/390. Passed git -c core.whitespace=cr-at-eol diff --check -- wing-2 DESIGN.md WORKFLOW_STATE.md (line ending warnings).
+- Open Questions — none. Handoff — physical phone performance unmeasured. Suggested commit — feat: dive through Wing-2 pixel waves and blend the portrait reveal into About
+
+## Wing-2 timed splash and portrait perimeter
+- Scope confirmed — preserve chipped pixels around the portrait and leave the face clear. Dive with a streak and dip, remove flight stars and mirror the splash going up. Let impact settle while stationary.
+- Design and review — wing-2/camera.js and scroll.js separate scroll position from 1040ms impact lifetime. hero.css hides opening dust during travel. portrait.js and portfolio.css retain the perimeter in still mode and on replay. DESIGN.md and wing-2/README.md updated. No new dependencies, inputs or network calls. Context7, Serena and designer.md unavailable.
+- Fixed stale dust reference from first run. Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry, landing, motion). Final backing-size rounding fix verified via inline node --input-type=module Chrome probes at 967 and 390. Both scroll directions left zero splash pixels after 1150ms. Inspected portrait at both widths.
+- Passed node --check wing-2/camera.js; node --check wing-2/scroll.js; node --check wing-2/portrait.js; git -c core.whitespace=cr-at-eol diff --check -- wing-2 DESIGN.md WORKFLOW_STATE.md (line ending warnings).
+- Open Questions — none. Handoff — physical devices untested. Suggested commit — feat: let Wing-2 splashes settle independently and retain a pixel portrait border
+
+## Wing-2 dive and portrait interview
+- wing-2/portrait.js currently lets the last shot break every unprotected tile. Requested shot-only reveal. wing-2/scroll.js owns glide cancellation, wing-2/journey.js measures landings and wing-2/camera.js owns impact timing.
+- Open Questions — shot coverage, automatic launch threshold, reversal, funnel shape and direction. GrillMe requires confirmation before edits. Handoff — use the selected answers to update behavior and verify idle landing, reverse input and reduced motion.
+
+## Wing-2 automatic dive and local portrait impacts
+- Confirmed 1A through 5A. Scope — five overlapping holes only, launch at wind-up completion, immediate reverse cancellation, small splash with funnel and automatic downward landing into Showcase and About only.
+- Design and review — wing-2/scroll.js reuses the cancellable glide. wing-2/camera.js measures launch against the live seam and draws a tapering spiral. wing-2/portrait.js preserves unhit pixels. Updated CONTEXT.md, DESIGN.md and wing-2/README.md. Security review found no additional data access, dependencies or external calls. Context7, Serena and designer.md unavailable. Used existing browser APIs and local code.
+- Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, gallery retry, phone landing and motion). Inline node --input-type=module Chrome checks at 967 and 390 verified pre-launch hold, wheel reversal, automatic landings at both header offsets and final portrait. Small mobile scroll stopped before launch as intended.
+- Passed node --check wing-2/camera.js; node --check wing-2/scroll.js; node --check wing-2/portrait.js; git -c core.whitespace=cr-at-eol diff --check -- wing-2 DESIGN.md WORKFLOW_STATE.md CONTEXT.md
+- Open Questions — none. Handoff — physical touch hardware untested. Suggested commit — feat: complete Wing-2 dives with a pixel whirlpool and keep portrait impacts local
+
+## Wing-2 water colour
+- Recording at 5.5s showed a detached striped cone. Replaced the shaded spiral in wing-2/camera.js with the departing section colour narrowing behind the square in both directions. Preserve automatic dives and independent settling. Updated DESIGN.md and wing-2/README.md.
+- Review — no new dependencies or runtime data access. Context7, Serena and designer.md unavailable. Used existing canvas drawing and inspected browser frames.
+- Passed node --check wing-2/camera.js and git -c core.whitespace=cr-at-eol diff --check -- wing-2/camera.js wing-2/README.md DESIGN.md WORKFLOW_STATE.md. Inline node --input-type=module Chrome probe checked both landings and reverse splash at 967 and 390.
+- Open Questions — none. Handoff — physical touch untested. Suggested commit — fix: carry the outgoing section colour through Wing-2 water transitions
+
+## Wing-2 vertical wake
+- wing-2/camera.js now anchors the wake and bubbles to the impact column. Limit depth to 1.08 square widths and retract over 540ms. Preserve inverted splash and landings. Updated DESIGN.md and wing-2/README.md. No dependency or data changes.
+- Context7, Serena and designer.md unavailable. Inline node --input-type=module Chrome probe verified Showcase and About landings and reverse splash at 390 and 967. Passed node --check wing-2/camera.js and git -c core.whitespace=cr-at-eol diff --check -- wing-2/camera.js wing-2/README.md DESIGN.md WORKFLOW_STATE.md
+- Open Questions — none. Handoff — physical device untested. Suggested commit — fix: anchor the short vertical wake to the impact point
+
+## Wing-2 straight dives and wider splashes
+- wing-2/camera.js locks the launch column until the square clears the surface. Rounded shallow dip, taller crests and 40 droplets per side. Fit each fan to available room. wing-2/scroll.js matches the destination edge to avoid a lateral jump during the Showcase handoff. Updated DESIGN.md and wing-2/README.md.
+- No new dependencies or data access. Serena, Context7 and designer.md unavailable. Inline node --input-type=module Chrome probe at 390 and 967 confirmed constant horizontal position during entry, landing at both header offsets and reverse splash. Passed node --check wing-2/camera.js; node --check wing-2/scroll.js; git -c core.whitespace=cr-at-eol diff --check -- wing-2 DESIGN.md WORKFLOW_STATE.md
+- Open Questions — none. Handoff — physical touch untested. Suggested commit — fix: dive vertically before steering and widen the pixel splash
+
+## Showcase.Play() planning interview
+- Planning only. Reference recording at 1–4s shows a fixed heading over a sideways street of project previews, then resumes downward travel. Retain Wing-2’s square and pixel water.
+- wing-2/settings.json shows Amalgation only. Ascension and Overdrive are hidden examples. wing-2/portfolio.js gates shooterJourney on a single visible project and chooses the active video by vertical position. Multi-project planning needs horizontal selection and stable journey endpoints.
+- Open Questions — preview layout, scrolling model and real vs preview content. Handoff — confirm Impeccable Shape brief through GrillMe before any implementation. No code changes or tests.
+- Confirmed 1B, 2A, 3A — continuous pixel arcade cabinets, pinned vertical-to-horizontal travel with direct controls and skip, private three-game preview. Preserve public Amalgation-only page. Keep questions in chat.
+- Proposed brief — square lands on the arcade floor, walks between cabinets, then dives into About. Active screen plays with contribution text and case study. Restore position on close. One cabinet on mobile, static list for reduced motion.
+- Open Questions — confirm proposed brief in chat. Handoff — planning only. No runtime changes.
+- Confirmed 4B, 5A, 6B, 7D, 8A. Supersedes floor and shared caption proposal. Square walks along detailed cabinet tops and hops gaps. Cream environment, subtle parallax, continuous horizontal travel without snapping. Screens show gameplay. Full project details open on activation only.
+- Editor check — Tools/Project Editor projects.js selects imported emblem.svg via Assets. Polygon editing is separate. Proposed independent cabinet.svg art override with shared screen and roof template, palette/emblem fallback, passive SVG validation and preview. Keep game icon unchanged.
+- Handoff — confirm brief in chat. Preview only, no runtime changes. Check keyboard access, reduced motion, case study return position, single-project fallback and automatic dives on both sides when implementing.
+- Confirmed 9B, 10B, 11C — slightly varied heights, three full cabinets on desktop, full SVG silhouette and editable screen and landing geometry. Supersedes fixed template. Saved docs/wing-2-arcade.md for review.
+- Open Questions — approve the proposed centred first and last stops with all three cabinets visible midway. Handoff — planning only, no runtime changes or browser tests.
+
+## Gameplay gallery replaces arcade machines
+- User cancelled the cabinet design. Supersedes docs/wing-2-arcade.md and editor plan. Removed cabinet artwork and reverted only the unfinished editor changes. Local ?arcade preview keeps horizontal browsing and jumps across wide gameplay previews. Public manifest unchanged.
+- wing-2/arcade.js, arcade.css, journey.js and portfolio.js. Chrome via inline node --input-type=module at 390 and 967 verified middle case study returns to the same position and focus. No new dependencies. No full suite run.
+- Open Questions — none. Handoff — review new look. Suggested commit — feat: simplify private showcase to a horizontal gameplay gallery
+
+## Showcase and Projects reference layouts
+- Requested headings Showcase then Projects. Reference one shows large two-column previews with captions. Reference two shows compact rows for all projects. wing-2/portfolio.js currently hides Projects in the local preview and ties the journey to that condition. Only Amalgation is featured in settings.json.
+- Open Questions — sideways transition, featured selection and square path. Handoff — confirm in chat per GrillMe before implementation. No runtime changes.
+
+## Showcase then Projects
+- Confirmed 1A through 5B. wing-2/index.html and settings.json use plain headings. wing-2/portfolio.js, arcade.js, arcade.css and journey.js implement the curated grid, simultaneous muted previews, sideways directory handoff, square jumps and case study return. README.md documents the local override. Preserve the single-game layout while only Amalgation is public.
+- Local preview features Amalgation and Ascension with Overdrive in Projects only. No new dependencies or remote assets. Context7, Serena and designer.md unavailable. Reviewed dynamic text and preview host gate.
+- Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry and motion). Inline node --input-type=module Chrome probes at 967 and 390 verified side travel, rows, case return and About landing. Passed git -c core.whitespace=cr-at-eol diff --check -- wing-2 WORKFLOW_STATE.md
+- Open Questions — none. Handoff — physical devices untested. Suggested commit — feat: slide from curated Showcase previews into the Projects directory
+
+## Shot-through wall interview
+- Commented out floating project previews in wing-2/portfolio.js. Updated tests/wing-2.browser.mjs. wing-2/arcade.css keeps the Projects surface while its content fades into the About transition. Recording shows the abrupt band around 1.5s.
+- Inline node --input-type=module Chrome checked 967 and 390, zero floating previews on hover and correct case study return. No new dependencies. Full suite pending.
+- Open Questions — wall colour, automatic versus scrubbed movement, reverse behaviour. Handoff — confirm in chat per GrillMe before building the wall.
+
+## Cream to lavender wall
+- Confirmed 1B 2A 3A 4A 5B. wing-2/wall.js draws the animated boundary, three impacts and a small passage. arcade.js, arcade.css and scroll.js handle automatic travel, return jump, reconstruction, reduced motion and lavender water. journey.js and camera.js keep the player above the header boundary during departure. No external assets or new dependencies.
+- Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry, motion). Inline node --input-type=module Chrome checks verified both wall directions, hover disabled, case return and final About landings at 967 and 390 after refinements. Passed git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs WORKFLOW_STATE.md
+- Open Questions — none. Handoff — physical device untested. Suggested commit — feat: shoot through the Projects boundary and rebuild it on return
+
+## Visible wall transition interview
+- Keep both panels visible, anchor shooter on final preview and use existing indigo Projects. Current wing-2/arcade.js fades both panels and sets a detached firing position. About is also indigo.
+- Open Questions — framing at impact and contrast for the next dive. Handoff — confirm in chat per GrillMe. No runtime edits yet.
+
+## Visible wall implementation
+- Confirmed 1B 2A 3A. Hold both panels at 65/35 through firing and jump. Keep the square attached to the last preview until launch. Land on the first divider.
+- Design review — allow for mobile height differences and odd gallery counts. Alternate cream and indigo through About and Contact when Projects is present. Keep single-game layout and motion preferences intact. Serena, Context7 and designer.md unavailable, using local source.
+- Implemented in wing-2/arcade.js, arcade.css and wall.js. Keep panels painted, hold desktop title, aim from measured preview, cross at the opening, then walk on the Projects rule. wing-2/portfolio.css, scroll.js and portrait.js synchronize the surfaces, water and reveal mask.
+- Review — scoped transparent panel to the animated directory. No new input, storage, remote resources or dependencies.
+- Passed $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440, 768, 390, 320, landscape, retry, motion). Inline node --input-type=module Chrome probe verified ?arcade at 967 and 390 in both directions, case return, About and Contact. Local server intermittently refused requests, retried successfully for the transition. Physical devices untested.
+- Open Questions — none. Handoff — review ?arcade#showcase. Suggested commit — feat: keep Showcase and indigo Projects visible through the wall jump
+- Passed git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs WORKFLOW_STATE.md (line ending warnings only) and node --check for wing-2/arcade.js, wing-2/scroll.js, wing-2/portrait.js, wing-2/wall.js.
+
+## Static wall and water opening
+- Scope — wing-2/wall.js holds a straight divider until the final impact. Confine the reference clip’s two-tone wave and droplets to the square-sized opening. Keep reverse travel and the existing split. No new libraries. Context7, Serena and designer.md unavailable.
+- Implemented and reviewed wing-2/wall.js. No new inputs or dependencies. Passed node --check wing-2/wall.js and inline node --input-type=module Chrome checks at 967 and 390. Pixel comparison verified static intact wall and localized wave in both directions after shot debris clears. Checked landing, case return and reverse.
+- Open Questions — none. Handoff — review ?arcade#showcase. Suggested commit — feat: limit the pixel water effect to the wall opening
+
+## Two-color wall spread
+- Keep the seam flat cream and indigo until the breach. Use actual crossing progress to propagate water in both directions, retaining both panels and reversing on return. Limit width on phones to protect content. No external library changes.
+- Implemented in wing-2/arcade.js and wing-2/wall.js. Existing canvas only, no added inputs or security concerns. Passed node --check wing-2/arcade.js and node --check wing-2/wall.js. Inline node --input-type=module Chrome checks at 967 and 390 verified two opaque seam colors, static, localized, expanding, full-height and reverse frames, case return and landing. Reviewed screenshots.
+- Open Questions — none. Handoff — preview ?arcade#showcase. Suggested commit — feat: spread two-tone water from the wall crossing
+
+## Water timing
+- wing-2/arcade.js holds the split from 83% to 89% before sliding. wing-2/scroll.js slows the automatic wall crossing to 1950 ms forward and 1450 ms back. No new dependencies or security changes.
+- Passed node --check wing-2/arcade.js and node --check wing-2/scroll.js. Inline node --input-type=module Chrome checks at 967 and 390 recorded 10 frames (~120 ms) stationary after full spread, plus landing and reverse checks.
+- Open Questions — none. Handoff — preview ?arcade#showcase. Suggested commit — fix: hold the full waterline before sliding to Projects
+
+## Keep the water in the hole
+- Removed full-height propagation in wing-2/arcade.js and wing-2/wall.js. Preserve flat two-color edge, timing and pause. No new inputs or dependencies.
+- Passed node --check wing-2/arcade.js and node --check wing-2/wall.js. Inline node --input-type=module Chrome pixel checks at 967 and 390 confirmed local ripple during landing, slide and reverse with hold retained.
+- Open Questions — none. Handoff — preview ?arcade#showcase. Suggested commit — fix: confine water to the shot opening
+
+## Wix portfolio content export
+- Scope — collect the six public project entries from the supplied Wix portfolio into `get/texts`, `get/photos`, and `get/videos`, grouped by project. Preserved descriptions and itch.io links.
+- Extracted complete gallery inventories from Wix page metadata, including offscreen items. Downloaded 37 images/GIFs/posters and four MP4s at the highest offered quality. Saved two external YouTube links as `.url` shortcuts and recorded asset sources in `get/texts/manifest.json`.
+- Verified every image with Pillow, MP4 file signatures, manifest statuses and all six project text files through an inline Python check. 70,191,062 bytes total. No app code or dependencies changed.
+- Open Questions — none. Handoff — YouTube originals are represented by links. Suggested commit — chore: archive Wix portfolio project content
+
+## Wing-2 imported project catalog
+- Scope and acceptance — import every Wix-exported project into the Wing-2 assets and settings, with real previews, descriptions and available links. Retain the existing case-study layout.
+- Design — seven public projects including Amalgation, with Amalgation and Quicc Maff Tower Defense in Showcase. Use an expandable screenshot collection within the existing cream case-study detail. Omit the contribution heading where the source does not identify individual work. Context7, Serena and designer.md unavailable. Used frontend-design guidance and local source.
+- Implemented six project JSON files and 41 project-prefixed media files under wing-2/assets; preserved get/. Updated wing-2/settings.json, portfolio.js, index.html, portfolio.css and README.md. Gallery links use local images; YouTube remains an external link. No external dependencies.
+- Review/security — plain-text rendering and local asset extension checks; verified all copied files byte-for-byte, all referenced assets, image decoding, MP4 signatures and seven public entries through inline Python. Passed node --check wing-2/portfolio.js and node --check tests/wing-2.browser.mjs.
+- Browser suite expanded to exercise both the original fixture and live catalog. Initial sandbox Chrome launch blocked with EPERM; escalated run started.
+- Open Questions — none. Handoff — project-specific contribution details can be filled in from the author's own account. Suggested commit — feat: import six archived projects into Wing-2.
+- Passed escalated browser test command: $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs. Original 1440/768/390/320, landscape/retry/motion scenarios and live catalog 1440/390 passed. Passed git -c core.whitespace=cr-at-eol diff --check -- wing-2 tests/wing-2.browser.mjs WORKFLOW_STATE.md (line ending warnings only).
+
+## Promote Wing-2 to root
+- Scope — archive original root index, legacy project redirect and bundled reference under Outdated/; make previous Wing-2 site the root page, preserve old URLs and existing shared assets. No visual redesign. Serena and Context7 unavailable; local dependency inventory used.
+- Moved Wing-2 HTML, JS, CSS, project JSONs, settings, fonts and art to root; merged project media into root assets/ with no filename collisions. Moved editing guide to PORTFOLIO.md and adjusted run.bat. Outdated/index.html resolves shared CSS/JS one directory above; Journey settings fetch uses a module-relative URL. Root project.html forwards into Outdated. wing-2/index.html forwards search and hash to root. Shared legacy assets/projects remain for the archived site and other previews.
+- Updated Project Editor root discovery and virtual preview paths in Tools/Project Editor/App/Program.cs and ui/workspace.js, persistence harness fixture location, root docs, browser test targets and archive tests. No new dependencies or network services.
+- Review/security — checked every file move destination for conflicts and used literal paths. Verified HTML dependencies, all nine JSON project records and 41 imported media hashes using inline Python. Node syntax checks for hero.js, assets/journey-v2/app.js, tests/wing-2.browser.mjs and editor workspace.js passed. git -c core.whitespace=cr-at-eol diff --check passed (line-ending warnings).
+- Passed node --test --test-isolation=none tests/journey-v2/*.test.mjs (63). Inline Chrome verification passed archived Journey startup, old project redirect and Wing-2 redirect including query/hash. Root suite initially timed out clicking retry while Showcase was mid-transition; retargeted test to navigate to Projects first and rerunning.
+- Editor persistence run blocked by Roslyn named-pipe access denial, including escalated retry and disabled shared compilation. Editor runtime unverified. One original trailer under wing-2/assets remains locked by another process; verified root copy matches byte-for-byte and all runtime references point to root assets/.
+- Open Questions — none. Handoff — remove duplicate trailer at old path once file handle releases. Suggested commit — feat: promote Wing-2 to the root portfolio and archive Journey V2.
+- Final root browser suite passed: $env:JOURNEY_PLAYWRIGHT_MODULE='file:///C:/Users/Hazwan/AppData/Local/npm-cache/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs'; node tests/wing-2.browser.mjs (1440/768/390/320, landscape, retry, motion, live catalog desktop/mobile). Also corrected editor smoke fixture path to root projects/Driftwake.

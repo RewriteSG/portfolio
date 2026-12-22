@@ -1,0 +1,288 @@
+[
+  {
+    "project": "Hazone",
+    "assets": [
+      {
+        "file": "photos/Hazone/01-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_fc7d9dc075de4798b3522093d95cd753f003.jpg",
+        "status": "downloaded",
+        "bytes": 36770
+      },
+      {
+        "file": "videos/Hazone/01-Projectvid.mp4",
+        "url": "https://video.wixstatic.com/video/580669_fc7d9dc075de4798b3522093d95cd753/360p/mp4/file.mp4",
+        "status": "downloaded",
+        "bytes": 4722696
+      },
+      {
+        "file": "photos/Hazone/02-dash.gif",
+        "url": "https://static.wixstatic.com/media/580669_baf2ede61cb84b738e455fc6f4494d15~mv2.gif",
+        "status": "downloaded",
+        "bytes": 1424858
+      },
+      {
+        "file": "photos/Hazone/03-block.gif",
+        "url": "https://static.wixstatic.com/media/580669_da99ac69bd894e8791f9b9c1a9187e38~mv2.gif",
+        "status": "downloaded",
+        "bytes": 747498
+      },
+      {
+        "file": "photos/Hazone/04-ezgif.com-gif-maker (8).gif",
+        "url": "https://static.wixstatic.com/media/580669_bc72b8f60ea84251a9aac03444aad2a2~mv2.gif",
+        "status": "downloaded",
+        "bytes": 6602364
+      },
+      {
+        "file": "photos/Hazone/05-ezgif.com-gif-maker (7).gif",
+        "url": "https://static.wixstatic.com/media/580669_2870bd0e95bd4f28b3e86bdce991b605~mv2.gif",
+        "status": "downloaded",
+        "bytes": 63274
+      },
+      {
+        "file": "photos/Hazone/06-ezgif.com-gif-maker (6).gif",
+        "url": "https://static.wixstatic.com/media/580669_aede4bed06ea4c14806317d60d87974f~mv2.gif",
+        "status": "downloaded",
+        "bytes": 1326807
+      },
+      {
+        "file": "photos/Hazone/07-slash.gif",
+        "url": "https://static.wixstatic.com/media/580669_6f9952591580461ab679e4f961c7a99d~mv2.gif",
+        "status": "downloaded",
+        "bytes": 1014319
+      }
+    ]
+  },
+  {
+    "project": "LKYTA",
+    "assets": [
+      {
+        "file": "photos/LKYTA/01-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_704a96e56b99414eb0daab646b48f3eef003.jpg",
+        "status": "downloaded",
+        "bytes": 183280
+      },
+      {
+        "file": "videos/LKYTA/01-(1080p) LKYTA 2022.mp4",
+        "url": "https://video.wixstatic.com/video/580669_704a96e56b99414eb0daab646b48f3ee/1080p/mp4/file.mp4",
+        "status": "downloaded",
+        "bytes": 13858806
+      },
+      {
+        "file": "photos/LKYTA/02-image_2023-04-20_173639880.png",
+        "url": "https://static.wixstatic.com/media/580669_75e10e2af6ac477597317996bc6a61d1~mv2.png",
+        "status": "downloaded",
+        "bytes": 341209
+      },
+      {
+        "file": "photos/LKYTA/03-image_2023-04-21_201044953.png",
+        "url": "https://static.wixstatic.com/media/580669_81ccc1a6d63046f58249d9875dda341f~mv2.png",
+        "status": "downloaded",
+        "bytes": 485339
+      },
+      {
+        "file": "photos/LKYTA/04-image_2023-04-21_201049704.png",
+        "url": "https://static.wixstatic.com/media/580669_628d6ac8e4644c21b4b61710514a1794~mv2.png",
+        "status": "downloaded",
+        "bytes": 350955
+      },
+      {
+        "file": "photos/LKYTA/section-background.jpg",
+        "url": "https://static.wixstatic.com/media/580669_ea512ebb8b0143ffbb7623d4ba2bc814~mv2.jpg",
+        "status": "downloaded",
+        "bytes": 483852
+      }
+    ]
+  },
+  {
+    "project": "Project-M",
+    "assets": [
+      {
+        "file": "photos/Project-M/01-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_8bf381593ad44a89842bda0042028e50~mv2.jpg",
+        "status": "downloaded",
+        "bytes": 56751
+      },
+      {
+        "file": "videos/Project-M/01-youtube.url",
+        "url": "https://youtu.be/6eP0yzLSWE0",
+        "status": "external link"
+      },
+      {
+        "file": "photos/Project-M/02-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_2e4e44c1112f49f5b100ea6749dc98bbf003.jpg",
+        "status": "downloaded",
+        "bytes": 17997
+      },
+      {
+        "file": "videos/Project-M/02-AssignmentVid5.mp4",
+        "url": "https://video.wixstatic.com/video/580669_2e4e44c1112f49f5b100ea6749dc98bb/720p/mp4/file.mp4",
+        "status": "downloaded",
+        "bytes": 11027009
+      },
+      {
+        "file": "photos/Project-M/03-image_2022-12-08_224407111.png",
+        "url": "https://static.wixstatic.com/media/580669_16a4dd2d09a348639b16015708a29e45~mv2.png",
+        "status": "downloaded",
+        "bytes": 12056
+      },
+      {
+        "file": "photos/Project-M/04-image_2022-12-08_224320449.png",
+        "url": "https://static.wixstatic.com/media/580669_5d2d51c0f2064cd98a82123511307b06~mv2.png",
+        "status": "downloaded",
+        "bytes": 28539
+      },
+      {
+        "file": "photos/Project-M/05-image_2022-12-08_224311943.png",
+        "url": "https://static.wixstatic.com/media/580669_97f04e217da14721a03f3f09148de8d0~mv2.png",
+        "status": "downloaded",
+        "bytes": 18645
+      },
+      {
+        "file": "photos/Project-M/06-image_2022-12-08_224251729.png",
+        "url": "https://static.wixstatic.com/media/580669_b949400eee6d4d35800657c56fe53465~mv2.png",
+        "status": "downloaded",
+        "bytes": 28665
+      }
+    ]
+  },
+  {
+    "project": "Quicc-Maff-Tower-Defense",
+    "assets": [
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/01-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_83b246d32316471dbb052ad6a6afe339f003.jpg",
+        "status": "downloaded",
+        "bytes": 158666
+      },
+      {
+        "file": "videos/Quicc-Maff-Tower-Defense/01-QMTD Trailer.mp4",
+        "url": "https://video.wixstatic.com/video/580669_83b246d32316471dbb052ad6a6afe339/1080p/mp4/file.mp4",
+        "status": "downloaded",
+        "bytes": 24191890
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/02-image_2022-12-08_234020792.png",
+        "url": "https://static.wixstatic.com/media/580669_4ea33c064e534487a5e6f5b0324e954b~mv2.png",
+        "status": "downloaded",
+        "bytes": 35065
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/03-image_2022-12-08_233041969.png",
+        "url": "https://static.wixstatic.com/media/580669_ec278de2583d4db8832daa0739e9989c~mv2.png",
+        "status": "downloaded",
+        "bytes": 49867
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/04-image_2022-12-08_233030163.png",
+        "url": "https://static.wixstatic.com/media/580669_4bc4b974e6484dba95c2159941bb101b~mv2.png",
+        "status": "downloaded",
+        "bytes": 37878
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/05-image_2022-12-08_233012790.png",
+        "url": "https://static.wixstatic.com/media/580669_42f0cdde78454d36be90aed120bfe63c~mv2.png",
+        "status": "downloaded",
+        "bytes": 34779
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/06-image_2022-12-08_232940336.png",
+        "url": "https://static.wixstatic.com/media/580669_e6fc04eef4304d6bba5fb53ba3cd0ff5~mv2.png",
+        "status": "downloaded",
+        "bytes": 64849
+      },
+      {
+        "file": "photos/Quicc-Maff-Tower-Defense/section-background.png",
+        "url": "https://static.wixstatic.com/media/580669_e77fa89e014a481291d22860e3b3cd2a~mv2.png",
+        "status": "downloaded",
+        "bytes": 39234
+      }
+    ]
+  },
+  {
+    "project": "Plunderer",
+    "assets": [
+      {
+        "file": "photos/Plunderer/01-video-poster.jpg",
+        "url": "https://static.wixstatic.com/media/580669_6af8693e02ea434b8eb1091b5ff0d27b~mv2.jpg",
+        "status": "downloaded",
+        "bytes": 29220
+      },
+      {
+        "file": "videos/Plunderer/01-youtube.url",
+        "url": "https://youtu.be/C1ytKektZsM",
+        "status": "external link"
+      },
+      {
+        "file": "photos/Plunderer/02-image_2023-02-26_143622847.png",
+        "url": "https://static.wixstatic.com/media/580669_860e1ea0dfd64042aa60cc5f1c1b2915~mv2.png",
+        "status": "downloaded",
+        "bytes": 528061
+      },
+      {
+        "file": "photos/Plunderer/03-image_2023-02-26_143552803.png",
+        "url": "https://static.wixstatic.com/media/580669_50bc729dd8184b688b2fd74adaaf5eac~mv2.png",
+        "status": "downloaded",
+        "bytes": 286901
+      },
+      {
+        "file": "photos/Plunderer/04-image_2023-02-26_143605897.png",
+        "url": "https://static.wixstatic.com/media/580669_84568d71313643119e9e19973903b46d~mv2.png",
+        "status": "downloaded",
+        "bytes": 166715
+      },
+      {
+        "file": "photos/Plunderer/05-image_2023-02-26_143536522.png",
+        "url": "https://static.wixstatic.com/media/580669_b06be6b777a048b096203cf9f7639b91~mv2.png",
+        "status": "downloaded",
+        "bytes": 119262
+      },
+      {
+        "file": "photos/Plunderer/06-image_2023-02-26_143517841.png",
+        "url": "https://static.wixstatic.com/media/580669_fc098107ba094b7d9d2d2c22c350c8f7~mv2.png",
+        "status": "downloaded",
+        "bytes": 263509
+      },
+      {
+        "file": "photos/Plunderer/07-image_2023-02-26_143432289.png",
+        "url": "https://static.wixstatic.com/media/580669_1a2940f0ec0b42e99ac2ba96dc56a73b~mv2.png",
+        "status": "downloaded",
+        "bytes": 890251
+      }
+    ]
+  },
+  {
+    "project": "To-Fall",
+    "assets": [
+      {
+        "file": "photos/To-Fall/01-image_2023-06-29_210816497.png",
+        "url": "https://static.wixstatic.com/media/580669_3f620d6d0820404590d12209ec465098~mv2.png",
+        "status": "downloaded",
+        "bytes": 115281
+      },
+      {
+        "file": "photos/To-Fall/02-image_2023-06-29_210842467.png",
+        "url": "https://static.wixstatic.com/media/580669_9ed51bfa489246908a1c5528b513c91c~mv2.png",
+        "status": "downloaded",
+        "bytes": 103295
+      },
+      {
+        "file": "photos/To-Fall/03-image_2023-06-29_210836834.png",
+        "url": "https://static.wixstatic.com/media/580669_7040e5f317064d2d939c918e30ad5b92~mv2.png",
+        "status": "downloaded",
+        "bytes": 142995
+      },
+      {
+        "file": "photos/To-Fall/04-image_2023-06-29_210830882.png",
+        "url": "https://static.wixstatic.com/media/580669_e80df729eb924b19969e04ce0a6749b4~mv2.png",
+        "status": "downloaded",
+        "bytes": 44094
+      },
+      {
+        "file": "photos/To-Fall/05-image_2023-06-29_210824012.png",
+        "url": "https://static.wixstatic.com/media/580669_849cdf7515fe4ca79eb6077596680319~mv2.png",
+        "status": "downloaded",
+        "bytes": 44682
+      }
+    ]
+  }
+]

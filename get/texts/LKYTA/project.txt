@@ -1,0 +1,5 @@
+2nd Game Project - LKYTA Project
+This LKYTA project is a group project for LKYTA 2022. This is a education game to educate the players about cybersecurity in Augmented Reality.
+You are to explore the nodes in a map and when you would visit that node, you will encounter a scenario to solve the problem. Problems for example, Firewall is turned off, Antivirus is turned off notification, etc...
+
+Source: https://hazwansg15.wixsite.com/rewritesg-portfolio

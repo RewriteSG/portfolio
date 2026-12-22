@@ -229,7 +229,7 @@ function hierarchy() {
 function assetInspector(path) {
   const media = el(panel,/\.(webm|mov|mp4)$/i.test(path) ? 'video' : 'img');
   media.controls = true;
-  media.src = origin+'/wing-2/'+path+'?id='+draft.assets[path];
+  media.src = origin+'/'+path+'?id='+draft.assets[path];
   const uses = [];
   for (const [file,project] of Object.entries(draft.projects)) {
     for (const [group,key] of [['media','src'],['media','poster'],['emblem','svg']]) {
@@ -379,7 +379,7 @@ chrome.webview.addEventListener('message',event => {
   if (data.error) return alert(data.error);
   previewReady = false;
   clearTimeout(refresh);
-  refresh = setTimeout(() => frame.src = origin+'/wing-2/index.html?draft='+Date.now(),150);
+  refresh = setTimeout(() => frame.src = origin+'/index.html?draft='+Date.now(),150);
 });
 
 // Exercises the real EditorKit command stack and WebView2 frame without enabling Save.
